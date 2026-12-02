@@ -2,9 +2,6 @@ import 'dart:async';
 
 import 'package:app_links/app_links.dart';
 import 'package:flutter/material.dart';
-import 'package:mousa_store/core/di/locator.dart';
-import 'package:mousa_store/core/service/cache_helper.dart';
-import 'package:mousa_store/features/wholesale_or_retail/presentation/bloc/price_mode_bloc.dart';
 
 class DeepLinkService {
   DeepLinkService._();
@@ -58,25 +55,17 @@ class DeepLinkService {
 
     if (_navigatorKey?.currentContext == null) return;
 
-    // Ensure price mode is set to retail if not already set to prevent errors
-    if (CacheHelper.getPriceMode() == null) {
-      getIt<PriceModeBloc>().add(
-        const PriceModeEvent.modeChanged(PriceMode.retail),
-      );
-    }
-
     // Handle product deep links
     // Formats supported:
-    // - bynona://product/123 (host: product, path: /123)
-    // - https://bynona.store/product/123 (host: bynona.store, path: /product/123)
-
+    // - mousastore://product/123 (host: product, path: /123)
+    // - https://mousa-store.fourthpyramidagcy.com/product/123
     int? productId;
 
-    if (uri.scheme == 'bynona') {
+    if (uri.scheme == 'mousastore') {
       if (uri.host == 'product') {
         productId = int.tryParse(uri.pathSegments.firstOrNull ?? '');
       }
-    } else if (uri.host == 'bynona.store' || uri.host == 'www.bynona.store') {
+    } else if (uri.host == 'mousa-store.fourthpyramidagcy.com') {
       if (uri.pathSegments.length >= 2 && uri.pathSegments[0] == 'product') {
         productId = int.tryParse(uri.pathSegments[1]);
       }
@@ -112,7 +101,7 @@ class DeepLinkService {
 
   /// Generate a shareable link for a product
   static String generateProductLink(int productId) =>
-      'https://bynona.store/product/$productId';
+      'https://mousa-store.fourthpyramidagcy.com/product/$productId';
 
   /// Dispose the service
   void dispose() {

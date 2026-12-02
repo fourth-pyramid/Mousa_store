@@ -109,8 +109,6 @@ class _OrderViewState extends State<OrderView>
                             ),
                           );
                         },
-                        type:
-                            '${context.l10n.order_type_label_text} : ${_getOrderTypeText(order.type, context.l10n)}',
                       );
                     },
                   );
@@ -163,17 +161,6 @@ class _OrderViewState extends State<OrderView>
         return context.colors.info;
       default:
         return context.colors.textMuted;
-    }
-  }
-
-  String _getOrderTypeText(String type, AppLocalizations localizations) {
-    switch (type.toLowerCase()) {
-      case 'retail':
-        return localizations.retail_text;
-      case 'wholesale':
-        return localizations.wholesale_text;
-      default:
-        return type;
     }
   }
 }

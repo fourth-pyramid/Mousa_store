@@ -48,13 +48,6 @@ class DioHelper {
     client.interceptors.add(DuplicateRequestInterceptor());
     client.interceptors.add(
       InterceptorsWrapper(
-        onRequest: (options, handler) {
-          final priceMode = CacheHelper.getPriceMode();
-          if (priceMode != null) {
-            options.headers['Price-Mode'] = priceMode;
-          }
-          return handler.next(options);
-        },
         onError: (e, handler) async {
           if (e.response?.statusCode == 401 &&
               !e.requestOptions.path.contains('refresh')) {
@@ -124,14 +117,20 @@ class DioHelper {
 
       final data = response.data as Map<String, dynamic>? ?? {};
 
-      if (data['status']?.toString().toLowerCase() == 'success') {
-        final newAccessToken = data['token']?.toString();
+      if (data['success'] == true ||
+          data['status']?.toString().toLowerCase() == 'success' ||
+          data['access_token'] != null ||
+          data['token'] != null) {
+        final newAccessToken = (data['access_token'] ?? data['token'])
+            ?.toString();
         final newRefreshToken = data['refresh_token']?.toString();
 
-        if (newAccessToken != null && newRefreshToken != null) {
+        if (newAccessToken != null && newAccessToken.isNotEmpty) {
           setToken(newAccessToken);
           await CacheHelper.saveToken(newAccessToken);
-          await CacheHelper.saveRefreshToken(newRefreshToken);
+          if (newRefreshToken != null && newRefreshToken.isNotEmpty) {
+            await CacheHelper.saveRefreshToken(newRefreshToken);
+          }
           AppLogger.debug('✅ Token refreshed and saved successfully');
           return true;
         }
@@ -155,17 +154,11 @@ class DioHelper {
     _dio?.options.headers['Accept-Language'] = language;
   }
 
-  static void setPriceMode(String priceMode) {
-    _initialHeaders['Price-Mode'] = priceMode;
-    _dio?.options.headers['Price-Mode'] = priceMode;
-  }
-
   static Future<Response<dynamic>> getData({
     required String url,
     Map<String, dynamic>? query,
     String? token,
     String? language,
-    String? priceMode,
     CancelToken? cancelToken,
   }) async {
     try {
@@ -177,7 +170,6 @@ class DioHelper {
           headers: {
             if (token != null) 'Authorization': 'Bearer $token',
             'Accept-Language': ?language,
-            'Price-Mode': ?priceMode,
           },
         ),
       );
@@ -192,7 +184,6 @@ class DioHelper {
     Map<String, dynamic>? query,
     String? token,
     String? language,
-    String? priceMode,
     CancelToken? cancelToken,
   }) async {
     try {
@@ -205,7 +196,6 @@ class DioHelper {
           headers: {
             if (token != null) 'Authorization': 'Bearer $token',
             'Accept-Language': ?language,
-            'Price-Mode': ?priceMode,
           },
         ),
       );
@@ -220,7 +210,6 @@ class DioHelper {
     Map<String, dynamic>? query,
     String? token,
     String? language,
-    String? priceMode,
     CancelToken? cancelToken,
   }) async {
     try {
@@ -233,7 +222,6 @@ class DioHelper {
           headers: {
             if (token != null) 'Authorization': 'Bearer $token',
             'Accept-Language': ?language,
-            'Price-Mode': ?priceMode,
           },
         ),
       );
@@ -248,7 +236,6 @@ class DioHelper {
     Map<String, dynamic>? query,
     String? token,
     String? language,
-    String? priceMode,
     CancelToken? cancelToken,
   }) async {
     try {
@@ -261,7 +248,6 @@ class DioHelper {
           headers: {
             if (token != null) 'Authorization': 'Bearer $token',
             'Accept-Language': ?language,
-            'Price-Mode': ?priceMode,
           },
         ),
       );

@@ -17,7 +17,7 @@ if (keystorePropertiesFile.exists()) {
 }
 
 configure<ApplicationExtension> {
-    namespace = "fourthpyramid.bynona.app"
+    namespace = "fourthpyramid.mousastore.app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -27,7 +27,7 @@ configure<ApplicationExtension> {
     }
 
     defaultConfig {
-        applicationId = "fourthpyramid.bynona.app"
+        applicationId = "fourthpyramid.mousastore.app"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

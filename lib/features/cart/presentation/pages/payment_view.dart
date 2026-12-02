@@ -1,159 +1,177 @@
-// import 'package:flutter/material.dart';
-// import 'package:flutter_credit_card/flutter_credit_card.dart';
+import 'dart:async';
 
-// import '../../../core/utils/responsive_helper.dart';
-// import '../../../core/utils/widgets/custom_button.dart';
-// import '../../../l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:mousa_store/core/utils/context_extensions.dart';
+import 'package:mousa_store/core/utils/custom_snack_bar.dart';
+import 'package:mousa_store/core/widgets/custom_button.dart';
+import 'package:mousa_store/core/widgets/custom_loading_indicator.dart';
+import 'package:webview_flutter/webview_flutter.dart';
 
-// class PaymentView extends StatefulWidget {
-//   const PaymentView({super.key});
+class PaymentWebViewPage extends StatefulWidget {
+  const PaymentWebViewPage({required this.paymentUrl, super.key});
 
-//   @override
-//   State<PaymentView> createState() => _PaymentViewState();
-// }
+  final String paymentUrl;
 
-// class _PaymentViewState extends State<PaymentView> {
-//   final ValueNotifier<String> _cardNumberNotifier = ValueNotifier<String>('');
-//   final ValueNotifier<String> _expiryDateNotifier = ValueNotifier<String>('');
-//   final ValueNotifier<String> _cardHolderNameNotifier = ValueNotifier<String>(
-//     '',
-//   );
-//   final ValueNotifier<String> _cvvCodeNotifier = ValueNotifier<String>('');
-//   final ValueNotifier<bool> _isCvvFocusedNotifier = ValueNotifier<bool>(false);
+  @override
+  State<PaymentWebViewPage> createState() => _PaymentWebViewPageState();
+}
 
-//   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+class _PaymentWebViewPageState extends State<PaymentWebViewPage> {
+  late final WebViewController _controller;
+  final ValueNotifier<bool> _isLoadingNotifier = ValueNotifier<bool>(true);
 
-//   @override
-//   void dispose() {
-//     _cardNumberNotifier.dispose();
-//     _expiryDateNotifier.dispose();
-//     _cardHolderNameNotifier.dispose();
-//     _cvvCodeNotifier.dispose();
-//     _isCvvFocusedNotifier.dispose();
-//     super.dispose();
-//   }
+  @override
+  void initState() {
+    super.initState();
+    _controller = WebViewController();
+    unawaited(_controller.setJavaScriptMode(JavaScriptMode.unrestricted));
+    unawaited(
+      _controller.setNavigationDelegate(
+        NavigationDelegate(
+          onPageStarted: (_) => _isLoadingNotifier.value = true,
+          onPageFinished: (_) => _isLoadingNotifier.value = false,
+        ),
+      ),
+    );
+    unawaited(_controller.loadRequest(Uri.parse(widget.paymentUrl)));
+  }
 
-//   @override
-//   Widget build(BuildContext context) {
-//     final localizations = AppLocalizations.of(context)!;
+  @override
+  void dispose() {
+    _isLoadingNotifier.dispose();
+    super.dispose();
+  }
 
-//     return Scaffold(
-//       appBar: AppBar(title: Text(localizations.checkout_text)),
-//       body: Directionality(
-//         textDirection: TextDirection.ltr,
-//         child: Column(
-//           children: [
-//             Expanded(
-//               child: SingleChildScrollView(
-//                 child: Column(
-//                   children: [
-//                     /// كارت الفيزا
-//                     ValueListenableBuilder<bool>(
-//                       valueListenable: _isCvvFocusedNotifier,
-//                       builder: (context, isCvvFocused, _) =>
-//                           ValueListenableBuilder<String>(
-//                             valueListenable: _cardNumberNotifier,
-//                             builder: (context, cardNumber, _) =>
-//                                 ValueListenableBuilder<String>(
-//                                   valueListenable: _expiryDateNotifier,
-//                                   builder: (context, expiryDate, _) =>
-//                                       ValueListenableBuilder<String>(
-//                                         valueListenable:
-//                                             _cardHolderNameNotifier,
-//                                         builder: (context, cardHolderName, _) =>
-//                                             ValueListenableBuilder<String>(
-//                                               valueListenable: _cvvCodeNotifier,
-//                                               builder: (context, cvvCode, _) =>
-//                                                   CreditCardWidget(
-//                                                     labelCardHolder: localizations
-//                                                         .card_holder_name_text,
-//                                                     cardNumber: cardNumber,
-//                                                     expiryDate: expiryDate,
-//                                                     cardHolderName:
-//                                                         cardHolderName,
-//                                                     cvvCode: cvvCode,
-//                                                     showBackView: isCvvFocused,
-//                                                     obscureCardNumber: false,
-//                                                     obscureCardCvv: false,
-//                                                     isHolderNameVisible: true,
-//                                                     onCreditCardWidgetChange:
-//                                                         (brand) {},
-//                                                   ),
-//                                             ),
-//                                       ),
-//                                 ),
-//                           ),
-//                     ),
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(context.l10n.checkout_text)),
+    body: Stack(
+      children: [
+        WebViewWidget(controller: _controller),
+        ValueListenableBuilder<bool>(
+          valueListenable: _isLoadingNotifier,
+          builder: (context, isLoading, _) => isLoading
+              ? const Center(child: CustomLoadingIndicator())
+              : const SizedBox.shrink(),
+        ),
+      ],
+    ),
+  );
+}
 
-//                     /// نموذج البيانات
-//                     CreditCardForm(
-//                       formKey: formKey,
-//                       obscureCvv: true,
-//                       cardNumber: _cardNumberNotifier.value,
-//                       expiryDate: _expiryDateNotifier.value,
-//                       cardHolderName: _cardHolderNameNotifier.value,
-//                       cvvCode: _cvvCodeNotifier.value,
+class PaymentReferenceView extends StatelessWidget {
+  const PaymentReferenceView({
+    required this.referenceCode,
+    this.orderNumber,
+    this.provider,
+    this.message,
+    super.key,
+  });
 
-//                       cvvValidator: (value) {
-//                         if (value == null || value.isEmpty) {
-//                           return localizations.enter_cvv_text;
-//                         } else if (value.length != 3) {
-//                           return localizations.three_digits_only_text;
-//                         }
-//                         return null;
-//                       },
+  final String referenceCode;
+  final String? orderNumber;
+  final String? provider;
+  final String? message;
 
-//                       inputConfiguration: InputConfiguration(
-//                         cardNumberDecoration: InputDecoration(
-//                           labelText: localizations.card_number_text,
-//                         ),
-//                         expiryDateDecoration: InputDecoration(
-//                           labelText: localizations.expiry_date_text,
-//                           hintText: 'MM/YY',
-//                         ),
-//                         cardHolderDecoration: InputDecoration(
-//                           labelText: localizations.card_holder_name_text,
-//                         ),
-//                         cvvCodeDecoration: const InputDecoration(
-//                           labelText: 'CVV',
-//                         ),
-//                       ),
-
-//                       onCreditCardModelChange: (CreditCardModel data) {
-//                         _cardNumberNotifier.value = data.cardNumber;
-//                         _expiryDateNotifier.value = data.expiryDate;
-//                         _cardHolderNameNotifier.value = data.cardHolderName;
-//                         _cvvCodeNotifier.value = data.cvvCode;
-//                         _isCvvFocusedNotifier.value = data.isCvvFocused;
-//                       },
-//                     ),
-//                   ],
-//                 ),
-//               ),
-//             ),
-//             Padding(
-//               padding: EdgeInsetsDirectional.symmetric(
-//                 horizontal: 16.0,
-//                 vertical: 20,
-//               ),
-//               child: CustomButton(
-//                 onPressed: () {
-//                   if (formKey.currentState!.validate()) {
-//                     ScaffoldMessenger.of(context).showSnackBar(
-//                       SnackBar(
-//                         content: Text(
-//                           localizations.payment_success_message_text,
-//                         ),
-//                       ),
-//                     );
-//                   }
-//                 },
-//                 text: Text(localizations.pay_now_button_text),
-//               ),
-//             ),
-//           ],
-//         ),
-//       ),
-//     );
-//   }
-// }
+  @override
+  Widget build(BuildContext context) {
+    final isAr = Localizations.localeOf(context).languageCode == 'ar';
+    return Scaffold(
+      appBar: AppBar(title: Text(context.l10n.checkout_text)),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.check_circle_outline_rounded,
+                size: 72,
+                color: context.colors.success,
+              ),
+              const SizedBox(height: 16),
+              Text(
+                message ?? context.l10n.success_text,
+                style: context.typography.h2.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              if (orderNumber != null && orderNumber!.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text(
+                  '${context.l10n.order_number_text}: $orderNumber',
+                  style: context.typography.body.copyWith(
+                    color: context.colors.textSecondary,
+                  ),
+                ),
+              ],
+              if (provider != null && provider!.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Text(
+                  provider!,
+                  style: context.typography.bodySmall.copyWith(
+                    color: context.colors.textMuted,
+                  ),
+                ),
+              ],
+              if (referenceCode.isNotEmpty) ...[
+                const SizedBox(height: 24),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: context.colors.surface,
+                    borderRadius: context.radius.mdBorder,
+                    border: Border.all(color: context.colors.border),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      children: [
+                        Text(
+                          isAr ? 'الرمز المرجعي للدفع' : 'Payment Reference Code',
+                          style: context.typography.bodySmall.copyWith(
+                            color: context.colors.textSecondary,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        SelectableText(
+                          referenceCode,
+                          style: context.typography.h2.copyWith(
+                            color: context.colors.primary,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        TextButton.icon(
+                          onPressed: () async {
+                            await Clipboard.setData(
+                              ClipboardData(text: referenceCode),
+                            );
+                            if (context.mounted) {
+                              CustomSnackBar.show(
+                                context,
+                                isAr ? 'تم نسخ الرمز المرجعي' : 'Reference code copied',
+                              );
+                            }
+                          },
+                          icon: const Icon(Icons.copy_rounded, size: 18),
+                          label: Text(isAr ? 'نسخ الرمز' : 'Copy Code'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+              const SizedBox(height: 32),
+              CustomButton(
+                text: Text(context.l10n.continue_shopping_text),
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

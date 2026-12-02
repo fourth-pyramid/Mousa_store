@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Product {
 
- int get id; String get name; String get desc; String get price; String get imagePath; List<String> get imagesPath; int? get minQuantity; int? get stock; DateTime? get createdAt; DateTime? get updatedAt; int? get brandId; Brand? get brand; List<Category>? get categories; List<Offer>? get offers; Properties? get properties; List<Variant>? get variants;
+ int get id; String get name; String get desc; String get price; String get imagePath; List<String> get imagesPath; int? get stock; DateTime? get createdAt; DateTime? get updatedAt; int? get brandId; Brand? get brand; List<Category>? get categories; List<Offer>? get offers; Properties? get properties; List<Variant>? get variants;
 /// Create a copy of Product
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $ProductCopyWith<Product> get copyWith => _$ProductCopyWithImpl<Product>(this as
 @override
 bool operator ==(Object other) {
   final _this = this as Product;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Product&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.desc, _this.desc) || other.desc == _this.desc)&&(identical(other.price, _this.price) || other.price == _this.price)&&(identical(other.imagePath, _this.imagePath) || other.imagePath == _this.imagePath)&&const DeepCollectionEquality().equals(other.imagesPath, _this.imagesPath)&&(identical(other.minQuantity, _this.minQuantity) || other.minQuantity == _this.minQuantity)&&(identical(other.stock, _this.stock) || other.stock == _this.stock)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt)&&(identical(other.brandId, _this.brandId) || other.brandId == _this.brandId)&&(identical(other.brand, _this.brand) || other.brand == _this.brand)&&const DeepCollectionEquality().equals(other.categories, _this.categories)&&const DeepCollectionEquality().equals(other.offers, _this.offers)&&(identical(other.properties, _this.properties) || other.properties == _this.properties)&&const DeepCollectionEquality().equals(other.variants, _this.variants));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Product&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.desc, _this.desc) || other.desc == _this.desc)&&(identical(other.price, _this.price) || other.price == _this.price)&&(identical(other.imagePath, _this.imagePath) || other.imagePath == _this.imagePath)&&const DeepCollectionEquality().equals(other.imagesPath, _this.imagesPath)&&(identical(other.stock, _this.stock) || other.stock == _this.stock)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt)&&(identical(other.brandId, _this.brandId) || other.brandId == _this.brandId)&&(identical(other.brand, _this.brand) || other.brand == _this.brand)&&const DeepCollectionEquality().equals(other.categories, _this.categories)&&const DeepCollectionEquality().equals(other.offers, _this.offers)&&(identical(other.properties, _this.properties) || other.properties == _this.properties)&&const DeepCollectionEquality().equals(other.variants, _this.variants));
 }
 
 
 @override
 int get hashCode {
   final _this = this as Product;
-  return Object.hash(runtimeType,_this.id,_this.name,_this.desc,_this.price,_this.imagePath,const DeepCollectionEquality().hash(_this.imagesPath),_this.minQuantity,_this.stock,_this.createdAt,_this.updatedAt,_this.brandId,_this.brand,const DeepCollectionEquality().hash(_this.categories),const DeepCollectionEquality().hash(_this.offers),_this.properties,const DeepCollectionEquality().hash(_this.variants));
+  return Object.hash(runtimeType,_this.id,_this.name,_this.desc,_this.price,_this.imagePath,const DeepCollectionEquality().hash(_this.imagesPath),_this.stock,_this.createdAt,_this.updatedAt,_this.brandId,_this.brand,const DeepCollectionEquality().hash(_this.categories),const DeepCollectionEquality().hash(_this.offers),_this.properties,const DeepCollectionEquality().hash(_this.variants));
 }
 
 @override
 String toString() {
   final _this = this as Product;
-  return 'Product(id: ${_this.id}, name: ${_this.name}, desc: ${_this.desc}, price: ${_this.price}, imagePath: ${_this.imagePath}, imagesPath: ${_this.imagesPath}, minQuantity: ${_this.minQuantity}, stock: ${_this.stock}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt}, brandId: ${_this.brandId}, brand: ${_this.brand}, categories: ${_this.categories}, offers: ${_this.offers}, properties: ${_this.properties}, variants: ${_this.variants})';
+  return 'Product(id: ${_this.id}, name: ${_this.name}, desc: ${_this.desc}, price: ${_this.price}, imagePath: ${_this.imagePath}, imagesPath: ${_this.imagesPath}, stock: ${_this.stock}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt}, brandId: ${_this.brandId}, brand: ${_this.brand}, categories: ${_this.categories}, offers: ${_this.offers}, properties: ${_this.properties}, variants: ${_this.variants})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $ProductCopyWith<$Res>  {
   factory $ProductCopyWith(Product value, $Res Function(Product) _then) = _$ProductCopyWithImpl;
 @useResult
 $Res call({
- int id, String name, String desc, String price, String imagePath, List<String> imagesPath, int? minQuantity, int? stock, DateTime? createdAt, DateTime? updatedAt, int? brandId, Brand? brand, List<Category>? categories, List<Offer>? offers, Properties? properties, List<Variant>? variants
+ int id, String name, String desc, String price, String imagePath, List<String> imagesPath, int? stock, DateTime? createdAt, DateTime? updatedAt, int? brandId, Brand? brand, List<Category>? categories, List<Offer>? offers, Properties? properties, List<Variant>? variants
 });
 
 
@@ -68,7 +68,7 @@ class _$ProductCopyWithImpl<$Res>
 
 /// Create a copy of Product
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? desc = null,Object? price = null,Object? imagePath = null,Object? imagesPath = null,Object? minQuantity = freezed,Object? stock = freezed,Object? createdAt = freezed,Object? updatedAt = freezed,Object? brandId = freezed,Object? brand = freezed,Object? categories = freezed,Object? offers = freezed,Object? properties = freezed,Object? variants = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? desc = null,Object? price = null,Object? imagePath = null,Object? imagesPath = null,Object? stock = freezed,Object? createdAt = freezed,Object? updatedAt = freezed,Object? brandId = freezed,Object? brand = freezed,Object? categories = freezed,Object? offers = freezed,Object? properties = freezed,Object? variants = freezed,}) {
   return _then(Product(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -76,8 +76,7 @@ as String,desc: null == desc ? _self.desc : desc // ignore: cast_nullable_to_non
 as String,price: null == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
 as String,imagePath: null == imagePath ? _self.imagePath : imagePath // ignore: cast_nullable_to_non_nullable
 as String,imagesPath: null == imagesPath ? _self.imagesPath : imagesPath // ignore: cast_nullable_to_non_nullable
-as List<String>,minQuantity: freezed == minQuantity ? _self.minQuantity : minQuantity // ignore: cast_nullable_to_non_nullable
-as int?,stock: freezed == stock ? _self.stock : stock // ignore: cast_nullable_to_non_nullable
+as List<String>,stock: freezed == stock ? _self.stock : stock // ignore: cast_nullable_to_non_nullable
 as int?,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,brandId: freezed == brandId ? _self.brandId : brandId // ignore: cast_nullable_to_non_nullable
@@ -195,10 +194,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String name,  String desc,  String price,  String imagePath,  List<String> imagesPath,  int? minQuantity,  int? stock,  DateTime? createdAt,  DateTime? updatedAt,  int? brandId,  Brand? brand,  List<Category>? categories,  List<Offer>? offers,  Properties? properties,  List<Variant>? variants)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String name,  String desc,  String price,  String imagePath,  List<String> imagesPath,  int? stock,  DateTime? createdAt,  DateTime? updatedAt,  int? brandId,  Brand? brand,  List<Category>? categories,  List<Offer>? offers,  Properties? properties,  List<Variant>? variants)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Product() when $default != null:
-return $default(_that.id,_that.name,_that.desc,_that.price,_that.imagePath,_that.imagesPath,_that.minQuantity,_that.stock,_that.createdAt,_that.updatedAt,_that.brandId,_that.brand,_that.categories,_that.offers,_that.properties,_that.variants);case _:
+return $default(_that.id,_that.name,_that.desc,_that.price,_that.imagePath,_that.imagesPath,_that.stock,_that.createdAt,_that.updatedAt,_that.brandId,_that.brand,_that.categories,_that.offers,_that.properties,_that.variants);case _:
   return orElse();
 
 }
@@ -216,10 +215,10 @@ return $default(_that.id,_that.name,_that.desc,_that.price,_that.imagePath,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String name,  String desc,  String price,  String imagePath,  List<String> imagesPath,  int? minQuantity,  int? stock,  DateTime? createdAt,  DateTime? updatedAt,  int? brandId,  Brand? brand,  List<Category>? categories,  List<Offer>? offers,  Properties? properties,  List<Variant>? variants)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String name,  String desc,  String price,  String imagePath,  List<String> imagesPath,  int? stock,  DateTime? createdAt,  DateTime? updatedAt,  int? brandId,  Brand? brand,  List<Category>? categories,  List<Offer>? offers,  Properties? properties,  List<Variant>? variants)  $default,) {final _that = this;
 switch (_that) {
 case _Product():
-return $default(_that.id,_that.name,_that.desc,_that.price,_that.imagePath,_that.imagesPath,_that.minQuantity,_that.stock,_that.createdAt,_that.updatedAt,_that.brandId,_that.brand,_that.categories,_that.offers,_that.properties,_that.variants);case _:
+return $default(_that.id,_that.name,_that.desc,_that.price,_that.imagePath,_that.imagesPath,_that.stock,_that.createdAt,_that.updatedAt,_that.brandId,_that.brand,_that.categories,_that.offers,_that.properties,_that.variants);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -236,10 +235,10 @@ return $default(_that.id,_that.name,_that.desc,_that.price,_that.imagePath,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String name,  String desc,  String price,  String imagePath,  List<String> imagesPath,  int? minQuantity,  int? stock,  DateTime? createdAt,  DateTime? updatedAt,  int? brandId,  Brand? brand,  List<Category>? categories,  List<Offer>? offers,  Properties? properties,  List<Variant>? variants)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String name,  String desc,  String price,  String imagePath,  List<String> imagesPath,  int? stock,  DateTime? createdAt,  DateTime? updatedAt,  int? brandId,  Brand? brand,  List<Category>? categories,  List<Offer>? offers,  Properties? properties,  List<Variant>? variants)?  $default,) {final _that = this;
 switch (_that) {
 case _Product() when $default != null:
-return $default(_that.id,_that.name,_that.desc,_that.price,_that.imagePath,_that.imagesPath,_that.minQuantity,_that.stock,_that.createdAt,_that.updatedAt,_that.brandId,_that.brand,_that.categories,_that.offers,_that.properties,_that.variants);case _:
+return $default(_that.id,_that.name,_that.desc,_that.price,_that.imagePath,_that.imagesPath,_that.stock,_that.createdAt,_that.updatedAt,_that.brandId,_that.brand,_that.categories,_that.offers,_that.properties,_that.variants);case _:
   return null;
 
 }
@@ -251,7 +250,7 @@ return $default(_that.id,_that.name,_that.desc,_that.price,_that.imagePath,_that
 
 
 class _Product extends Product {
-  const _Product({required this.id, required this.name, required this.desc, required this.price, required this.imagePath, required  List<String> imagesPath, this.minQuantity, this.stock, this.createdAt, this.updatedAt, this.brandId, this.brand,  List<Category>? categories,  List<Offer>? offers, this.properties,  List<Variant>? variants}): _imagesPath = imagesPath,_categories = categories,_offers = offers,_variants = variants,super._();
+  const _Product({required this.id, required this.name, required this.desc, required this.price, required this.imagePath, required  List<String> imagesPath, this.stock, this.createdAt, this.updatedAt, this.brandId, this.brand,  List<Category>? categories,  List<Offer>? offers, this.properties,  List<Variant>? variants}): _imagesPath = imagesPath,_categories = categories,_offers = offers,_variants = variants,super._();
   
 
 @override final  int id;
@@ -266,7 +265,6 @@ class _Product extends Product {
   return EqualUnmodifiableListView(_imagesPath);
 }
 
-@override final  int? minQuantity;
 @override final  int? stock;
 @override final  DateTime? createdAt;
 @override final  DateTime? updatedAt;
@@ -311,18 +309,18 @@ _$ProductCopyWith<_Product> get copyWith => __$ProductCopyWithImpl<_Product>(thi
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Product&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.desc, desc) || other.desc == desc)&&(identical(other.price, price) || other.price == price)&&(identical(other.imagePath, imagePath) || other.imagePath == imagePath)&&const DeepCollectionEquality().equals(other.imagesPath, _imagesPath)&&(identical(other.minQuantity, minQuantity) || other.minQuantity == minQuantity)&&(identical(other.stock, stock) || other.stock == stock)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.brandId, brandId) || other.brandId == brandId)&&(identical(other.brand, brand) || other.brand == brand)&&const DeepCollectionEquality().equals(other.categories, _categories)&&const DeepCollectionEquality().equals(other.offers, _offers)&&(identical(other.properties, properties) || other.properties == properties)&&const DeepCollectionEquality().equals(other.variants, _variants));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Product&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.desc, desc) || other.desc == desc)&&(identical(other.price, price) || other.price == price)&&(identical(other.imagePath, imagePath) || other.imagePath == imagePath)&&const DeepCollectionEquality().equals(other.imagesPath, _imagesPath)&&(identical(other.stock, stock) || other.stock == stock)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.brandId, brandId) || other.brandId == brandId)&&(identical(other.brand, brand) || other.brand == brand)&&const DeepCollectionEquality().equals(other.categories, _categories)&&const DeepCollectionEquality().equals(other.offers, _offers)&&(identical(other.properties, properties) || other.properties == properties)&&const DeepCollectionEquality().equals(other.variants, _variants));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,name,desc,price,imagePath,const DeepCollectionEquality().hash(_imagesPath),minQuantity,stock,createdAt,updatedAt,brandId,brand,const DeepCollectionEquality().hash(_categories),const DeepCollectionEquality().hash(_offers),properties,const DeepCollectionEquality().hash(_variants));
+    return Object.hash(runtimeType,id,name,desc,price,imagePath,const DeepCollectionEquality().hash(_imagesPath),stock,createdAt,updatedAt,brandId,brand,const DeepCollectionEquality().hash(_categories),const DeepCollectionEquality().hash(_offers),properties,const DeepCollectionEquality().hash(_variants));
 }
 
 @override
 String toString() {
-    return 'Product(id: $id, name: $name, desc: $desc, price: $price, imagePath: $imagePath, imagesPath: $imagesPath, minQuantity: $minQuantity, stock: $stock, createdAt: $createdAt, updatedAt: $updatedAt, brandId: $brandId, brand: $brand, categories: $categories, offers: $offers, properties: $properties, variants: $variants)';
+    return 'Product(id: $id, name: $name, desc: $desc, price: $price, imagePath: $imagePath, imagesPath: $imagesPath, stock: $stock, createdAt: $createdAt, updatedAt: $updatedAt, brandId: $brandId, brand: $brand, categories: $categories, offers: $offers, properties: $properties, variants: $variants)';
 }
 
 
@@ -333,7 +331,7 @@ abstract mixin class _$ProductCopyWith<$Res> implements $ProductCopyWith<$Res> {
   factory _$ProductCopyWith(_Product value, $Res Function(_Product) _then) = __$ProductCopyWithImpl;
 @override @useResult
 $Res call({
- int id, String name, String desc, String price, String imagePath, List<String> imagesPath, int? minQuantity, int? stock, DateTime? createdAt, DateTime? updatedAt, int? brandId, Brand? brand, List<Category>? categories, List<Offer>? offers, Properties? properties, List<Variant>? variants
+ int id, String name, String desc, String price, String imagePath, List<String> imagesPath, int? stock, DateTime? createdAt, DateTime? updatedAt, int? brandId, Brand? brand, List<Category>? categories, List<Offer>? offers, Properties? properties, List<Variant>? variants
 });
 
 
@@ -350,7 +348,7 @@ class __$ProductCopyWithImpl<$Res>
 
 /// Create a copy of Product
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? desc = null,Object? price = null,Object? imagePath = null,Object? imagesPath = null,Object? minQuantity = freezed,Object? stock = freezed,Object? createdAt = freezed,Object? updatedAt = freezed,Object? brandId = freezed,Object? brand = freezed,Object? categories = freezed,Object? offers = freezed,Object? properties = freezed,Object? variants = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? desc = null,Object? price = null,Object? imagePath = null,Object? imagesPath = null,Object? stock = freezed,Object? createdAt = freezed,Object? updatedAt = freezed,Object? brandId = freezed,Object? brand = freezed,Object? categories = freezed,Object? offers = freezed,Object? properties = freezed,Object? variants = freezed,}) {
   return _then(_Product(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -358,8 +356,7 @@ as String,desc: null == desc ? _self.desc : desc // ignore: cast_nullable_to_non
 as String,price: null == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
 as String,imagePath: null == imagePath ? _self.imagePath : imagePath // ignore: cast_nullable_to_non_nullable
 as String,imagesPath: null == imagesPath ? _self._imagesPath : imagesPath // ignore: cast_nullable_to_non_nullable
-as List<String>,minQuantity: freezed == minQuantity ? _self.minQuantity : minQuantity // ignore: cast_nullable_to_non_nullable
-as int?,stock: freezed == stock ? _self.stock : stock // ignore: cast_nullable_to_non_nullable
+as List<String>,stock: freezed == stock ? _self.stock : stock // ignore: cast_nullable_to_non_nullable
 as int?,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,brandId: freezed == brandId ? _self.brandId : brandId // ignore: cast_nullable_to_non_nullable

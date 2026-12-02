@@ -17,11 +17,13 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     required this.addToCartUseCase,
     required this.updateCartItemUseCase,
     required this.removeFromCartUseCase,
+    this.clearGuestCartUseCase,
   }) : super(const CartState()) {
     on<CartFetchRequested>(_onFetchRequested);
     on<CartItemAdded>(_onItemAdded);
     on<CartQuantityUpdated>(_onQuantityUpdated);
     on<CartItemRemoved>(_onItemRemoved);
+    on<CartGuestCleared>(_onGuestCleared);
     on<CartResetRequested>(_onResetRequested);
   }
 
@@ -29,6 +31,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
   final AddToCartUseCase addToCartUseCase;
   final UpdateCartItemUseCase updateCartItemUseCase;
   final RemoveFromCartUseCase removeFromCartUseCase;
+  final ClearGuestCartUseCase? clearGuestCartUseCase;
 
   final _debouncer = KeyedDebouncer<int>();
   final Map<int, int> _pendingQuantities = {};
@@ -39,7 +42,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
   Cart _withPending(Cart cart) {
     if (_pendingQuantities.isEmpty) return cart;
     final items = cart.items.map((item) {
-      final quantity = _pendingQuantities[item.id];
+      final quantity = _pendingQuantities[item.propertyId ?? item.id];
       if (quantity == null) return item;
       final basePrice = double.tryParse(item.price) ?? 0.0;
       final discount = item.offers?.isNotEmpty ?? false
@@ -62,15 +65,26 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     );
   }
 
-  Future<void> getCart({bool silent = false}) async {
-    add(CartFetchRequested(silent: silent));
+  Future<void> getCart({bool silent = false, int? governorateId}) async {
+    add(CartFetchRequested(silent: silent, governorateId: governorateId));
   }
 
   Future<void> addToCart({
     required int propertyId,
     required int quantity,
+    CartItem? guestItem,
   }) async {
-    add(CartItemAdded(propertyId: propertyId, quantity: quantity));
+    add(
+      CartItemAdded(
+        propertyId: propertyId,
+        quantity: quantity,
+        guestItem: guestItem,
+      ),
+    );
+  }
+
+  Future<void> clearGuestCart() async {
+    add(const CartGuestCleared());
   }
 
   Future<void> updateQuantity({
@@ -97,7 +111,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       emit(state.copyWith(status: RequestStatus.loading));
     }
     try {
-      final response = await getCartUseCase();
+      final response = await getCartUseCase(governorateId: event.governorateId);
       if (emit.isDone || generation != _generation) return;
       final newCart = response.cart == null
           ? null
@@ -135,6 +149,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       await addToCartUseCase(
         propertyId: event.propertyId,
         quantity: event.quantity,
+        guestItem: event.guestItem,
       );
       add(const CartFetchRequested(silent: true));
       emit(
@@ -241,7 +256,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       if (previousCart != null) {
         var newTotal = 0.0;
         final updatedItems = previousCart.items
-            .where((item) => item.id != event.cartItemId)
+            .where((item) => (item.propertyId ?? item.id) != event.cartItemId)
             .map((item) {
               if (item.lineTotal != null) {
                 newTotal += item.lineTotal!;
@@ -282,6 +297,20 @@ class CartBloc extends Bloc<CartEvent, CartState> {
         ),
       );
     }
+  }
+
+  Future<void> _onGuestCleared(
+    CartGuestCleared event,
+    Emitter<CartState> emit,
+  ) async {
+    _generation++;
+    _pendingQuantities.clear();
+    _quantityVersions.clear();
+    _debouncer.cancelAll();
+    if (clearGuestCartUseCase != null) {
+      await clearGuestCartUseCase!();
+    }
+    emit(const CartState(status: RequestStatus.success));
   }
 
   void _onResetRequested(CartResetRequested event, Emitter<CartState> emit) {

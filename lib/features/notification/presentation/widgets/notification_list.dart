@@ -71,6 +71,25 @@ class _NotificationListState extends State<NotificationList> {
                     child: Center(child: CircularProgressIndicator()),
                   );
                 }
+                if (state.currentPage < state.lastPage) {
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    child: Center(
+                      child: OutlinedButton(
+                        onPressed: () => unawaited(
+                          context
+                              .read<NotificationBloc>()
+                              .loadMoreNotifications(),
+                        ),
+                        child: Text(
+                          Localizations.localeOf(context).languageCode == 'ar'
+                              ? 'تحميل المزيد'
+                              : 'Load More',
+                        ),
+                      ),
+                    ),
+                  );
+                }
                 if (state.currentPage >= state.lastPage &&
                     filtered.isNotEmpty) {
                   return const Column(

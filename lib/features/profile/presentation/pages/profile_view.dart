@@ -14,16 +14,15 @@ import 'package:mousa_store/features/auth/presentation/pages/auth_page.dart';
 import 'package:mousa_store/features/favorites/presentation/bloc/favorite_bloc.dart';
 import 'package:mousa_store/features/notification/presentation/pages/notification_view.dart';
 import 'package:mousa_store/features/orders/presentation/pages/order_view.dart';
+import 'package:mousa_store/features/policies/presentation/pages/policy_page_view.dart';
 import 'package:mousa_store/features/profile/presentation/pages/contact_us_view.dart';
 import 'package:mousa_store/features/profile/presentation/pages/privacy_policy_view.dart';
 import 'package:mousa_store/features/profile/presentation/widgets/language_selection_sheet.dart';
 import 'package:mousa_store/features/profile/presentation/widgets/profile_app_bar.dart';
-import 'package:mousa_store/features/profile/presentation/widgets/purchase_type_selection_sheet.dart';
 import 'package:mousa_store/features/profile/presentation/widgets/theme_selection_sheet.dart';
 import 'package:mousa_store/features/setting_profile/presentation/bloc/language_bloc.dart';
 import 'package:mousa_store/features/setting_profile/presentation/bloc/theme_bloc.dart';
 import 'package:mousa_store/features/setting_profile/presentation/pages/setting_profile_page.dart';
-import 'package:mousa_store/features/wholesale_or_retail/presentation/bloc/price_mode_bloc.dart';
 import 'package:mousa_store/l10n/app_localizations.dart';
 
 class ProfileView extends StatelessWidget {
@@ -37,27 +36,19 @@ class ProfileView extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(title: const ProfileAppbar()),
-      body: BlocBuilder<PriceModeBloc, PriceModeState>(
-        builder: (context, priceModeState) =>
-            BlocBuilder<ThemeBloc, ThemeState>(
-              builder: (context, themeState) =>
-                  BlocBuilder<LanguageBloc, LanguageState>(
-                    builder: (context, languageState) {
-                      final themeText = switch (themeState.themeMode) {
-                        ThemeMode.light => context.l10n.light_mode_text,
-                        ThemeMode.dark => context.l10n.dark_mode_text,
-                        ThemeMode.system => context.l10n.system_mode_text,
-                      };
+      body: BlocBuilder<ThemeBloc, ThemeState>(
+        builder: (context, themeState) =>
+            BlocBuilder<LanguageBloc, LanguageState>(
+              builder: (context, languageState) {
+                final themeText = switch (themeState.themeMode) {
+                  ThemeMode.light => context.l10n.light_mode_text,
+                  ThemeMode.dark => context.l10n.dark_mode_text,
+                  ThemeMode.system => context.l10n.system_mode_text,
+                };
 
-                      final languageText =
-                          languageState.locale.languageCode == 'ar'
-                          ? context.l10n.arabic_text
-                          : context.l10n.english_text;
-
-                      final purchaseTypeText =
-                          priceModeState.mode == PriceMode.wholesale
-                          ? context.l10n.wholesale_text
-                          : context.l10n.retail_text;
+                final languageText = languageState.locale.languageCode == 'ar'
+                    ? context.l10n.arabic_text
+                    : context.l10n.english_text;
 
                       final sections = [
                         {
@@ -143,52 +134,126 @@ class ProfileView extends StatelessWidget {
                                 ),
                               ),
                             },
-                            {
-                              'title':
-                                  context.l10n.choose_your_type_of_shopping,
-                              'subtitle': purchaseTypeText,
-                              'icon': Icons.storefront_outlined,
-                              'onTap': () => unawaited(
-                                AppBottomSheet.show<void>(
-                                  context: context,
-                                  child: const PurchaseTypeSelectionSheet(),
-                                ),
-                              ),
-                            },
                           ],
                         },
-                      ];
-
-                      if (isLoggedIn) {
-                        sections.add({
+                        {
                           'title': context.l10n.privacy_text,
-                          'items': [
-                            {
-                              'title': context.l10n.contact_us_text,
-                              'icon': Icons.headset_mic_outlined,
-                              'onTap': () {
-                                unawaited(
-                                  navigateWithTransition<void>(
-                                    context,
-                                    const ContactUsView(),
-                                    type: TransitionType.fade,
-                                  ),
-                                );
-                              },
+                        'items': [
+                          {
+                            'title': context.l10n.contact_us_text,
+                            'icon': Icons.headset_mic_outlined,
+                            'onTap': () {
+                              unawaited(
+                                navigateWithTransition<void>(
+                                  context,
+                                  const ContactUsView(),
+                                  type: TransitionType.fade,
+                                ),
+                              );
                             },
-                            {
-                              'title': context.l10n.privacy_policy_text,
-                              'icon': Icons.privacy_tip_outlined,
-                              'onTap': () {
-                                unawaited(
-                                  navigateWithTransition<void>(
-                                    context,
-                                    const PrivacyPolicyView(),
-                                    type: TransitionType.fade,
-                                  ),
-                                );
-                              },
+                          },
+                          {
+                            'title': context.l10n.privacy_policy_text,
+                            'icon': Icons.privacy_tip_outlined,
+                            'onTap': () {
+                              unawaited(
+                                navigateWithTransition<void>(
+                                  context,
+                                  const PrivacyPolicyView(),
+                                  type: TransitionType.fade,
+                                ),
+                              );
                             },
+                          },
+                          {
+                            'title': languageState.locale.languageCode == 'ar'
+                                ? 'سياسة الاسترجاع'
+                                : 'Return Policy',
+                            'icon': Icons.assignment_return_outlined,
+                            'onTap': () {
+                              unawaited(
+                                navigateWithTransition<void>(
+                                  context,
+                                  PolicyPageView(
+                                    slug: 'return-policy',
+                                    fallbackTitle:
+                                        languageState.locale.languageCode ==
+                                            'ar'
+                                        ? 'سياسة الاسترجاع'
+                                        : 'Return Policy',
+                                  ),
+                                  type: TransitionType.fade,
+                                ),
+                              );
+                            },
+                          },
+                          {
+                            'title': languageState.locale.languageCode == 'ar'
+                                ? 'الشروط والأحكام'
+                                : 'Terms & Conditions',
+                            'icon': Icons.gavel_outlined,
+                            'onTap': () {
+                              unawaited(
+                                navigateWithTransition<void>(
+                                  context,
+                                  PolicyPageView(
+                                    slug: 'terms-and-conditions',
+                                    fallbackTitle:
+                                        languageState.locale.languageCode ==
+                                            'ar'
+                                        ? 'الشروط والأحكام'
+                                        : 'Terms & Conditions',
+                                  ),
+                                  type: TransitionType.fade,
+                                ),
+                              );
+                            },
+                          },
+                          {
+                            'title': languageState.locale.languageCode == 'ar'
+                                ? 'سياسة الشحن'
+                                : 'Shipping Policy',
+                            'icon': Icons.local_shipping_outlined,
+                            'onTap': () {
+                              unawaited(
+                                navigateWithTransition<void>(
+                                  context,
+                                  PolicyPageView(
+                                    slug: 'shipping-policy',
+                                    fallbackTitle:
+                                        languageState.locale.languageCode ==
+                                            'ar'
+                                        ? 'سياسة الشحن'
+                                        : 'Shipping Policy',
+                                  ),
+                                  type: TransitionType.fade,
+                                ),
+                              );
+                            },
+                          },
+                          {
+                            'title': languageState.locale.languageCode == 'ar'
+                                ? 'حماية المستهلك'
+                                : 'Consumer Protection',
+                            'icon': Icons.verified_user_outlined,
+                            'onTap': () {
+                              unawaited(
+                                navigateWithTransition<void>(
+                                  context,
+                                  PolicyPageView(
+                                    slug: 'consumer-protection',
+                                    fallbackTitle:
+                                        languageState.locale.languageCode ==
+                                            'ar'
+                                        ? 'حماية المستهلك'
+                                        : 'Consumer Protection',
+                                  ),
+                                  type: TransitionType.fade,
+                                ),
+                              );
+                            },
+                          },
+                          if (isLoggedIn)
                             {
                               'title': context.l10n.logout_text,
                               'icon': Icons.logout_rounded,
@@ -199,9 +264,9 @@ class ProfileView extends StatelessWidget {
                                 context.l10n,
                               ),
                             },
-                          ],
-                        });
-                      }
+                        ],
+                      },
+                    ];
 
                       return ListView.separated(
                         padding: const EdgeInsets.fromLTRB(20, 16, 20, 100),
@@ -276,7 +341,6 @@ class ProfileView extends StatelessWidget {
                     },
                   ),
             ),
-      ),
     );
   }
 

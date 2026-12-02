@@ -19,8 +19,12 @@ class NotificationRepositoryImpl implements NotificationRepository {
       int total,
     })
   >
-  getNotifications({int page = 1}) async {
-    final response = await _remoteDataSource.getNotifications(page: page);
+  getNotifications({int page = 1, int limit = 10, bool ordersOnly = false}) async {
+    final response = await _remoteDataSource.getNotifications(
+      page: page,
+      limit: limit,
+      ordersOnly: ordersOnly,
+    );
     final rawData = response['data'];
 
     final List<dynamic> data;

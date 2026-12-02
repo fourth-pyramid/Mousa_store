@@ -49,7 +49,11 @@ void main() {
       'NotificationFetchRequested emits [loading, success] with notifications',
       build: () {
         when(
-          () => mockGetNotificationsUseCase(page: any(named: 'page')),
+          () => mockGetNotificationsUseCase(
+            page: any(named: 'page'),
+            limit: any(named: 'limit'),
+            ordersOnly: any(named: 'ordersOnly'),
+          ),
         ).thenAnswer((_) async => sampleResult);
         return NotificationBloc(
           getNotificationsUseCase: mockGetNotificationsUseCase,
@@ -71,7 +75,11 @@ void main() {
       'NotificationFilterChanged updates selectedIndex and filteredNotifications',
       build: () {
         when(
-          () => mockGetNotificationsUseCase(page: any(named: 'page')),
+          () => mockGetNotificationsUseCase(
+            page: any(named: 'page'),
+            limit: any(named: 'limit'),
+            ordersOnly: any(named: 'ordersOnly'),
+          ),
         ).thenAnswer((_) async => sampleResult);
         return NotificationBloc(
           getNotificationsUseCase: mockGetNotificationsUseCase,

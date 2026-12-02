@@ -19,7 +19,6 @@ abstract class Product with _$Product {
     required String price,
     required String imagePath,
     required List<String> imagesPath,
-    int? minQuantity,
     int? stock,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -33,7 +32,6 @@ abstract class Product with _$Product {
 
   factory Product.fromJson(Map<String, dynamic> json) => Product(
     id: JsonParsers.toInt(json['id']),
-    minQuantity: JsonParsers.toIntOrNull(json['min_quantity']),
     stock: JsonParsers.toIntOrNull(json['stock']),
     createdAt: json['created_at'] == null
         ? null
@@ -80,7 +78,6 @@ abstract class Product with _$Product {
 
   Map<String, dynamic> toJson() => {
     'id': id,
-    'min_quantity': minQuantity,
     'stock': stock,
     'created_at': createdAt?.toIso8601String(),
     'updated_at': updatedAt?.toIso8601String(),

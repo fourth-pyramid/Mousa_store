@@ -21,9 +21,9 @@ class CacheHelper {
   static int? _cachedRefreshTokenExpiry;
   static User? _cachedUser;
 
-  /// Cache namespaces must change when locale, price mode or session changes.
+  /// Cache namespaces must change when locale or session changes.
   static String get catalogCacheKey =>
-      '${_prefs?.getString('appLanguage') ?? 'ar'}|${getPriceMode()}|$_sessionRevision';
+      '${_prefs?.getString('appLanguage') ?? 'ar'}|$_sessionRevision';
 
   static Future<void> init({SharedPreferences? prefs}) async {
     _prefs = prefs ?? await SharedPreferences.getInstance();
@@ -180,14 +180,10 @@ class CacheHelper {
     await clearUser();
     if (_prefs != null) {
       final isFirst = isFirstOpen();
-      final priceMode = getPriceMode();
       await _prefs!.clear();
-      // preserve first open status and price mode preference across logouts
+      // preserve first open status across logouts
       if (!isFirst) {
         await _prefs!.setBool('is_first_open', false);
-      }
-      if (priceMode != null) {
-        await _prefs!.setString('price_mode', priceMode);
       }
     }
   }
@@ -215,17 +211,5 @@ class CacheHelper {
     } on Object catch (e) {
       AppLogger.debug('Error deleting user from secure storage: $e');
     }
-  }
-
-  // ======== Price Mode ========
-
-  static Future<bool> savePriceMode(String mode) async {
-    if (_prefs == null) return false;
-    return _prefs!.setString('price_mode', mode);
-  }
-
-  static String? getPriceMode() {
-    if (_prefs == null) return null;
-    return _prefs!.getString('price_mode');
   }
 }

@@ -18,7 +18,6 @@ class OrdersResponse {
 
 class OrderModel {
   OrderModel({
-    required this.type,
     required this.id,
     required this.orderNumber,
     required this.createdAt,
@@ -33,12 +32,10 @@ class OrderModel {
       (json['createdAt'] ?? json['created_at']) as String,
     ),
     status: json['status']?.toString() ?? '',
-    type: json['sale_type']?.toString() ?? '',
   );
 
   final int id;
   final String orderNumber;
   final DateTime createdAt;
   final String status;
-  final String type;
 }

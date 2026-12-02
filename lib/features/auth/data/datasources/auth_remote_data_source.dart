@@ -110,8 +110,8 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     required String otp,
   }) async {
     final response = await DioHelper.postData(
-      url: 'verify-email',
-      data: {'email': email, 'otp': otp},
+      url: 'verify-otp',
+      data: {'email': email, 'otp': int.tryParse(otp) ?? otp},
     );
     final json = response.data as Map<String, dynamic>;
     return OtpResponse.fromJson(json);
@@ -120,7 +120,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   @override
   Future<OtpResponse> resendOtp({required String email}) async {
     final response = await DioHelper.postData(
-      url: 'resend-verify-email',
+      url: 'resend-otp',
       data: {'email': email},
     );
     final json = response.data as Map<String, dynamic>;
@@ -132,7 +132,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     required String email,
   }) async {
     final response = await DioHelper.postData(
-      url: 'forget-password',
+      url: 'sendEmail',
       data: {'email': email},
     );
     final json = response.data as Map<String, dynamic>;
@@ -145,8 +145,8 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     required String otp,
   }) async {
     final response = await DioHelper.postData(
-      url: 'send-code-forget-password',
-      data: {'email': email, 'otp': otp},
+      url: 'sendCode',
+      data: {'email': email, 'otp': int.tryParse(otp) ?? otp},
     );
     final json = response.data as Map<String, dynamic>;
     return OtpResponse.fromJson(json);
@@ -155,7 +155,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   @override
   Future<OtpResponse> resendForgotPasswordOtp({required String email}) async {
     final response = await DioHelper.postData(
-      url: 'resend-code-forget-password',
+      url: 'forgotPassword/resend-otp',
       data: {'email': email},
     );
     final json = response.data as Map<String, dynamic>;
@@ -170,7 +170,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     required String resetToken,
   }) async {
     final response = await DioHelper.postData(
-      url: 'reset-password',
+      url: 'password',
       data: {
         'email': email,
         'password': newPassword,

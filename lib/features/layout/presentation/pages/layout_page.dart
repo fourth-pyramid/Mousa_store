@@ -12,7 +12,6 @@ import 'package:mousa_store/features/home/presentation/bloc/home_bloc.dart';
 import 'package:mousa_store/features/home/presentation/pages/home_view.dart';
 import 'package:mousa_store/features/profile/presentation/pages/profile_view.dart';
 import 'package:mousa_store/features/setting_profile/presentation/bloc/language_bloc.dart';
-import 'package:mousa_store/features/wholesale_or_retail/presentation/bloc/price_mode_bloc.dart';
 
 typedef LayoutView = LayoutPage;
 
@@ -183,19 +182,10 @@ class _LayoutPageState extends State<LayoutPage> {
   );
 
   @override
-  Widget build(BuildContext context) => MultiBlocListener(
-    listeners: [
-      BlocListener<PriceModeBloc, PriceModeState>(
-        listener: (context, state) {
-          _clearCache();
-        },
-      ),
-      BlocListener<LanguageBloc, LanguageState>(
-        listener: (context, state) {
-          _clearCache();
-        },
-      ),
-    ],
+  Widget build(BuildContext context) => BlocListener<LanguageBloc, LanguageState>(
+    listener: (context, state) {
+      _clearCache();
+    },
     child: ValueListenableBuilder<int>(
       valueListenable: _rebuildNotifier,
       builder: (context, _, _) => ValueListenableBuilder<LayoutTab>(

@@ -28,7 +28,6 @@ class ProductDetailsResponse {
 class ProductDetail {
   ProductDetail({
     required this.id,
-    required this.minQuantity,
     required this.stock,
     required this.name,
     required this.desc,
@@ -75,7 +74,6 @@ class ProductDetail {
 
     return ProductDetail(
       id: JsonParsers.toInt(json['id']),
-      minQuantity: JsonParsers.toInt(json['min_quantity'], fallback: 1),
       stock: JsonParsers.toInt(json['stock']),
       name: json['name'] as String? ?? json['title'] as String? ?? '',
       desc: (json['description'] as String?) ?? (json['desc'] as String?) ?? '',
@@ -131,7 +129,6 @@ class ProductDetail {
       (variants?.isNotEmpty ?? false) ? variants!.first.stock : stock;
 
   final int id;
-  final int minQuantity;
   final int stock;
   final String name;
   final String desc;
@@ -142,7 +139,6 @@ class ProductDetail {
 
   Map<String, dynamic> toJson() => {
     'id': id,
-    'min_quantity': minQuantity,
     'stock': stock,
     'name': name,
     'desc': desc,
@@ -347,7 +343,6 @@ class ProductVariant {
   ProductVariant({
     required this.id,
     required this.price,
-    required this.minQuantity,
     required this.stock,
     required this.imagePath,
     required this.imagesPath,
@@ -358,7 +353,6 @@ class ProductVariant {
   factory ProductVariant.fromJson(Map<String, dynamic> json) => ProductVariant(
     id: JsonParsers.toInt(json['id']),
     price: json['price']?.toString() ?? '0',
-    minQuantity: JsonParsers.toInt(json['min_quantity'], fallback: 1),
     stock: JsonParsers.toInt(json['stock']),
     imagePath: json['image_path'] as String? ?? '',
     imagesPath: List<String>.from(
@@ -376,7 +370,6 @@ class ProductVariant {
 
   final int id;
   final String price;
-  final int minQuantity;
   final int stock;
   final String imagePath;
   final List<String> imagesPath;
@@ -386,7 +379,6 @@ class ProductVariant {
   Map<String, dynamic> toJson() => {
     'id': id,
     'price': price,
-    'min_quantity': minQuantity,
     'stock': stock,
     'image_path': imagePath,
     'images_path': imagesPath,

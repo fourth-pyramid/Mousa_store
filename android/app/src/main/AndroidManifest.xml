@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="fourthpyramid.bynona.app">
+    package="fourthpyramid.mousastore.app">
 
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
@@ -35,7 +35,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="bynona" android:host="product" />
+                <data android:scheme="mousastore" android:host="product" />
             </intent-filter>
 
             <!-- App Links (HTTPS) -->
@@ -45,8 +45,7 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="http" />
                 <data android:scheme="https" />
-                <data android:host="bynona.store" />
-                <data android:host="www.bynona.store" />
+                <data android:host="mousa-store.fourthpyramidagcy.com" />
                 <data android:pathPrefix="/product" />
             </intent-filter>
         </activity>

@@ -4,16 +4,31 @@ import 'dart:math';
 import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:mousa_store/core/design_system/app_colors.dart';
 import 'package:mousa_store/core/service/cache_helper.dart';
 import 'package:mousa_store/core/service/dio_helper.dart';
 import 'package:mousa_store/core/utils/app_logger.dart';
+import 'package:mousa_store/features/orders/presentation/pages/order_details_view.dart';
+import 'package:mousa_store/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// ================= BACKGROUND HANDLER =================
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   AppLogger.debug('🔕 Background message: ${message.messageId}');
+}
+
+@pragma('vm:entry-point')
+Future<void> onAwesomeNotificationActionReceived(
+  ReceivedAction receivedAction,
+) async {
+  final payload = receivedAction.payload;
+  if (payload != null && payload.isNotEmpty) {
+    PushNotificationService.handleNotificationTap(
+      payload.map((k, v) => MapEntry(k, v ?? '')),
+    );
+  }
 }
 
 /// ================= SERVICE =================
@@ -41,6 +56,10 @@ class PushNotificationService {
           ),
         ],
         debug: kDebugMode,
+      );
+
+      await AwesomeNotifications().setListeners(
+        onActionReceivedMethod: onAwesomeNotificationActionReceived,
       );
 
       final isAllowed = await AwesomeNotifications().isNotificationAllowed();
@@ -85,8 +104,13 @@ class PushNotificationService {
       /// -------- Open App From Notification --------
       FirebaseMessaging.onMessageOpenedApp.listen((message) {
         AppLogger.debug('📲 App opened from notification');
-        // handle navigation here
+        handleNotificationTap(message.data);
       });
+
+      final initialMessage = await _fcm.getInitialMessage();
+      if (initialMessage != null) {
+        handleNotificationTap(initialMessage.data);
+      }
 
       /// -------- Listen for FCM Registration & Token Refresh --------
       _fcm.onRegistered.listen((token) {
@@ -99,6 +123,30 @@ class PushNotificationService {
       await _fcm.register();
     } on Object catch (e) {
       AppLogger.debug('❌ Push Notification Init Error: $e');
+    }
+  }
+
+  static void handleNotificationTap(Map<String, dynamic> data) {
+    final type = data['type']?.toString().trim();
+    if (type == null || type.isEmpty) return;
+
+    final productId = int.tryParse(data['product_id']?.toString() ?? '');
+    final orderId = int.tryParse(data['order_id']?.toString() ?? '');
+
+    if ((type == 'product' || type == 'offer' || type == 'favorite_offer') &&
+        productId != null) {
+      unawaited(
+        navigatorKey.currentState?.pushNamed('/product', arguments: productId),
+      );
+    } else if ((type == 'order' || type == 'order_status') &&
+        orderId != null) {
+      unawaited(
+        navigatorKey.currentState?.push(
+          MaterialPageRoute<void>(
+            builder: (_) => OrderDetailsView(orderId: orderId),
+          ),
+        ),
+      );
     }
   }
 
@@ -141,8 +189,8 @@ class PushNotificationService {
       AppLogger.debug('Sending FCM registration to backend');
 
       final response = await DioHelper.postData(
-        url: '$endpoint?fcm_token=$token&device_id=$deviceId',
-        data: {},
+        url: endpoint,
+        data: {'fcm_token': token, 'device_id': deviceId},
       );
 
       if (response.statusCode == 200) {

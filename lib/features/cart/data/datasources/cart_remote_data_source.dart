@@ -2,7 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:mousa_store/core/service/dio_helper.dart';
 
 abstract class CartRemoteDataSource {
-  Future<Response<dynamic>> getCart();
+  Future<Response<dynamic>> getCart({int? governorateId});
 
   Future<Response<dynamic>> addToCart({
     required int propertyId,
@@ -21,9 +21,12 @@ class CartRemoteDataSourceImpl implements CartRemoteDataSource {
   const CartRemoteDataSourceImpl();
 
   @override
-  Future<Response<dynamic>> getCart() async {
+  Future<Response<dynamic>> getCart({int? governorateId}) async {
     try {
-      return await DioHelper.getData(url: 'carts');
+      return await DioHelper.getData(
+        url: 'carts',
+        query: governorateId != null ? {'governorate_id': governorateId} : null,
+      );
     } catch (_) {
       rethrow;
     }

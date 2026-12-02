@@ -7,12 +7,12 @@ import 'package:mousa_store/core/service/cache_helper.dart';
 import 'package:mousa_store/core/theme/app_theme.dart';
 import 'package:mousa_store/core/widgets/internet_connection_wrapper.dart';
 import 'package:mousa_store/features/auth/presentation/pages/auth_page.dart';
+import 'package:mousa_store/features/layout/presentation/pages/layout_page.dart';
 import 'package:mousa_store/features/notification/data/datasources/push_notification_service.dart';
 import 'package:mousa_store/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:mousa_store/features/product/presentation/pages/product_details_page.dart';
 import 'package:mousa_store/features/setting_profile/presentation/bloc/language_bloc.dart';
 import 'package:mousa_store/features/setting_profile/presentation/bloc/theme_bloc.dart';
-import 'package:mousa_store/features/wholesale_or_retail/presentation/pages/purchase_type_page.dart';
 
 class AppContent extends StatefulWidget {
   const AppContent({
@@ -60,7 +60,7 @@ class _AppContentState extends State<AppContent> {
           final Widget homeScreen = isFirst
               ? const OnboardingView()
               : (widget.initialTokenValid
-                    ? const PurchaseTypeView()
+                    ? const LayoutView()
                     : const AuthView());
 
           return MaterialApp(

@@ -8,7 +8,6 @@ final _products = Expando<Product>('category-product');
 extension CategoryProductMapper on CategoryProduct {
   Product toProduct() => _products[this] ??= Product(
     id: id ?? 0,
-    minQuantity: minQuantity,
     stock: stock,
     createdAt: createdAt,
     updatedAt: updatedAt,

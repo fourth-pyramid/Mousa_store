@@ -89,7 +89,7 @@ class CategoryItemsRemoteDataSourceImpl
           }
           break;
         case ItemFetchType.recently:
-          url = 'latset-product';
+          url = 'latest-product';
           break;
         case ItemFetchType.offers:
           url = 'filter/product';

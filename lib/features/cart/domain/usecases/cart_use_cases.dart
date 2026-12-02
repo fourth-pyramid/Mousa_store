@@ -6,7 +6,8 @@ class GetCartUseCase {
 
   final CartRepository _repository;
 
-  Future<CartResponse> call() => _repository.getCart();
+  Future<CartResponse> call({int? governorateId}) =>
+      _repository.getCart(governorateId: governorateId);
 }
 
 class AddToCartUseCase {
@@ -14,8 +15,15 @@ class AddToCartUseCase {
 
   final CartRepository _repository;
 
-  Future<CartResponse> call({required int propertyId, required int quantity}) =>
-      _repository.addToCart(propertyId: propertyId, quantity: quantity);
+  Future<CartResponse> call({
+    required int propertyId,
+    required int quantity,
+    CartItem? guestItem,
+  }) => _repository.addToCart(
+    propertyId: propertyId,
+    quantity: quantity,
+    guestItem: guestItem,
+  );
 }
 
 class UpdateCartItemUseCase {
@@ -34,4 +42,12 @@ class RemoveFromCartUseCase {
 
   Future<void> call({required int cartItemId}) =>
       _repository.removeFromCart(cartItemId: cartItemId);
+}
+
+class ClearGuestCartUseCase {
+  const ClearGuestCartUseCase(this._repository);
+
+  final CartRepository _repository;
+
+  Future<void> call() => _repository.clearGuestCart();
 }

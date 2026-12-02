@@ -14,5 +14,10 @@ class GetNotificationsUseCase {
       int total,
     })
   >
-  call({int page = 1}) => _repository.getNotifications(page: page);
+  call({int page = 1, int limit = 10, bool ordersOnly = false}) =>
+      _repository.getNotifications(
+        page: page,
+        limit: limit,
+        ordersOnly: ordersOnly,
+      );
 }

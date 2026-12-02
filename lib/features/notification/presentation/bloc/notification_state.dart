@@ -20,6 +20,7 @@ abstract class NotificationState with _$NotificationState {
     @Default(1) int currentPage,
     @Default(1) int lastPage,
     @Default(0) int total,
+    @Default(0) int unreadCount,
     @Default(false) bool isFetchingMore,
   }) = _NotificationState;
 }

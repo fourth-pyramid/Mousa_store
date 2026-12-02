@@ -126,7 +126,8 @@ class NotificationItem extends StatelessWidget {
           ),
         );
       } else if (orderId != null &&
-          notification.type == NotificationType.orderStatus) {
+          (notification.type == NotificationType.orderStatus ||
+              notification.type == NotificationType.order)) {
         unawaited(
           Navigator.push<void>(
             context,
@@ -149,7 +150,8 @@ class NotificationItem extends StatelessWidget {
         (notification.type == NotificationType.favoriteOffer ||
                 notification.type == NotificationType.cartOffer
             ? context.l10n.offer_no_longer_available
-            : notification.type == NotificationType.orderStatus
+            : (notification.type == NotificationType.orderStatus ||
+                  notification.type == NotificationType.order)
             ? context.l10n.cannot_display_order_details
             : context.l10n.content_not_available);
 
@@ -157,6 +159,7 @@ class NotificationItem extends StatelessWidget {
   }
 
   bool _shouldNavigateToProduct(NotificationType type) =>
+      type == NotificationType.product ||
       type == NotificationType.favoriteOffer ||
       type == NotificationType.cartOffer ||
       type == NotificationType.lowStock ||
@@ -235,6 +238,7 @@ class _NotificationIconWidget extends StatelessWidget {
       NotificationType.orderConfirmed ||
       NotificationType.orderShipped ||
       NotificationType.paymentSuccess ||
+      NotificationType.order ||
       NotificationType.orderStatus =>
         _isOrderCancelled()
             ? (
@@ -247,6 +251,7 @@ class _NotificationIconWidget extends StatelessWidget {
                 const Color(0xFFE3F2FD),
                 context.colors.info,
               ),
+      NotificationType.product ||
       NotificationType.specialOffer ||
       NotificationType.cartOffer ||
       NotificationType.favoriteOffer => (

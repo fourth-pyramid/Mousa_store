@@ -1,15 +1,11 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mousa_store/core/enums/request_status.dart';
-import 'package:mousa_store/core/service/cache_helper.dart';
 import 'package:mousa_store/core/utils/context_extensions.dart';
-import 'package:mousa_store/core/utils/navigation_helper.dart';
 import 'package:mousa_store/core/widgets/app_empty_state.dart';
 import 'package:mousa_store/core/widgets/auto_refresh_on_reconnect.dart';
 import 'package:mousa_store/core/widgets/custom_loading_indicator.dart';
-import 'package:mousa_store/features/auth/presentation/pages/auth_page.dart';
+import 'package:mousa_store/features/cart/data/models/cart_response.dart';
 import 'package:mousa_store/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:mousa_store/features/cart/presentation/widgets/cart_information.dart';
 import 'package:mousa_store/features/cart/presentation/widgets/cart_items_list.dart';
@@ -28,46 +24,17 @@ class _CartPageState extends State<CartPage>
     with AutoRefreshOnReconnect<CartPage> {
   @override
   void onReconnect() {
-    if (CacheHelper.getToken() != null) {
-      context.read<CartBloc>().add(const CartFetchRequested());
-    }
+    context.read<CartBloc>().add(const CartFetchRequested());
   }
 
   @override
   void initState() {
     super.initState();
-    if (CacheHelper.getToken() != null) {
-      context.read<CartBloc>().add(const CartFetchRequested());
-    }
+    context.read<CartBloc>().add(const CartFetchRequested());
   }
 
   @override
-  Widget build(BuildContext context) {
-    final isLoggedIn = CacheHelper.getToken() != null;
-
-    if (!isLoggedIn) {
-      return Scaffold(
-        appBar: AppBar(
-          title: Text(context.l10n.shopping_cart_text.toUpperCase()),
-          backgroundColor: context.colors.background,
-        ),
-        body: SafeArea(
-          child: AppEmptyState(
-            title: context.l10n.shopping_cart_text,
-            description: context.l10n.cart_login_prompt_text,
-            icon: Icons.shopping_bag_outlined,
-            actionLabel: context.l10n.login_button,
-            onActionTap: () {
-              unawaited(
-                navigateWithTransition<void>(context, const AuthView()),
-              );
-            },
-          ),
-        ),
-      );
-    }
-
-    return Scaffold(
+  Widget build(BuildContext context) => Scaffold(
       appBar: AppBar(
         title: Text(context.l10n.shopping_cart_text.toUpperCase()),
         backgroundColor: context.colors.background,
@@ -107,7 +74,11 @@ class _CartPageState extends State<CartPage>
                       CartItemsList(items: state.cart?.items ?? const []),
                 ),
               ),
-              BlocSelector<CartBloc, CartState, ({double total, int count})>(
+              BlocSelector<
+                CartBloc,
+                CartState,
+                ({double total, int count, List<CartItem> items})
+              >(
                 selector: (state) => (
                   total: state.cart?.total ?? 0,
                   count:
@@ -116,10 +87,12 @@ class _CartPageState extends State<CartPage>
                         (sum, item) => sum + item.quantity,
                       ) ??
                       0,
+                  items: state.cart?.items ?? const [],
                 ),
                 builder: (context, totals) => CartInformation(
                   totalPrice: totals.total,
                   itemCount: totals.count,
+                  items: totals.items,
                   gnToHome: widget.gnToHome,
                 ),
               ),
@@ -128,5 +101,4 @@ class _CartPageState extends State<CartPage>
         },
       ),
     );
-  }
 }

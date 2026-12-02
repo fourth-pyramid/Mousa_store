@@ -58,7 +58,9 @@ class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
     emit(state.copyWith(status: NotificationStatus.loading, currentPage: 1));
 
     try {
-      final result = await _getNotificationsUseCase();
+      final result = await _getNotificationsUseCase(
+        ordersOnly: state.selectedIndex == 1,
+      );
       emit(
         _createSuccessState(
           notifications: result.notifications,
@@ -91,7 +93,10 @@ class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
 
     try {
       final nextPage = state.currentPage + 1;
-      final result = await _getNotificationsUseCase(page: nextPage);
+      final result = await _getNotificationsUseCase(
+        page: nextPage,
+        ordersOnly: state.selectedIndex == 1,
+      );
 
       final updatedNotifications = List<NotificationModel>.from(
         state.notifications,
@@ -135,10 +140,15 @@ class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
     _readNotificationIds.add(event.notificationId);
     unawaited(_saveReadNotifications());
 
+    final unreadCount = state.notifications
+        .where((n) => !n.isRead && !_readNotificationIds.contains(n.id))
+        .length;
+
     emit(
       state.copyWith(
         notifications: List.from(state.notifications),
         filteredNotifications: List.from(state.filteredNotifications),
+        unreadCount: unreadCount,
       ),
     );
   }
@@ -151,6 +161,9 @@ class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
     required int total,
   }) {
     final filtered = _filterNotifications(notifications, index);
+    final unreadCount = notifications
+        .where((n) => !n.isRead && !_readNotificationIds.contains(n.id))
+        .length;
     return state.copyWith(
       status: NotificationStatus.success,
       notifications: notifications,
@@ -158,7 +171,11 @@ class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
       selectedIndex: index,
       allCount: total,
       ordersCount: notifications
-          .where((n) => n.type == NotificationType.orderStatus)
+          .where(
+            (n) =>
+                n.type == NotificationType.orderStatus ||
+                n.type == NotificationType.order,
+          )
           .length,
       offersCount: notifications
           .where(
@@ -179,6 +196,7 @@ class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
       currentPage: currentPage,
       lastPage: lastPage,
       total: total,
+      unreadCount: unreadCount,
       isFetchingMore: false,
     );
   }
@@ -190,7 +208,8 @@ class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
     if (index == 0) return notifications;
     return notifications.where((notification) {
       if (index == 1) {
-        return notification.type == NotificationType.orderStatus;
+        return notification.type == NotificationType.orderStatus ||
+            notification.type == NotificationType.order;
       }
       if (index == 2) {
         return notification.type == NotificationType.cartOffer ||

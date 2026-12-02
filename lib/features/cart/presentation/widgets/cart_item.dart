@@ -15,7 +15,6 @@ class CartItemWidget extends StatefulWidget {
     required this.price,
     required this.quantity,
     required this.cartItemId,
-    required this.minQuantity,
     required this.stock,
     this.offers,
     this.attributes,
@@ -27,7 +26,6 @@ class CartItemWidget extends StatefulWidget {
   final double price;
   final int quantity;
   final int cartItemId;
-  final int minQuantity;
   final int stock;
   final List<Offer>? offers;
   final Map<String, String>? attributes;
@@ -249,7 +247,7 @@ class _CartItemWidgetState extends State<CartItemWidget> {
                                   minimumSize: const Size(32, 34),
                                   padding: EdgeInsets.zero,
                                 ),
-                                onPressed: q <= widget.minQuantity
+                                onPressed: q <= 1
                                     ? null
                                     : () {
                                         final newQ = q - 1;

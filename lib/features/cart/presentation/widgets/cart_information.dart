@@ -5,18 +5,21 @@ import 'package:mousa_store/core/utils/context_extensions.dart';
 import 'package:mousa_store/core/utils/navigation_helper.dart';
 import 'package:mousa_store/core/widgets/custom_button.dart';
 import 'package:mousa_store/core/widgets/custom_fade_button.dart';
+import 'package:mousa_store/features/cart/data/models/cart_response.dart';
 import 'package:mousa_store/features/cart/presentation/widgets/cash_on_delivery.dart';
 
 class CartInformation extends StatelessWidget {
   const CartInformation({
     required this.totalPrice,
     required this.itemCount,
+    this.items = const [],
     super.key,
     this.gnToHome,
   });
   final VoidCallback? gnToHome;
   final double totalPrice;
   final int itemCount;
+  final List<CartItem> items;
 
   @override
   Widget build(BuildContext context) => SafeArea(
@@ -84,6 +87,7 @@ class CartInformation extends StatelessWidget {
                             context,
                             CashOnDelivery(
                               totalPrice: totalPrice.toStringAsFixed(2),
+                              items: items,
                             ),
                             type: TransitionType.fade,
                           ),

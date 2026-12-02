@@ -11,7 +11,7 @@ import 'package:mousa_store/features/auth/presentation/bloc/login_bloc.dart';
 import 'package:mousa_store/features/auth/presentation/pages/forgot_password_page.dart';
 import 'package:mousa_store/features/auth/presentation/pages/otp_page.dart';
 import 'package:mousa_store/features/auth/presentation/widgets/sign_with_google.dart';
-import 'package:mousa_store/features/wholesale_or_retail/presentation/pages/purchase_type_page.dart';
+import 'package:mousa_store/features/layout/presentation/pages/layout_page.dart';
 
 class LoginForm extends StatefulWidget {
   const LoginForm({super.key});
@@ -57,8 +57,9 @@ class _LoginFormState extends State<LoginForm> {
               unawaited(
                 navigateWithTransition<void>(
                   context,
-                  const PurchaseTypeView(),
+                  const LayoutView(),
                   type: TransitionType.fade,
+                  replace: true,
                 ),
               );
             },
@@ -204,7 +205,7 @@ class _LoginFormState extends State<LoginForm> {
                     unawaited(
                       navigateWithTransition<void>(
                         context,
-                        const PurchaseTypeView(),
+                        const LayoutView(),
                         replace: true,
                       ),
                     );

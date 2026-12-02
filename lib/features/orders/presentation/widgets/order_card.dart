@@ -3,7 +3,6 @@ import 'package:mousa_store/core/design_system/design_system.dart';
 
 class OrderCard extends StatelessWidget {
   const OrderCard({
-    required this.type,
     required this.orderNumber,
     required this.orderDate,
     required this.deliveredText,
@@ -14,7 +13,6 @@ class OrderCard extends StatelessWidget {
 
   final String orderNumber;
   final String orderDate;
-  final String type;
   final String deliveredText;
   final Color deliveredColor;
   final VoidCallback? onTap;
@@ -48,8 +46,6 @@ class OrderCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(orderDate, style: context.typography.body),
-                  const SizedBox(height: 8),
-                  Text(type, style: context.typography.body),
                 ],
               ),
             ),

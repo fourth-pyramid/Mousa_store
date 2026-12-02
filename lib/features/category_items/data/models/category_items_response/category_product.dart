@@ -12,7 +12,6 @@ abstract class CategoryProduct with _$CategoryProduct {
 
   const factory CategoryProduct({
     int? id,
-    int? minQuantity,
     int? stock,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -38,7 +37,6 @@ abstract class CategoryProduct with _$CategoryProduct {
       id: json['id'] is int
           ? json['id'] as int
           : int.tryParse(json['id']?.toString() ?? '0'),
-      minQuantity: int.tryParse(json['min_quantity']?.toString() ?? '1'),
       stock: int.tryParse(json['stock']?.toString() ?? '0'),
       createdAt: json['created_at'] == null
           ? null
@@ -91,7 +89,6 @@ abstract class CategoryProduct with _$CategoryProduct {
 
   Map<String, dynamic> toJson() => {
     'id': id,
-    'min_quantity': minQuantity,
     'stock': stock,
     'created_at': createdAt?.toIso8601String(),
     'updated_at': updatedAt?.toIso8601String(),

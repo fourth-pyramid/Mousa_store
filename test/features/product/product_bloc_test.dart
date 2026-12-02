@@ -21,7 +21,6 @@ void main() {
     message: 'Success',
     data: ProductDetail(
       id: 10,
-      minQuantity: 1,
       stock: 100,
       name: 'Sample Shoes',
       desc: 'High quality running shoes',

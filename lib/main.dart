@@ -14,10 +14,20 @@ import 'package:mousa_store/core/service/dio_helper.dart';
 import 'package:mousa_store/core/utils/app_logger.dart';
 import 'package:mousa_store/features/setting_profile/presentation/bloc/language_bloc.dart';
 import 'package:mousa_store/features/setting_profile/presentation/bloc/theme_bloc.dart';
-import 'package:mousa_store/features/wholesale_or_retail/presentation/bloc/price_mode_bloc.dart';
 import 'package:mousa_store/firebase_options.dart';
 import 'package:mousa_store/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+Future<void> _initializeFirebase() async {
+  if (Firebase.apps.isNotEmpty) return;
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+  } on FirebaseException catch (e) {
+    if (e.code != 'duplicate-app') rethrow;
+  }
+}
 
 // Global navigator key for deep linking
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
@@ -36,8 +46,7 @@ Future<void> main() async {
   late SharedPreferences prefs;
   await Future.wait<void>([
     dotenv.load(),
-    Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform)
-        .then((_) {}),
+    _initializeFirebase(),
     SharedPreferences.getInstance().then((value) {
       prefs = value;
     }),
@@ -62,7 +71,6 @@ Future<void> main() async {
       providers: [
         BlocProvider(create: (context) => getIt<ThemeBloc>()),
         BlocProvider(create: (context) => getIt<LanguageBloc>()),
-        BlocProvider(create: (context) => getIt<PriceModeBloc>()),
       ],
       child: AppContent(
         navigatorKey: navigatorKey,

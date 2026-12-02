@@ -65,7 +65,11 @@ class CartItemsList extends StatelessWidget {
             false,
 
         onDismissed: (direction) {
-          unawaited(context.read<CartBloc>().removeItem(cartItemId: item.id));
+          unawaited(
+            context.read<CartBloc>().removeItem(
+              cartItemId: item.propertyId ?? item.id,
+            ),
+          );
           CustomSnackBar.show(
             context,
             '${context.l10n.removed_text} ${item.name} ${context.l10n.from_cart_text}',
@@ -77,8 +81,7 @@ class CartItemsList extends StatelessWidget {
           image: item.imagePath,
           price: double.tryParse(item.price) ?? 0.0,
           quantity: item.quantity,
-          cartItemId: item.id,
-          minQuantity: item.minQuantity ?? 1,
+          cartItemId: item.propertyId ?? item.id,
           stock: item.stock ?? 999999,
           offers: item.offers,
           attributes: item.itemAttributes,

@@ -13,6 +13,8 @@ abstract class CartResponse with _$CartResponse {
     required bool success,
     String? message,
     Cart? cart,
+    double? taxRate,
+    double? taxAmount,
   }) = _CartResponse;
 
   factory CartResponse.fromJson(Map<String, dynamic> json) {
@@ -22,12 +24,16 @@ abstract class CartResponse with _$CartResponse {
       return CartResponse(
         success: json['success'] as bool? ?? false,
         message: json['message'] as String?,
+        taxRate: JsonParsers.toDoubleOrNull(json['tax_rate']),
+        taxAmount: JsonParsers.toDoubleOrNull(json['tax_amount']),
       );
     }
 
     return CartResponse(
       success: json['success'] as bool? ?? false,
       message: json['message'] as String?,
+      taxRate: JsonParsers.toDoubleOrNull(json['tax_rate']),
+      taxAmount: JsonParsers.toDoubleOrNull(json['tax_amount']),
       cart: json['cart'] != null
           ? Cart.fromJson(json['cart'] as Map<String, dynamic>)
           : null,
@@ -43,7 +49,8 @@ abstract class Cart with _$Cart {
     required double total,
     required List<CartItem> items,
     String? status,
-    String? type,
+    double? taxRate,
+    double? taxAmount,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) = _Cart;
@@ -53,7 +60,8 @@ abstract class Cart with _$Cart {
     userId: JsonParsers.toInt(json['user_id']),
     status: json['status'] as String?,
     total: JsonParsers.toDouble(json['total']),
-    type: json['type'] as String?,
+    taxRate: JsonParsers.toDoubleOrNull(json['tax_rate']),
+    taxAmount: JsonParsers.toDoubleOrNull(json['tax_amount']),
     createdAt: json['created_at'] != null
         ? DateTime.tryParse(json['created_at'] as String)
         : null,
@@ -82,8 +90,8 @@ abstract class CartItem with _$CartItem {
     required List<String> imagesPath,
     required int quantity,
     int? productId,
+    int? propertyId,
     double? lineTotal,
-    int? minQuantity,
     int? stock,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -97,9 +105,12 @@ abstract class CartItem with _$CartItem {
 
   factory CartItem.fromJson(Map<String, dynamic> json) {
     final product = Product.fromJson(json);
+    final parsedPropertyId =
+        JsonParsers.toIntOrNull(json['property_id']) ?? product.id;
     return CartItem(
       id: product.id,
       productId: JsonParsers.toIntOrNull(json['product_id']),
+      propertyId: parsedPropertyId,
       name: product.name,
       desc: product.desc,
       price: product.price,
@@ -107,7 +118,6 @@ abstract class CartItem with _$CartItem {
       imagesPath: product.imagesPath,
       quantity: JsonParsers.toInt(json['quantity'], fallback: 1),
       lineTotal: JsonParsers.toDoubleOrNull(json['line_total']),
-      minQuantity: product.minQuantity,
       stock: product.stock,
       createdAt: product.createdAt,
       updatedAt: product.updatedAt,
@@ -129,6 +139,7 @@ abstract class CartItem with _$CartItem {
   Map<String, dynamic> toJson() => {
     'id': id,
     'product_id': productId,
+    'property_id': propertyId ?? id,
     'name': name,
     'desc': desc,
     'price': price,
@@ -136,7 +147,6 @@ abstract class CartItem with _$CartItem {
     'images_path': imagesPath,
     'quantity': quantity,
     'line_total': lineTotal,
-    'min_quantity': minQuantity,
     'stock': stock,
     'created_at': createdAt?.toIso8601String(),
     'updated_at': updatedAt?.toIso8601String(),

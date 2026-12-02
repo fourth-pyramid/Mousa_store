@@ -10,7 +10,6 @@ void main() {
     id: 1,
     price: '100.0',
     stock: 5,
-    minQuantity: 1,
     imagePath: '',
     imagesPath: const [],
     attributes: {'color': 'Red', 'size': 'M'},
@@ -20,7 +19,6 @@ void main() {
     id: 2,
     price: '120.0',
     stock: 0,
-    minQuantity: 1,
     imagePath: '',
     imagesPath: const [],
     attributes: {'color': 'Blue', 'size': 'L'},
@@ -30,7 +28,6 @@ void main() {
     id: 3,
     price: '130.0',
     stock: 10,
-    minQuantity: 2,
     imagePath: '',
     imagesPath: const [],
     attributes: {'color': 'Blue', 'size': 'M'},
@@ -40,7 +37,6 @@ void main() {
     id: 1,
     name: 'T-Shirt',
     desc: 'Cool T-Shirt',
-    minQuantity: 1,
     stock: 15,
     variants: [variant1, variant2, variant3],
   );
@@ -49,7 +45,6 @@ void main() {
     id: 2,
     name: 'Simple Cap',
     desc: 'Basic Hat',
-    minQuantity: 1,
     stock: 20,
     properties: ProductAttributes(
       values: {
@@ -94,13 +89,13 @@ void main() {
               s.selectedVariant?.id == 3 &&
               s.selectedAttributes['color'] == 'Blue' &&
               s.selectedAttributes['size'] == 'M' &&
-              s.selectedQuantity == 2,
+              s.selectedQuantity == 1,
         ),
       ],
     );
 
     blocTest<ProductDetailsBloc, ProductDetailsState>(
-      'quantityChanged clamps quantity between minQuantity and stock',
+      'quantityChanged clamps quantity between 1 and stock',
       build: () => ProductDetailsBloc(product: productWithVariants),
       act: (bloc) {
         bloc

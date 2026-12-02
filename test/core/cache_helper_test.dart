@@ -23,17 +23,6 @@ void main() {
     });
 
     test(
-      'savePriceMode and getPriceMode stores and retrieves properly',
-      () async {
-        expect(CacheHelper.getPriceMode(), isNull);
-
-        final result = await CacheHelper.savePriceMode('wholesale');
-        expect(result, isTrue);
-        expect(CacheHelper.getPriceMode(), equals('wholesale'));
-      },
-    );
-
-    test(
       'saveUser and getUser stores in memory and returns cached user',
       () async {
         final user = User(
@@ -64,7 +53,6 @@ void main() {
       'clearAll clears user and tokens while preserving preferences',
       () async {
         await CacheHelper.setFirstOpenDone();
-        await CacheHelper.savePriceMode('retail');
 
         final user = User(
           id: 1,
@@ -84,7 +72,6 @@ void main() {
         expect(CacheHelper.getToken(), isNull);
         // preserved across logouts
         expect(CacheHelper.isFirstOpen(), isFalse);
-        expect(CacheHelper.getPriceMode(), equals('retail'));
       },
     );
   });

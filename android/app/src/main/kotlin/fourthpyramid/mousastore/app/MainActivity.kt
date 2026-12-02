@@ -1,4 +1,4 @@
-package fourthpyramid.bynona.app
+package fourthpyramid.mousastore.app
 
 import io.flutter.embedding.android.FlutterActivity
 

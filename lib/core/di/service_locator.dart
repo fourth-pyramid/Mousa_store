@@ -25,6 +25,7 @@ import 'package:mousa_store/features/brands/domain/usecases/get_brands_use_case.
 import 'package:mousa_store/features/brands/presentation/bloc/brand_bloc.dart';
 import 'package:mousa_store/features/cart/data/datasources/cart_remote_data_source.dart';
 import 'package:mousa_store/features/cart/data/datasources/checkout_remote_data_source.dart';
+import 'package:mousa_store/features/cart/data/datasources/guest_cart_local_data_source.dart';
 import 'package:mousa_store/features/cart/data/repositories/cart_repository_impl.dart';
 import 'package:mousa_store/features/cart/data/repositories/checkout_repository_impl.dart';
 import 'package:mousa_store/features/cart/domain/repositories/cart_repository.dart';
@@ -66,6 +67,11 @@ import 'package:mousa_store/features/orders/domain/repositories/orders_repositor
 import 'package:mousa_store/features/orders/domain/usecases/orders_use_cases.dart';
 import 'package:mousa_store/features/orders/presentation/bloc/order_details_bloc.dart';
 import 'package:mousa_store/features/orders/presentation/bloc/orders_bloc.dart';
+import 'package:mousa_store/features/policies/data/datasources/policy_remote_data_source.dart';
+import 'package:mousa_store/features/policies/data/repositories/policy_repository_impl.dart';
+import 'package:mousa_store/features/policies/domain/repositories/policy_repository.dart';
+import 'package:mousa_store/features/policies/domain/usecases/get_policy_page_use_case.dart';
+import 'package:mousa_store/features/policies/presentation/bloc/policy_cubit.dart';
 import 'package:mousa_store/features/product/data/datasources/product_remote_data_source.dart';
 import 'package:mousa_store/features/product/data/repositories/product_repository_impl.dart';
 import 'package:mousa_store/features/product/domain/repositories/product_repository.dart';
@@ -89,12 +95,6 @@ import 'package:mousa_store/features/setting_profile/domain/usecases/profile_use
 import 'package:mousa_store/features/setting_profile/presentation/bloc/language_bloc.dart';
 import 'package:mousa_store/features/setting_profile/presentation/bloc/profile_bloc.dart';
 import 'package:mousa_store/features/setting_profile/presentation/bloc/theme_bloc.dart';
-import 'package:mousa_store/features/wholesale_or_retail/data/datasources/price_mode_local_data_source.dart';
-import 'package:mousa_store/features/wholesale_or_retail/data/repositories/price_mode_repository_impl.dart';
-import 'package:mousa_store/features/wholesale_or_retail/domain/repositories/price_mode_repository.dart';
-import 'package:mousa_store/features/wholesale_or_retail/domain/usecases/get_price_mode_use_case.dart';
-import 'package:mousa_store/features/wholesale_or_retail/domain/usecases/set_price_mode_use_case.dart';
-import 'package:mousa_store/features/wholesale_or_retail/presentation/bloc/price_mode_bloc.dart';
 
 /// Global service locator instance
 final getIt = GetIt.instance;
@@ -121,6 +121,9 @@ Future<void> setupServiceLocator({
       () => AuthLocalDataSourceImpl(authService: getIt()),
     )
     ..registerLazySingleton<CartRemoteDataSource>(CartRemoteDataSourceImpl.new)
+    ..registerLazySingleton<GuestCartLocalDataSource>(
+      GuestCartLocalDataSourceImpl.new,
+    )
     ..registerLazySingleton<BrandRemoteDataSource>(
       BrandRemoteDataSourceImpl.new,
     )
@@ -158,8 +161,8 @@ Future<void> setupServiceLocator({
     ..registerLazySingleton<ProfileRemoteDataSource>(
       ProfileRemoteDataSourceImpl.new,
     )
-    ..registerLazySingleton<PriceModeLocalDataSource>(
-      PriceModeLocalDataSourceImpl.new,
+    ..registerLazySingleton<PolicyRemoteDataSource>(
+      PolicyRemoteDataSourceImpl.new,
     )
     // 3. Repositories (SSOT)
     ..registerLazySingleton<AuthRepository>(
@@ -186,7 +189,9 @@ Future<void> setupServiceLocator({
     ..registerLazySingleton<SearchRepository>(
       () => SearchRepositoryImpl(getIt()),
     )
-    ..registerLazySingleton<CartRepository>(() => CartRepositoryImpl(getIt()))
+    ..registerLazySingleton<CartRepository>(
+      () => CartRepositoryImpl(getIt(), getIt()),
+    )
     ..registerLazySingleton<ReviewRepository>(
       () => ReviewRepositoryImpl(getIt()),
     )
@@ -208,8 +213,8 @@ Future<void> setupServiceLocator({
     ..registerLazySingleton<SettingProfileRepository>(
       () => SettingProfileRepositoryImpl(remoteDataSource: getIt()),
     )
-    ..registerLazySingleton<PriceModeRepository>(
-      () => PriceModeRepositoryImpl(localDataSource: getIt()),
+    ..registerLazySingleton<PolicyRepository>(
+      () => PolicyRepositoryImpl(getIt()),
     )
     // 4. Domain UseCases
     ..registerLazySingleton<LoginUseCase>(() => LoginUseCase(getIt()))
@@ -251,10 +256,20 @@ Future<void> setupServiceLocator({
     ..registerLazySingleton<RemoveFromCartUseCase>(
       () => RemoveFromCartUseCase(getIt()),
     )
+    ..registerLazySingleton<ClearGuestCartUseCase>(
+      () => ClearGuestCartUseCase(getIt()),
+    )
     ..registerLazySingleton<CheckoutUseCase>(() => CheckoutUseCase(getIt()))
     ..registerLazySingleton<GetShippingFeeUseCase>(
       () => GetShippingFeeUseCase(getIt()),
     )
+    ..registerLazySingleton<ApplyCouponUseCase>(
+      () => ApplyCouponUseCase(getIt()),
+    )
+    ..registerLazySingleton<GetPaymentMethodsUseCase>(
+      () => GetPaymentMethodsUseCase(getIt()),
+    )
+    ..registerLazySingleton<PayOrderUseCase>(() => PayOrderUseCase(getIt()))
     ..registerLazySingleton<GetOrdersUseCase>(() => GetOrdersUseCase(getIt()))
     ..registerLazySingleton<GetOrderDetailsUseCase>(
       () => GetOrderDetailsUseCase(getIt()),
@@ -269,11 +284,8 @@ Future<void> setupServiceLocator({
     ..registerLazySingleton<UpdateProfileUseCase>(
       () => UpdateProfileUseCase(getIt()),
     )
-    ..registerLazySingleton<GetPriceModeUseCase>(
-      () => GetPriceModeUseCase(getIt()),
-    )
-    ..registerLazySingleton<SetPriceModeUseCase>(
-      () => SetPriceModeUseCase(getIt()),
+    ..registerLazySingleton<GetPolicyPageUseCase>(
+      () => GetPolicyPageUseCase(getIt()),
     )
     ..registerLazySingleton<FetchHomeDataUseCase>(
       () => FetchHomeDataUseCase(
@@ -284,9 +296,6 @@ Future<void> setupServiceLocator({
     )
     // 5. Cubits & Blocs (State Holders)
     ..registerSingleton<ThemeBloc>(ThemeBloc(initialThemeMode))
-    ..registerSingleton<PriceModeBloc>(
-      PriceModeBloc(getPriceModeUseCase: getIt(), setPriceModeUseCase: getIt()),
-    )
     ..registerLazySingleton<LanguageBloc>(LanguageBloc.new)
     ..registerFactory<LoginBloc>(() => LoginBloc(loginUseCase: getIt()))
     ..registerFactory<SignupBloc>(() => SignupBloc(signupUseCase: getIt()))
@@ -334,6 +343,7 @@ Future<void> setupServiceLocator({
         addToCartUseCase: getIt(),
         updateCartItemUseCase: getIt(),
         removeFromCartUseCase: getIt(),
+        clearGuestCartUseCase: getIt(),
       ),
     )
     ..registerFactory<ReviewBloc>(() => ReviewBloc(addReviewUseCase: getIt()))
@@ -341,6 +351,10 @@ Future<void> setupServiceLocator({
       () => CheckoutBloc(
         checkoutUseCase: getIt(),
         getShippingFeeUseCase: getIt(),
+        applyCouponUseCase: getIt(),
+        getPaymentMethodsUseCase: getIt(),
+        payOrderUseCase: getIt(),
+        getCartUseCase: getIt(),
       ),
     )
     ..registerFactory<OrdersBloc>(() => OrdersBloc(getOrdersUseCase: getIt()))
@@ -360,5 +374,8 @@ Future<void> setupServiceLocator({
         updateProfileUseCase: getIt(),
         authService: getIt(),
       ),
+    )
+    ..registerFactory<PolicyCubit>(
+      () => PolicyCubit(getPolicyPageUseCase: getIt()),
     );
 }

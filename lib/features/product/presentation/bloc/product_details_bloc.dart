@@ -80,7 +80,7 @@ class ProductDetailsBloc
       }
     }
 
-    final minQty = selectedVariant?.minQuantity ?? product.minQuantity;
+    const minQty = 1;
     final maxQty = selectedVariant?.stock ?? product.stock;
     var newQty = state.selectedQuantity;
     if (newQty < minQty) newQty = minQty;
@@ -99,8 +99,7 @@ class ProductDetailsBloc
     ProductDetailsQuantityChanged event,
     Emitter<ProductDetailsState> emit,
   ) {
-    final minQty =
-        state.selectedVariant?.minQuantity ?? state.product.minQuantity;
+    const minQty = 1;
     final maxQty = state.selectedVariant?.stock ?? state.product.stock;
 
     int newQty;

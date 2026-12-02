@@ -8,6 +8,8 @@ enum NotificationType {
   paymentSuccess,
   limitedStock,
   // API Types
+  product,
+  order,
   lowStock,
   broadcast,
   cartOffer,
@@ -25,12 +27,17 @@ class NotificationModel {
     required this.type,
     this.data,
     this.readAt,
+    this.isReadFlag,
     this.isHighlighted = false,
   });
 
   factory NotificationModel.fromJson(Map<String, dynamic> json) {
     NotificationType getNotificationType(String? type) {
       switch (type) {
+        case 'product':
+          return NotificationType.product;
+        case 'order':
+          return NotificationType.order;
         case 'low_stock':
           return NotificationType.lowStock;
         case 'low_stock_favorite':
@@ -50,13 +57,16 @@ class NotificationModel {
       }
     }
 
-    // Handle nested 'data' field which might come as a JSON string or Map
+    // Handle nested 'data' field which might come as a Map
     Map<String, dynamic>? extraData;
-    if (json['data'] != null) {
-      if (json['data'] is Map) {
-        extraData = Map<String, dynamic>.from(json['data'] as Map);
-      }
+    if (json['data'] != null && json['data'] is Map) {
+      extraData = Map<String, dynamic>.from(json['data'] as Map);
     }
+
+    final rawIsRead = json['is_read'];
+    final parsedIsRead = rawIsRead is bool
+        ? rawIsRead
+        : (rawIsRead is int ? rawIsRead == 1 : null);
 
     return NotificationModel(
       id:
@@ -69,6 +79,7 @@ class NotificationModel {
           : DateTime.now(),
       type: getNotificationType(json['type'] as String?),
       data: extraData,
+      isReadFlag: parsedIsRead,
       readAt: json['read_at'] != null
           ? DateTime.tryParse(json['read_at'].toString())
           : null,
@@ -82,7 +93,8 @@ class NotificationModel {
   final NotificationType type;
   final Map<String, dynamic>? data;
   final DateTime? readAt;
+  final bool? isReadFlag;
   final bool isHighlighted;
 
-  bool get isRead => readAt != null;
+  bool get isRead => isReadFlag ?? (readAt != null);
 }

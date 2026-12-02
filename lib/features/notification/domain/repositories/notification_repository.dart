@@ -9,5 +9,5 @@ abstract interface class NotificationRepository {
       int total,
     })
   >
-  getNotifications({int page = 1});
+  getNotifications({int page = 1, int limit = 10, bool ordersOnly = false});
 }

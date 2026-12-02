@@ -4,10 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mousa_store/core/di/locator.dart';
 import 'package:mousa_store/core/enums/request_status.dart';
-import 'package:mousa_store/core/service/auth_service.dart';
+import 'package:mousa_store/core/models/offer.dart';
 import 'package:mousa_store/core/utils/context_extensions.dart';
-import 'package:mousa_store/core/utils/show_login_dialog.dart';
 import 'package:mousa_store/core/widgets/custom_button.dart';
+import 'package:mousa_store/features/cart/data/models/cart_response.dart';
 import 'package:mousa_store/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:mousa_store/features/product/data/models/product_details_response.dart';
 
@@ -27,7 +27,7 @@ class ProductBottomActionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final minQty = selectedVariant?.minQuantity ?? product.minQuantity;
+    const minQty = 1;
     final maxQty = selectedVariant?.stock ?? product.displayStock;
 
     return DecoratedBox(
@@ -214,7 +214,10 @@ class _AddToCartButton extends StatelessWidget {
       final cart = cartState.cart;
       final targetPropertyId = selectedVariant?.id ?? product.id;
       final isInCart =
-          cart?.items.any((item) => item.id == targetPropertyId) ?? false;
+          cart?.items.any(
+            (item) => (item.propertyId ?? item.id) == targetPropertyId,
+          ) ??
+          false;
 
       return AppButton(
         isLoading: isLoading,
@@ -235,16 +238,39 @@ class _AddToCartButton extends StatelessWidget {
         onPressed: isInCart
             ? null
             : () {
-                if (getIt<AuthService>().isLoggedIn) {
-                  unawaited(
-                    getIt<CartBloc>().addToCart(
-                      propertyId: selectedVariant?.id ?? product.id,
-                      quantity: effectiveQuantity,
-                    ),
-                  );
-                } else {
-                  showLoginDialog(context);
-                }
+                final guestItem = CartItem(
+                  id: targetPropertyId,
+                  productId: product.id,
+                  propertyId: targetPropertyId,
+                  name: product.name,
+                  desc: product.desc,
+                  price: selectedVariant?.price ?? product.displayPrice,
+                  imagePath: selectedVariant?.imagePath ?? product.displayImage,
+                  imagesPath: selectedVariant?.imagesPath ?? product.imagesPath,
+                  quantity: effectiveQuantity,
+                  stock: selectedVariant?.stock ?? product.displayStock,
+                  itemAttributes: selectedVariant?.attributes,
+                  offers: (selectedVariant?.offers ?? const [])
+                      .map(
+                        (o) => Offer(
+                          id: o.id,
+                          productId: o.productId ?? product.id,
+                          start: o.start,
+                          end: o.end,
+                          createdAt: o.createdAt,
+                          updatedAt: o.updatedAt,
+                          discountPrice: o.disscountPrice,
+                        ),
+                      )
+                      .toList(),
+                );
+                unawaited(
+                  getIt<CartBloc>().addToCart(
+                    propertyId: targetPropertyId,
+                    quantity: effectiveQuantity,
+                    guestItem: guestItem,
+                  ),
+                );
               },
       );
     },

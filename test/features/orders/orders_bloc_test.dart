@@ -22,7 +22,6 @@ void main() {
     id: 100,
     orderNumber: 'ORD-100',
     status: 'completed',
-    type: 'retail',
     createdAt: DateTime.parse('2026-08-18'),
   );
 

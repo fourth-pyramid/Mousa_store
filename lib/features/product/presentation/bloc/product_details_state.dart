@@ -17,7 +17,6 @@ sealed class ProductDetailsState with _$ProductDetailsState {
   factory ProductDetailsState.initial(ProductDetail product) {
     final attributes = <String, String>{};
     ProductVariant? selectedVariant;
-    var selectedQuantity = 1;
 
     if (product.variants != null && product.variants!.isNotEmpty) {
       final initialVariant =
@@ -28,20 +27,17 @@ sealed class ProductDetailsState with _$ProductDetailsState {
       if (initialVariant.attributes != null) {
         attributes.addAll(initialVariant.attributes!);
       }
-      selectedQuantity = initialVariant.minQuantity;
     } else if (product.properties?.values.isNotEmpty ?? false) {
       product.properties!.values.forEach((key, values) {
         if (values.isNotEmpty) {
           attributes[key] = values.first;
         }
       });
-      selectedQuantity = product.minQuantity;
     }
 
     return ProductDetailsState(
       product: product,
       selectedAttributes: attributes,
-      selectedQuantity: selectedQuantity,
       selectedVariant: selectedVariant,
     );
   }
