@@ -24,16 +24,16 @@ class AppSectionHeader extends StatelessWidget {
         Expanded(
           child: Row(
             children: [
-              // Accent left bar
+              // Accent start bar
               Container(
-                width: 3,
-                height: 18,
+                width: 4,
+                height: 16,
                 decoration: BoxDecoration(
                   color: context.colors.accent,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -43,13 +43,13 @@ class AppSectionHeader extends StatelessWidget {
                       title,
                       style: context.typography.h3.copyWith(
                         color: context.colors.textPrimary,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w500,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                     if (subtitle != null) ...[
-                      const SizedBox(height: 1),
+                      const SizedBox(height: 2),
                       Text(
                         subtitle!,
                         style: context.typography.caption.copyWith(

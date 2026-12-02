@@ -74,11 +74,15 @@ class AppListCard extends StatelessWidget {
                           ),
                         ),
                         if (favoriteButton != null)
-                          Positioned(top: 6, right: 6, child: favoriteButton!),
+                          PositionedDirectional(
+                            top: 8,
+                            end: 8,
+                            child: favoriteButton!,
+                          ),
                         if (discount != null && discount! > 0)
-                          Positioned(
-                            top: 6,
-                            left: 6,
+                          PositionedDirectional(
+                            top: 8,
+                            start: 8,
                             child: AppBadge(
                               label: '-$discount%',
                               variant: AppBadgeVariant.accent,

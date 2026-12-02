@@ -77,19 +77,17 @@ class _AppButtonState extends State<AppButton>
 
     switch (widget.variant) {
       case AppButtonVariant.primary:
-        bg = widget.backgroundColor ?? context.colors.secondary;
-        fg = widget.textColor ?? context.colors.onSecondary;
-        shadows = AppShadows.accentGlow;
+        bg = widget.backgroundColor ?? context.colors.primary;
+        fg = widget.textColor ?? context.colors.onPrimary;
         break;
       case AppButtonVariant.secondary:
         bg = widget.backgroundColor ?? context.colors.surfaceStrong;
         fg = widget.textColor ?? context.colors.textPrimary;
-        shadows = AppShadows.subtle;
+        border = BorderSide(color: context.colors.border);
         break;
       case AppButtonVariant.accent:
         bg = widget.backgroundColor ?? context.colors.accent;
-        fg = widget.textColor ?? context.colors.onSecondary;
-        shadows = AppShadows.accentGlow;
+        fg = widget.textColor ?? Colors.white;
         break;
       case AppButtonVariant.outline:
         bg = Colors.transparent;
@@ -146,7 +144,7 @@ class _AppButtonState extends State<AppButton>
         : IconTheme.merge(
             data: IconThemeData(color: fg),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,

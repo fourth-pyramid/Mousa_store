@@ -81,7 +81,7 @@ class AppSearchField extends StatelessWidget {
           minWidth: 36,
           minHeight: 36,
         ),
-        contentPadding: const EdgeInsets.symmetric(vertical: 10),
+        contentPadding: const EdgeInsets.symmetric(vertical: 12),
         border: InputBorder.none,
         enabledBorder: InputBorder.none,
         focusedBorder: InputBorder.none,

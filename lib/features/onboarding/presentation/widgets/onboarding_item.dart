@@ -50,7 +50,7 @@ class OnboardingItem extends StatelessWidget {
       ),
       SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 28),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.end,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -72,12 +72,12 @@ class OnboardingItem extends StatelessWidget {
                 title,
                 style: context.typography.h1.copyWith(
                   color: Colors.white,
-                  fontWeight: FontWeight.w900,
-                  height: 1.15,
-                  letterSpacing: -0.3,
+                  fontWeight: FontWeight.w600,
+                  height: 1.3,
+                  letterSpacing: 0,
                 ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
               Text(
                 description,
                 style: context.typography.bodyLarge.copyWith(
@@ -85,7 +85,7 @@ class OnboardingItem extends StatelessWidget {
                   height: 1.5,
                 ),
               ),
-              const SizedBox(height: 36),
+              const SizedBox(height: 32),
               if (isLastPage) ...[
                 _OnboardingButton(
                   label: localization.login_button,

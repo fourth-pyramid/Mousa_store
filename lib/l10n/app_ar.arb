@@ -1,14 +1,14 @@
 {
   "@@locale": "ar",
-  "onboarding_title_1": "كل اللي يخص موبايلك في مكان واحد",
+  "onboarding_title_1": "كل ما يخص هاتفك في مكان واحد",
   "@onboarding_title_1": {
     "description": "Title for the first onboarding screen"
   },
-  "onboarding_desc_1": "من الموبايلات للإكسسوارات، كل المنتجات اللي محتاجاها متوفرة بسهولة وبأفضل جودة.",
+  "onboarding_desc_1": "من الهواتف إلى الإكسسوارات، كل المنتجات التي تحتاجها متوفرة بسهولة وبأفضل جودة.",
   "@onboarding_desc_1": {
     "description": "Description for the first onboarding screen"
   },
-  "onboarding_title_2": "اختيارات كتير من كل الماركات المفضّلة ليك",
+  "onboarding_title_2": "خيارات واسعة من علاماتك المفضلة",
   "@onboarding_title_2": {
     "description": "Title for the second onboarding screen"
   },
@@ -52,7 +52,7 @@
   "@auth_login": {
     "description": "Text for login option"
   },
-  "welcome_back_text": "مرحبا بك مرة أخرى!",
+  "welcome_back_text": "مرحباً بعودتك",
   "@welcome_back_text": {
     "description": "Welcome back message"
   },
@@ -348,7 +348,7 @@
   "@browse_categories_text": {
     "description": "Browse categories header"
   },
-  "search_text": "بحث في {value}",
+  "search_text": "بحث",
   "@search_text": {
     "description": "Search field hint with context",
     "placeholders": {
@@ -867,7 +867,7 @@
   "@add_your_review_text": {
     "description": "CTA for adding a review"
   },
-  "write_comment_hint_text": "اكتب تعليقك هنا...",
+  "write_comment_hint_text": "اكتب تعليقك",
   "@write_comment_hint_text": {
     "description": "Hint for review comment field"
   },
@@ -875,7 +875,7 @@
   "@please_select_rating_text": {
     "description": "Error message when rating is not selected"
   },
-  "sending_text": "جاري الإرسال...",
+  "sending_text": "جاري الإرسال",
   "@sending_text": {
     "description": "Generic 'sending' indicator"
   },
@@ -1038,7 +1038,7 @@
   "@empty_category_items_message": {
     "description": "Message for empty category items state"
   },
-  "loading_text": "جاري التحميل...",
+  "loading_text": "جاري التحميل",
   "no_products_found_text": "لا توجد منتجات",
   "select_governorate_text": "اختر المحافظة",
   "governorate_text": "المحافظة",
@@ -1056,8 +1056,8 @@
   "offer_no_longer_available": "عذراً، هذا العرض لم يعد متاحاً",
   "cannot_display_order_details": "عذراً، لا يمكن عرض تفاصيل هذا الطلب",
   "content_not_available": "عذراً، هذا المحتوى غير متاح حالياً",
-  "check_it_out_on_mousa_store": "👇 تفقده على mousa store:",
-  "check_out_product_on_mousa_store": "تفقد {productName} على mousa store!",
+  "check_it_out_on_mousa_store": "موسى ستور:",
+  "check_out_product_on_mousa_store": "{productName} على موسى ستور",
   "@check_out_product_on_mousa_store": {
     "placeholders": {
       "productName": {
@@ -1077,7 +1077,7 @@
   "privacy_policy_sec5_title": "5. حقوقك",
   "privacy_policy_sec5_desc": "لديك الحق في الوصول إلى معلوماتك الشخصية، وتصحيحها، أو طلب حذفها من خلال إعدادات الحساب أو التواصل معنا.",
   "privacy_policy_copyright": "© 2026 mousa store",
-  "app_name": "mousa store",
+  "app_name": "موسى ستور",
   "home_tab": "الرئيسية",
   "categories_tab": "الأقسام",
   "cart_tab": "السلة",

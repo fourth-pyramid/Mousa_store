@@ -19,13 +19,6 @@ class HomeServicesBannerSection extends StatelessWidget {
           border: Border.all(
             color: context.colors.border.withValues(alpha: 0.6),
           ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.12),
-              blurRadius: 16,
-              offset: const Offset(0, 4),
-            ),
-          ],
         ),
         child: AspectRatio(
           aspectRatio: 16 / 9,

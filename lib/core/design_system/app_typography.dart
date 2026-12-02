@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:mousa_store/core/design_system/app_colors.dart';
 
-/// SPORTCORE Typography Scale (Cairo font for unified AR / EN support)
+/// Mousa Store Typography Scale (Readex Pro for unified AR / EN support)
 abstract class AppTypography {
-  /// Bundled font family declared in pubspec.yaml (assets/fonts/).
-  static const String fontFamily = 'Cairo';
+  /// Bundled variable font family declared in pubspec.yaml (assets/fonts/).
+  static const String fontFamily = 'ReadexPro';
 
   static TextStyle _font({
     required double fontSize,
     required FontWeight fontWeight,
     required double height,
     Color color = AppColorTokens.textPrimary,
-    double letterSpacing = -0.2,
+    double letterSpacing = 0,
+    List<FontFeature>? fontFeatures,
   }) => TextStyle(
     fontFamily: fontFamily,
     fontSize: fontSize,
@@ -19,103 +20,94 @@ abstract class AppTypography {
     height: height / fontSize,
     color: color,
     letterSpacing: letterSpacing,
+    fontFeatures: fontFeatures,
   );
 
-  // Scale Definitions (fontSize / lineHeight) - balanced for mobile e-commerce UI
+  // Scale Definitions (fontSize / lineHeight) — balanced for AR & EN readability
   static TextStyle display({Color color = AppColorTokens.textPrimary}) => _font(
-    fontSize: 22,
-    fontWeight: FontWeight.w800,
-    height: 28,
+    fontSize: 24,
+    fontWeight: FontWeight.w600,
+    height: 32,
     color: color,
-    letterSpacing: -0.5,
   );
 
   static TextStyle h1({Color color = AppColorTokens.textPrimary}) => _font(
     fontSize: 20,
-    fontWeight: FontWeight.bold,
-    height: 26,
+    fontWeight: FontWeight.w600,
+    height: 28,
     color: color,
-    letterSpacing: -0.4,
   );
 
   static TextStyle h2({Color color = AppColorTokens.textPrimary}) => _font(
-    fontSize: 17,
-    fontWeight: FontWeight.w700,
-    height: 22,
+    fontSize: 18,
+    fontWeight: FontWeight.w500,
+    height: 24,
     color: color,
-    letterSpacing: -0.3,
   );
 
   static TextStyle h3({Color color = AppColorTokens.textPrimary}) => _font(
-    fontSize: 15,
-    fontWeight: FontWeight.w600,
-    height: 20,
+    fontSize: 16,
+    fontWeight: FontWeight.w500,
+    height: 22,
     color: color,
   );
 
   static TextStyle bodyLarge({Color color = AppColorTokens.textPrimary}) =>
       _font(
-        fontSize: 14,
-        fontWeight: FontWeight.normal,
-        height: 19,
+        fontSize: 15,
+        fontWeight: FontWeight.w400,
+        height: 24,
         color: color,
-        letterSpacing: -0.1,
       );
 
   static TextStyle body({Color color = AppColorTokens.textPrimary}) => _font(
-    fontSize: 13,
-    fontWeight: FontWeight.normal,
-    height: 18,
+    fontSize: 14,
+    fontWeight: FontWeight.w400,
+    height: 22,
     color: color,
-    letterSpacing: -0.1,
   );
 
   static TextStyle bodySmall({Color color = AppColorTokens.textSecondary}) =>
       _font(
-        fontSize: 11.5,
-        fontWeight: FontWeight.normal,
-        height: 16,
+        fontSize: 13,
+        fontWeight: FontWeight.w400,
+        height: 20,
         color: color,
-        letterSpacing: 0,
       );
 
   static TextStyle label({Color color = AppColorTokens.textPrimary}) => _font(
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: FontWeight.w500,
-    height: 15,
+    height: 18,
     color: color,
-    letterSpacing: 0,
   );
 
   static TextStyle caption({Color color = AppColorTokens.textMuted}) => _font(
-    fontSize: 10,
-    fontWeight: FontWeight.normal,
-    height: 14,
+    fontSize: 12,
+    fontWeight: FontWeight.w400,
+    height: 18,
     color: color,
-    letterSpacing: 0,
   );
 
   static TextStyle button({Color color = AppColorTokens.background}) => _font(
-    fontSize: 13,
-    fontWeight: FontWeight.w600,
-    height: 17,
+    fontSize: 14,
+    fontWeight: FontWeight.w500,
+    height: 20,
     color: color,
-    letterSpacing: 0,
   );
 
   static TextStyle price({Color color = AppColorTokens.primary}) => _font(
-    fontSize: 15,
-    fontWeight: FontWeight.w800,
-    height: 20,
+    fontSize: 16,
+    fontWeight: FontWeight.w600,
+    height: 22,
     color: color,
-    letterSpacing: -0.3,
+    fontFeatures: const [FontFeature.tabularFigures()],
   );
 
   static TextStyle overline({Color color = AppColorTokens.textMuted}) => _font(
-    fontSize: 9,
-    fontWeight: FontWeight.w600,
-    height: 12,
+    fontSize: 12,
+    fontWeight: FontWeight.w500,
+    height: 16,
     color: color,
-    letterSpacing: 0.5,
   );
 }

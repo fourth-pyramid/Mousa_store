@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// SPORTCORE neutral color palette and dark mode tokens (Internal token container)
+/// Mousa Store neutral graphite palette and dark mode tokens
 abstract class AppColorTokens {
   // Light Mode Core Colors
   static const Color primary = Color(0xFF111111);
@@ -15,9 +15,10 @@ abstract class AppColorTokens {
 
   // Accent & Status Colors
   static const Color accent = Color(0xFFE10600);
-  static const Color success = Color(0xFF16803C);
-  static const Color error = Color(0xFFD92D20);
-  static const Color warning = Color(0xFFE07A2E);
+  static const Color success = Color(0xFF16A34A);
+  static const Color error = Color(0xFFDC2626);
+  static const Color warning = Color(0xFFD97706);
+  static const Color info = Color(0xFF2563EB);
 
   // Dark Mode Tokens
   static const Color darkBackground = Color(0xFF0B0B0B);

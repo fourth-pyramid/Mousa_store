@@ -40,14 +40,8 @@ abstract class AppShadows {
     ),
   ];
 
-  /// Dark mode card subtle shadow
-  static const List<BoxShadow> cardDark = [
-    BoxShadow(
-      color: Color.fromRGBO(0, 0, 0, 0.35),
-      blurRadius: 16,
-      offset: Offset(0, 6),
-    ),
-  ];
+  /// Dark mode relies on surface steps and hairlines, not shadows
+  static const List<BoxShadow> cardDark = [];
 
   /// Layered shadow for navigation
   static const List<BoxShadow> nav = [
@@ -79,12 +73,6 @@ abstract class AppShadows {
   ];
   static const List<BoxShadow> floating = float;
 
-  /// Red accent glow for buttons / indicators
-  static const List<BoxShadow> accentGlow = [
-    BoxShadow(
-      color: Color.fromRGBO(230, 46, 45, 0.35),
-      blurRadius: 18,
-      offset: Offset(0, 6),
-    ),
-  ];
+  /// Deprecated glow token — kept empty to avoid colored glows
+  static const List<BoxShadow> accentGlow = [];
 }

@@ -52,7 +52,7 @@
   "@auth_login": {
     "description": "Text for login option"
   },
-  "welcome_back_text": "Welcome back!",
+  "welcome_back_text": "Welcome back",
   "@welcome_back_text": {
     "description": "Welcome back message"
   },
@@ -348,12 +348,9 @@
   "@browse_categories_text": {
     "description": "Browse categories header"
   },
-  "search_text": "Search in {value}",
+  "search_text": "Search",
   "@search_text": {
-    "description": "Search field hint with context",
-    "placeholders": {
-      "value": {}
-    }
+    "description": "Search field hint"
   },
   "discount_text": "Discount",
   "@discount_text": {
@@ -867,7 +864,7 @@
   "@add_your_review_text": {
     "description": "CTA for adding a review"
   },
-  "write_comment_hint_text": "Write your comment here...",
+  "write_comment_hint_text": "Write a comment",
   "@write_comment_hint_text": {
     "description": "Hint for review comment field"
   },
@@ -875,7 +872,7 @@
   "@please_select_rating_text": {
     "description": "Error message when rating is not selected"
   },
-  "sending_text": "Sending...",
+  "sending_text": "Sending",
   "@sending_text": {
     "description": "Generic 'sending' indicator"
   },
@@ -1038,7 +1035,7 @@
   "@empty_category_items_message": {
     "description": "Message for empty category items state"
   },
-  "loading_text": "Loading...",
+  "loading_text": "Loading",
   "no_products_found_text": "No products found",
   "select_governorate_text": "Select Governorate",
   "governorate_text": "Governorate",
@@ -1056,8 +1053,8 @@
   "offer_no_longer_available": "Sorry, this offer is no longer available",
   "cannot_display_order_details": "Sorry, order details cannot be displayed",
   "content_not_available": "Sorry, this content is currently unavailable",
-  "check_it_out_on_mousa_store": "👇 Check it out on Mousa Store:",
-  "check_out_product_on_mousa_store": "Check out {productName} on Mousa Store!",
+  "check_it_out_on_mousa_store": "Mousa Store:",
+  "check_out_product_on_mousa_store": "{productName} on Mousa Store",
   "@check_out_product_on_mousa_store": {
     "placeholders": {
       "productName": {

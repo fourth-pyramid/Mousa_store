@@ -28,7 +28,7 @@ class AppChip extends StatelessWidget {
       onTap: onTap,
       child: AnimatedContainer(
         duration: context.durations.fast,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
           color: bg,
           borderRadius: context.radius.pillBorder,
@@ -37,15 +37,15 @@ class AppChip extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (icon != null) ...[icon!, const SizedBox(width: 6)],
+            if (icon != null) ...[icon!, const SizedBox(width: 8)],
             Text(
               label,
               style: context.typography.labelMedium.copyWith(color: fg),
             ),
             if (badge != null) ...[
-              const SizedBox(width: 6),
+              const SizedBox(width: 8),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
                   color: isSelected
                       ? fg.withValues(alpha: 0.2)

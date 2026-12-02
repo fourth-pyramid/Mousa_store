@@ -81,8 +81,8 @@ class AppSemanticColors {
     warning: AppColorTokens.warning,
     error: AppColorTokens.error,
     onError: Colors.white,
-    info: Colors.blue,
-    pending: Colors.orange,
+    info: AppColorTokens.info,
+    pending: AppColorTokens.warning,
     disabled: AppColorTokens.lightInactiveTrack,
     transparent: Colors.transparent,
     onPrimary: Colors.white,
@@ -90,7 +90,7 @@ class AppSemanticColors {
     onSurface: AppColorTokens.textPrimary,
     onSurfaceVariant: AppColorTokens.textSecondary,
     inputFill: AppColorTokens.surface,
-    headerGradient: [Color(0xFF111111), Color(0xFF1F1F1F)],
+    headerGradient: [AppColorTokens.primary, AppColorTokens.primary],
   );
 
   static const dark = AppSemanticColors(
@@ -111,8 +111,8 @@ class AppSemanticColors {
     warning: AppColorTokens.warning,
     error: AppColorTokens.error,
     onError: Colors.white,
-    info: Colors.blue,
-    pending: Colors.orange,
+    info: AppColorTokens.info,
+    pending: AppColorTokens.warning,
     disabled: AppColorTokens.darkInactiveTrack,
     transparent: Colors.transparent,
     onPrimary: AppColorTokens.darkBackground,

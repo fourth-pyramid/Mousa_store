@@ -134,7 +134,7 @@ class _LayoutPageState extends State<LayoutPage> {
               boxShadow: AppShadows.float,
             ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
               child: Text(
                 message,
                 style: context.typography.body.copyWith(
@@ -308,7 +308,7 @@ class _FloatingBottomNav extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
         child: Center(
           child: ConstrainedBox(
             constraints: BoxConstraints(
@@ -320,15 +320,14 @@ class _FloatingBottomNav extends StatelessWidget {
                 color: isDark
                     ? context.colors.surface
                     : context.colors.background,
-                borderRadius: BorderRadius.circular(32),
-                boxShadow: AppShadows.nav,
+                borderRadius: context.radius.lgBorder,
+                boxShadow: isDark ? AppShadows.none : AppShadows.subtle,
                 border: Border.all(
-                  color: context.colors.border.withValues(alpha: 0.5),
-                  width: 0.8,
+                  color: context.colors.border.withValues(alpha: isDark ? 0.6 : 0.4),
                 ),
               ),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: LayoutTab.values

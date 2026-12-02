@@ -48,7 +48,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auth_login => 'Log In';
 
   @override
-  String get welcome_back_text => 'Welcome back!';
+  String get welcome_back_text => 'Welcome back';
 
   @override
   String get welcome_text => 'Welcome';
@@ -270,9 +270,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get browse_categories_text => 'Browse Categories';
 
   @override
-  String search_text(Object value) {
-    return 'Search in $value';
-  }
+  String get search_text => 'Search';
 
   @override
   String get discount_text => 'Discount';
@@ -659,13 +657,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get add_your_review_text => 'Add your review';
 
   @override
-  String get write_comment_hint_text => 'Write your comment here...';
+  String get write_comment_hint_text => 'Write a comment';
 
   @override
   String get please_select_rating_text => 'Please select a rating';
 
   @override
-  String get sending_text => 'Sending...';
+  String get sending_text => 'Sending';
 
   @override
   String get submit_review_text => 'Submit Review';
@@ -787,7 +785,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get empty_category_items_message => 'We couldn\'t find any items in this category.';
 
   @override
-  String get loading_text => 'Loading...';
+  String get loading_text => 'Loading';
 
   @override
   String get no_products_found_text => 'No products found';
@@ -841,11 +839,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get content_not_available => 'Sorry, this content is currently unavailable';
 
   @override
-  String get check_it_out_on_mousa_store => '👇 Check it out on Mousa Store:';
+  String get check_it_out_on_mousa_store => 'Mousa Store:';
 
   @override
   String check_out_product_on_mousa_store(String productName) {
-    return 'Check out $productName on Mousa Store!';
+    return '$productName on Mousa Store';
   }
 
   @override

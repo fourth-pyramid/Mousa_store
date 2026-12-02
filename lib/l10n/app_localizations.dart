@@ -176,7 +176,7 @@ abstract class AppLocalizations {
   /// Welcome back message
   ///
   /// In en, this message translates to:
-  /// **'Welcome back!'**
+  /// **'Welcome back'**
   String get welcome_back_text;
 
   /// Simple welcome greeting
@@ -617,11 +617,11 @@ abstract class AppLocalizations {
   /// **'Browse Categories'**
   String get browse_categories_text;
 
-  /// Search field hint with context
+  /// Search field hint
   ///
   /// In en, this message translates to:
-  /// **'Search in {value}'**
-  String search_text(Object value);
+  /// **'Search'**
+  String get search_text;
 
   /// Discount label
   ///
@@ -1394,7 +1394,7 @@ abstract class AppLocalizations {
   /// Hint for review comment field
   ///
   /// In en, this message translates to:
-  /// **'Write your comment here...'**
+  /// **'Write a comment'**
   String get write_comment_hint_text;
 
   /// Error message when rating is not selected
@@ -1406,7 +1406,7 @@ abstract class AppLocalizations {
   /// Generic 'sending' indicator
   ///
   /// In en, this message translates to:
-  /// **'Sending...'**
+  /// **'Sending'**
   String get sending_text;
 
   /// Submit review button text
@@ -1646,7 +1646,7 @@ abstract class AppLocalizations {
   /// No description provided for @loading_text.
   ///
   /// In en, this message translates to:
-  /// **'Loading...'**
+  /// **'Loading'**
   String get loading_text;
 
   /// No description provided for @no_products_found_text.
@@ -1754,13 +1754,13 @@ abstract class AppLocalizations {
   /// No description provided for @check_it_out_on_mousa_store.
   ///
   /// In en, this message translates to:
-  /// **'👇 Check it out on Mousa Store:'**
+  /// **'Mousa Store:'**
   String get check_it_out_on_mousa_store;
 
   /// No description provided for @check_out_product_on_mousa_store.
   ///
   /// In en, this message translates to:
-  /// **'Check out {productName} on Mousa Store!'**
+  /// **'{productName} on Mousa Store'**
   String check_out_product_on_mousa_store(String productName);
 
   /// No description provided for @privacy_policy_intro.

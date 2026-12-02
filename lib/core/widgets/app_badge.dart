@@ -40,19 +40,18 @@ class AppBadge extends StatelessWidget {
     }
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: context.radius.chipBorder,
+        borderRadius: context.radius.xsBorder,
         border: customBorder,
-        boxShadow: variant == AppBadgeVariant.accent ? AppShadows.subtle : null,
       ),
       child: Text(
-        label.toUpperCase(),
+        label,
         style: context.typography.caption.copyWith(
           color: fg,
-          fontWeight: FontWeight.w800,
-          letterSpacing: 0.3,
+          fontWeight: FontWeight.w500,
+          letterSpacing: 0,
           height: 1.2,
         ),
       ),

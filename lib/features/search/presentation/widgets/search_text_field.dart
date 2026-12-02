@@ -15,7 +15,7 @@ class SearchTextField extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AppSearchField(
     readOnly: true,
-    hint: context.l10n.search_text(context.l10n.app_name),
+    hint: context.l10n.search_text,
     onTap: () {
       unawaited(
         navigateWithTransition<void>(

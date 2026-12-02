@@ -80,7 +80,7 @@ class _SearchViewState extends State<SearchView>
           _debounceTimer?.cancel();
           context.read<SearchBloc>().add(const SearchCleared());
         },
-        hint: context.l10n.search_text(context.l10n.app_name),
+        hint: context.l10n.search_text,
       ),
     ),
     body: SafeArea(

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
-/// SPORTCORE Controlled Radius System — native logical pixels
+/// Mousa Store Controlled Radius System — native logical pixels
 abstract class AppRadius {
   static const double xs = 8;
   static const double sm = 12;
   static const double md = 16;
-  static const double lg = 24;
-  static const double xl = 32;
+  static const double lg = 20;
+  static const double xl = 24;
   static const double pill = 999;
 
   // Pre-built BorderRadius helpers
@@ -22,8 +22,8 @@ abstract class AppRadius {
 
   // Semantic aliases for intent-revealing usage
   static BorderRadius get cardBorder => mdBorder;
-  static BorderRadius get searchBorder => pillBorder;
-  static BorderRadius get chipBorder => pillBorder;
+  static BorderRadius get searchBorder => smBorder;
+  static BorderRadius get chipBorder => xsBorder;
   static BorderRadius get buttonBorder => smBorder;
   static BorderRadius get dialogBorder => lgBorder;
 }

@@ -14,13 +14,11 @@ class AuthHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      gradient: LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: context.colors.headerGradient,
+      color: AppColorTokens.darkSurface,
+      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(20)),
+      border: Border(
+        bottom: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
       ),
-      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
-      boxShadow: context.shadows.card,
     ),
     child: SizedBox(
       width: double.infinity,
@@ -28,8 +26,8 @@ class AuthHeader extends StatelessWidget {
         bottom: false,
         child: Padding(
           padding: const EdgeInsetsDirectional.only(
-            top: 14,
-            bottom: 14,
+            top: 16,
+            bottom: 16,
             start: 20,
             end: 20,
           ),
@@ -54,7 +52,7 @@ class AuthHeader extends StatelessWidget {
                   key: ValueKey(isLogin),
                   style: context.typography.h1.copyWith(
                     color: Colors.white,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
@@ -81,7 +79,7 @@ class AuthHeader extends StatelessWidget {
                           children: [
                             AnimatedPositioned(
                               duration: context.durations.normal,
-                              curve: Curves.easeInOutCubic,
+                              curve: Curves.easeOutCubic,
                               left: isRtl
                                   ? (isLogin ? tabWidth : 0)
                                   : (isLogin ? 0 : tabWidth),
@@ -90,24 +88,8 @@ class AuthHeader extends StatelessWidget {
                               bottom: 0,
                               child: DecoratedBox(
                                 decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    colors: [
-                                      context.colors.secondary,
-                                      context.colors.error,
-                                    ],
-                                    begin: Alignment.topCenter,
-                                    end: Alignment.bottomCenter,
-                                  ),
+                                  color: context.colors.accent,
                                   borderRadius: context.radius.smBorder,
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: context.colors.error.withValues(
-                                        alpha: 0.35,
-                                      ),
-                                      blurRadius: 10,
-                                      offset: const Offset(0, 3),
-                                    ),
-                                  ],
                                 ),
                               ),
                             ),

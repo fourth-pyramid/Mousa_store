@@ -36,8 +36,8 @@ class AppThemeFactory {
           fontFamily: AppTypography.fontFamily,
           color: AppColorTokens.textPrimary,
           fontSize: 16,
-          fontWeight: FontWeight.w700,
-          letterSpacing: -0.3,
+          fontWeight: FontWeight.w500,
+          letterSpacing: 0,
         ),
       ),
       colorScheme: const ColorScheme.light(
@@ -194,8 +194,8 @@ class AppThemeFactory {
           fontFamily: AppTypography.fontFamily,
           color: AppColorTokens.darkTextPrimary,
           fontSize: 16,
-          fontWeight: FontWeight.w700,
-          letterSpacing: -0.3,
+          fontWeight: FontWeight.w500,
+          letterSpacing: 0,
         ),
       ),
       colorScheme: const ColorScheme.dark(

@@ -65,7 +65,7 @@ class _OrderViewState extends State<OrderView>
                   onChanged: (value) {
                     context.read<OrdersBloc>().updateSearchQuery(value);
                   },
-                  hint: context.l10n.search_text('Orders'),
+                  hint: context.l10n.search_text,
                 ),
               ),
             ),

@@ -9,13 +9,13 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get onboarding_title_1 => 'كل اللي يخص موبايلك في مكان واحد';
+  String get onboarding_title_1 => 'كل ما يخص هاتفك في مكان واحد';
 
   @override
-  String get onboarding_desc_1 => 'من الموبايلات للإكسسوارات، كل المنتجات اللي محتاجاها متوفرة بسهولة وبأفضل جودة.';
+  String get onboarding_desc_1 => 'من الهواتف إلى الإكسسوارات، كل المنتجات التي تحتاجها متوفرة بسهولة وبأفضل جودة.';
 
   @override
-  String get onboarding_title_2 => 'اختيارات كتير من كل الماركات المفضّلة ليك';
+  String get onboarding_title_2 => 'خيارات واسعة من علاماتك المفضلة';
 
   @override
   String get onboarding_desc_2 => 'اكتشف أحدث الموديلات والعروض من أشهر الماركات العالمية والمحلية';
@@ -48,7 +48,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get auth_login => 'تسجيل الدخول';
 
   @override
-  String get welcome_back_text => 'مرحبا بك مرة أخرى!';
+  String get welcome_back_text => 'مرحباً بعودتك';
 
   @override
   String get welcome_text => 'مرحبًا';
@@ -270,9 +270,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get browse_categories_text => 'تصفح الفئات';
 
   @override
-  String search_text(Object value) {
-    return 'بحث في $value';
-  }
+  String get search_text => 'بحث';
 
   @override
   String get discount_text => 'خصم';
@@ -659,13 +657,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get add_your_review_text => 'أضف تقييمك';
 
   @override
-  String get write_comment_hint_text => 'اكتب تعليقك هنا...';
+  String get write_comment_hint_text => 'اكتب تعليقك';
 
   @override
   String get please_select_rating_text => 'من فضلك اختر التقييم';
 
   @override
-  String get sending_text => 'جاري الإرسال...';
+  String get sending_text => 'جاري الإرسال';
 
   @override
   String get submit_review_text => 'إرسال التقييم';
@@ -787,7 +785,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get empty_category_items_message => 'لا يوجد عناصر في هذا القسم حاليا';
 
   @override
-  String get loading_text => 'جاري التحميل...';
+  String get loading_text => 'جاري التحميل';
 
   @override
   String get no_products_found_text => 'لا توجد منتجات';
@@ -841,11 +839,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get content_not_available => 'عذراً، هذا المحتوى غير متاح حالياً';
 
   @override
-  String get check_it_out_on_mousa_store => '👇 تفقده على mousa store:';
+  String get check_it_out_on_mousa_store => 'موسى ستور:';
 
   @override
   String check_out_product_on_mousa_store(String productName) {
-    return 'تفقد $productName على mousa store!';
+    return '$productName على موسى ستور';
   }
 
   @override
@@ -885,7 +883,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get privacy_policy_copyright => '© 2026 mousa store';
 
   @override
-  String get app_name => 'mousa store';
+  String get app_name => 'موسى ستور';
 
   @override
   String get home_tab => 'الرئيسية';

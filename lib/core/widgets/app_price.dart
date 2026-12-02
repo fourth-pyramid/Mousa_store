@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:mousa_store/core/design_system/design_system.dart';
 
 class AppPrice extends StatelessWidget {
@@ -15,12 +16,16 @@ class AppPrice extends StatelessWidget {
   final String currency;
   final bool isLarge;
 
+  static final NumberFormat _formatter = NumberFormat('#,##0');
+
   @override
   Widget build(BuildContext context) {
     final textPrimary = context.colors.textPrimary;
     final textMuted = context.colors.textSecondary;
 
-    final hasDiscount = originalPrice != null && originalPrice! > price;
+    final original = originalPrice;
+    final hasDiscount = original != null && original > price;
+    const tabular = [FontFeature.tabularFigures()];
 
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -28,21 +33,23 @@ class AppPrice extends StatelessWidget {
       textBaseline: TextBaseline.alphabetic,
       children: [
         Text(
-          '$currency ${price.toStringAsFixed(0)}',
+          '$currency ${_formatter.format(price)}',
           style: isLarge
               ? context.typography.titleLarge.copyWith(
                   color: textPrimary,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w600,
+                  fontFeatures: tabular,
                 )
               : context.typography.body.copyWith(
                   color: textPrimary,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w600,
+                  fontFeatures: tabular,
                 ),
         ),
         if (hasDiscount) ...[
           const SizedBox(width: 8),
           Text(
-            '$currency ${originalPrice!.toStringAsFixed(0)}',
+            '$currency ${_formatter.format(original)}',
             style:
                 (isLarge
                         ? context.typography.body
@@ -50,6 +57,7 @@ class AppPrice extends StatelessWidget {
                     .copyWith(
                       decoration: TextDecoration.lineThrough,
                       color: textMuted,
+                      fontFeatures: tabular,
                     ),
           ),
         ],

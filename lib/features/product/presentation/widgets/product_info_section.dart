@@ -67,7 +67,7 @@ class ProductInfoSection extends StatelessWidget {
               Text(
                 product.name,
                 style: context.typography.h1.copyWith(
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w600,
                   height: 1.35,
                   color: context.colors.textPrimary,
                 ),
@@ -105,27 +105,22 @@ class _BrandBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
     decoration: BoxDecoration(
-      gradient: LinearGradient(
-        colors: [
-          context.colors.accent.withValues(alpha: 0.12),
-          context.colors.accent.withValues(alpha: 0.06),
-        ],
-      ),
-      borderRadius: context.radius.pillBorder,
-      border: Border.all(color: context.colors.accent.withValues(alpha: 0.3)),
+      color: context.colors.surface,
+      borderRadius: context.radius.xsBorder,
+      border: Border.all(color: context.colors.border),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.verified_rounded, size: 13, color: context.colors.accent),
+        Icon(Icons.verified_rounded, size: 16, color: context.colors.textSecondary),
         const SizedBox(width: 4),
         Text(
           name,
           style: context.typography.label.copyWith(
-            fontWeight: FontWeight.bold,
-            color: context.colors.accent,
+            fontWeight: FontWeight.w500,
+            color: context.colors.textPrimary,
           ),
         ),
       ],
@@ -143,17 +138,17 @@ class _RatingChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
     decoration: BoxDecoration(
-      color: const Color(0xFFFFF8E7),
-      borderRadius: context.radius.pillBorder,
-      border: Border.all(color: const Color(0xFFFFCC02).withValues(alpha: 0.5)),
+      color: context.colors.surface,
+      borderRadius: context.radius.xsBorder,
+      border: Border.all(color: context.colors.border),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Icon(Icons.star_rounded, size: 14, color: Color(0xFFFFCC02)),
-        const SizedBox(width: 3),
+        Icon(Icons.star_rounded, size: 16, color: context.colors.warning),
+        const SizedBox(width: 4),
         Text(
           rating.toStringAsFixed(1),
           style: context.typography.label.copyWith(

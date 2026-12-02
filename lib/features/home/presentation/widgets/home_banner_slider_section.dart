@@ -34,7 +34,7 @@ class _HomeBannerSliderSectionState extends State<HomeBannerSliderSection> {
         return Padding(
           padding: const EdgeInsets.only(top: 12, left: 16, right: 16),
           child: Container(
-            height: 195,
+            height: 196,
             decoration: BoxDecoration(
               color: context.colors.surface,
               borderRadius: context.radius.lgBorder,
@@ -54,7 +54,7 @@ class _HomeBannerSliderSectionState extends State<HomeBannerSliderSection> {
           children: [
             const SizedBox(height: 12),
             AppCarouselSlider.items(
-              height: 195,
+              height: 196,
               autoPlay: true,
               enlargeCenterPage: true,
               viewportFraction: 0.88,
@@ -64,7 +64,7 @@ class _HomeBannerSliderSectionState extends State<HomeBannerSliderSection> {
               items: banners
                   .map(
                     (banner) => Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 5),
+                      margin: const EdgeInsets.symmetric(horizontal: 4),
                       decoration: BoxDecoration(
                         borderRadius: context.radius.lgBorder,
                         boxShadow: AppShadows.card,
@@ -102,16 +102,14 @@ class _HomeBannerSliderSectionState extends State<HomeBannerSliderSection> {
                                 ),
                               ),
                             ),
-                            // Accent left bar for brand identity
-                            Positioned(
-                              left: 0,
+                            // Accent start bar for brand identity
+                            PositionedDirectional(
+                              start: 0,
                               top: 0,
                               bottom: 0,
                               child: Container(
-                                width: 3,
-                                color: AppColorTokens.accent.withValues(
-                                  alpha: 0.9,
-                                ),
+                                width: 4,
+                                color: AppColorTokens.accent,
                               ),
                             ),
                             // Text content

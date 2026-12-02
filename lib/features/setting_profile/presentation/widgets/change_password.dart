@@ -169,7 +169,7 @@ class _ChangePasswordSettingState extends State<ChangePasswordSetting> {
           ),
           bottomNavigationBar: SafeArea(
             child: Padding(
-              padding: const EdgeInsets.only(left: 16, right: 16, bottom: 8),
+              padding: const EdgeInsetsDirectional.only(start: 16, end: 16, bottom: 8),
               child: CustomButton(
                 isLoading: isLoading,
                 text: Text(context.l10n.save_text),
