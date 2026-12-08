@@ -25,12 +25,28 @@ class CacheHelper {
   static String get catalogCacheKey =>
       '${_prefs?.getString('appLanguage') ?? 'ar'}|$_sessionRevision';
 
-  static Future<void> init({SharedPreferences? prefs}) async {
+  static Future<Map<String, String>> preloadSecureStorage() async {
+    try {
+      return await _secureStorage.readAll();
+    } on Object catch (e) {
+      AppLogger.debug('⚠️ Error reading secure storage: $e');
+      return const {};
+    }
+  }
+
+  static Future<void> init({
+    SharedPreferences? prefs,
+    Map<String, String>? preloadedSecureData,
+  }) async {
     _prefs = prefs ?? await SharedPreferences.getInstance();
+    _cachedAccessToken = null;
+    _cachedRefreshToken = null;
+    _cachedRefreshTokenExpiry = null;
+    _cachedUser = null;
 
     // 1. Load tokens and user from secure storage
     try {
-      final stored = await _secureStorage.readAll();
+      final stored = preloadedSecureData ?? await preloadSecureStorage();
       _cachedAccessToken = stored['access_token'];
       _cachedRefreshToken = stored['refresh_token'];
       final expiryStr = stored['refresh_token_expiry'];
@@ -44,7 +60,7 @@ class CacheHelper {
         _cachedUser = User.fromJson(userMap);
       }
     } on Object catch (e) {
-      AppLogger.debug('⚠️ Error reading secure storage: $e');
+      AppLogger.debug('⚠️ Error parsing secure storage: $e');
     }
 
     // 2. Migration: if old tokens/user exist in SharedPreferences, migrate to SecureStorage
@@ -180,10 +196,24 @@ class CacheHelper {
     await clearUser();
     if (_prefs != null) {
       final isFirst = isFirstOpen();
+      final themeMode = _prefs!.getString('themeMode');
+      final appLanguage = _prefs!.getString('appLanguage');
+      final deviceId = _prefs!.getString('device_id');
+
       await _prefs!.clear();
-      // preserve first open status across logouts
+
+      // Preserve user & device preferences across logouts
       if (!isFirst) {
         await _prefs!.setBool('is_first_open', false);
+      }
+      if (themeMode != null) {
+        await _prefs!.setString('themeMode', themeMode);
+      }
+      if (appLanguage != null) {
+        await _prefs!.setString('appLanguage', appLanguage);
+      }
+      if (deviceId != null) {
+        await _prefs!.setString('device_id', deviceId);
       }
     }
   }

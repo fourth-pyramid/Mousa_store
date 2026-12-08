@@ -25,6 +25,8 @@ class DioHelper {
   }
 
   static VoidCallback? onSessionExpired;
+  static Future<bool>? _refreshInFlight;
+  static bool _isHandlingSessionExpiry = false;
 
   static final Map<String, dynamic> _initialHeaders = {
     'Accept': 'application/json',
@@ -50,7 +52,8 @@ class DioHelper {
       InterceptorsWrapper(
         onError: (e, handler) async {
           if (e.response?.statusCode == 401 &&
-              !e.requestOptions.path.contains('refresh')) {
+              !e.requestOptions.path.contains('refresh') &&
+              e.requestOptions.extra['_retriedAfterRefresh'] != true) {
             AppLogger.debug(
               '🔄 401 Unauthorized: Attempting to refresh token...',
             );
@@ -59,11 +62,12 @@ class DioHelper {
 
             if (isRefreshed) {
               final newToken = CacheHelper.getToken();
-              if (newToken != null) {
+              if (newToken != null && newToken.isNotEmpty) {
                 AppLogger.debug(
                   '✅ Token refreshed successfully. Retrying request',
                 );
 
+                e.requestOptions.extra['_retriedAfterRefresh'] = true;
                 e.requestOptions.headers['Authorization'] = 'Bearer $newToken';
 
                 try {
@@ -73,7 +77,8 @@ class DioHelper {
                   return handler.next(retryError);
                 }
               }
-            } else {
+            } else if (!_isHandlingSessionExpiry) {
+              _isHandlingSessionExpiry = true;
               AppLogger.debug(
                 '❌ Failed to refresh token. Triggering session expiration',
               );
@@ -89,6 +94,8 @@ class DioHelper {
   }
 
   static void init() {
+    _refreshInFlight = null;
+    _isHandlingSessionExpiry = false;
     _dio = _createDio();
   }
 
@@ -100,7 +107,22 @@ class DioHelper {
     }
   }
 
-  static Future<bool> refreshAccessToken() async {
+  static Future<bool> refreshAccessToken() {
+    final existing = _refreshInFlight;
+    if (existing != null) {
+      return existing;
+    }
+
+    final future = _performRefreshAccessToken();
+    _refreshInFlight = future;
+    return future.whenComplete(() {
+      if (identical(_refreshInFlight, future)) {
+        _refreshInFlight = null;
+      }
+    });
+  }
+
+  static Future<bool> _performRefreshAccessToken() async {
     final refreshToken = CacheHelper.getRefreshToken();
     if (refreshToken == null) {
       AppLogger.debug(
@@ -145,8 +167,18 @@ class DioHelper {
   }
 
   static void setToken(String token) {
+    if (token.isEmpty) {
+      clearToken();
+      return;
+    }
+    _isHandlingSessionExpiry = false;
     _initialHeaders['Authorization'] = 'Bearer $token';
     _dio?.options.headers['Authorization'] = 'Bearer $token';
+  }
+
+  static void clearToken() {
+    _initialHeaders.remove('Authorization');
+    _dio?.options.headers.remove('Authorization');
   }
 
   static void setLanguage(String language) {

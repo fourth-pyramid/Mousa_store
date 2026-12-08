@@ -17,11 +17,14 @@ export 'package:mousa_store/features/setting_profile/presentation/bloc/language_
 export 'package:mousa_store/features/setting_profile/presentation/bloc/language_state.dart';
 
 class LanguageBloc extends Bloc<LanguageEvent, LanguageState> {
-  LanguageBloc() : super(const LanguageState(locale: Locale('ar'))) {
+  LanguageBloc({Locale? initialLocale})
+    : super(LanguageState(locale: initialLocale ?? const Locale('ar'))) {
     on<LanguageLoaded>(_onLanguageLoaded);
     on<LanguageChanged>(_onLanguageChanged);
 
-    add(const LanguageEvent.loaded());
+    if (initialLocale == null) {
+      add(const LanguageEvent.loaded());
+    }
   }
 
   static const _key = 'appLanguage';
@@ -55,11 +58,17 @@ class LanguageBloc extends Bloc<LanguageEvent, LanguageState> {
     DioHelper.setLanguage(event.locale.languageCode);
 
     if (CacheHelper.getToken() != null) {
-      getIt<FavoriteBloc>().add(const FavoritesFetchRequested());
-      getIt<CartBloc>().add(const CartFetchRequested());
+      if (getIt.isRegistered<FavoriteBloc>()) {
+        getIt<FavoriteBloc>().add(const FavoritesFetchRequested());
+      }
+      if (getIt.isRegistered<CartBloc>()) {
+        getIt<CartBloc>().add(const CartFetchRequested());
+      }
     }
 
-    getIt<HomeBloc>().add(const HomeAllDataRequested());
+    if (getIt.isRegistered<HomeBloc>()) {
+      getIt<HomeBloc>().add(const HomeAllDataRequested());
+    }
     emit(state.copyWith(locale: event.locale));
   }
 }

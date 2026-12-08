@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -9,27 +8,15 @@ import 'package:mousa_store/core/di/locator.dart';
 import 'package:mousa_store/core/main/app_content.dart';
 import 'package:mousa_store/core/main/app_initializer.dart';
 import 'package:mousa_store/core/service/auth_service.dart';
-import 'package:mousa_store/core/service/deep_link_service.dart';
+import 'package:mousa_store/core/service/cache_helper.dart';
 import 'package:mousa_store/core/service/dio_helper.dart';
 import 'package:mousa_store/core/utils/app_logger.dart';
 import 'package:mousa_store/features/setting_profile/presentation/bloc/language_bloc.dart';
 import 'package:mousa_store/features/setting_profile/presentation/bloc/theme_bloc.dart';
-import 'package:mousa_store/firebase_options.dart';
 import 'package:mousa_store/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-Future<void> _initializeFirebase() async {
-  if (Firebase.apps.isNotEmpty) return;
-  try {
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    );
-  } on FirebaseException catch (e) {
-    if (e.code != 'duplicate-app') rethrow;
-  }
-}
-
-// Global navigator key for deep linking
+// Global navigator key for deep linking & push notifications
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 Future<void> main() async {
@@ -44,20 +31,21 @@ Future<void> main() async {
   };
 
   late SharedPreferences prefs;
+  late Map<String, String> secureData;
   await Future.wait<void>([
     dotenv.load(),
-    _initializeFirebase(),
     SharedPreferences.getInstance().then((value) {
       prefs = value;
     }),
+    CacheHelper.preloadSecureStorage().then((value) {
+      secureData = value;
+    }),
   ]);
-  final initializer = AppInitializer(prefs);
+
+  final initializer = AppInitializer(prefs, preloadedSecureData: secureData);
   final result = await initializer.initialize();
 
-  // Initialize deep link service
-  DeepLinkService.instance.initialize(navigatorKey);
-
-  // Handle automatic session expiration and redirection
+  // Handle automatic session expiration and redirection (single-flight guarded in DioHelper)
   DioHelper.onSessionExpired = () {
     unawaited(getIt<AuthService>().logout());
     navigatorKey.currentState?.pushNamedAndRemoveUntil(
@@ -74,6 +62,7 @@ Future<void> main() async {
       ],
       child: AppContent(
         navigatorKey: navigatorKey,
+        isFirstOpen: result.isFirstOpen,
         initialTokenValid: result.tokenValid,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,

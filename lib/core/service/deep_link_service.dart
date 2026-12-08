@@ -10,6 +10,7 @@ class DeepLinkService {
   StreamSubscription<Uri>? _linkSubscription;
   GlobalKey<NavigatorState>? _navigatorKey;
   final _appLinks = AppLinks();
+  Completer<void> _navigatorReady = Completer<void>();
 
   // Track the last processed link to prevent double navigation
   int? _lastProcessedId;
@@ -18,8 +19,18 @@ class DeepLinkService {
   /// Initialize the deep link service with navigator key
   void initialize(GlobalKey<NavigatorState> navigatorKey) {
     _navigatorKey = navigatorKey;
+    if (navigatorKey.currentState != null && !_navigatorReady.isCompleted) {
+      _navigatorReady.complete();
+    }
     unawaited(_handleInitialUri());
     _handleIncomingLinks();
+  }
+
+  /// Signals that the root Navigator has been mounted and is ready for routing.
+  void markNavigatorReady() {
+    if (!_navigatorReady.isCompleted) {
+      _navigatorReady.complete();
+    }
   }
 
   /// Handle the initial URI when the app is launched from a link
@@ -36,6 +47,7 @@ class DeepLinkService {
 
   /// Listen to incoming links while the app is running
   void _handleIncomingLinks() {
+    unawaited(_linkSubscription?.cancel());
     _linkSubscription = _appLinks.uriLinkStream.listen(
       handleDeepLink,
       onError: (err) {
@@ -46,14 +58,15 @@ class DeepLinkService {
 
   /// Process the deep link URI and navigate to the appropriate screen
   Future<void> handleDeepLink(Uri uri) async {
-    // Wait for navigator to be ready if it's not yet
-    var retries = 0;
-    while (_navigatorKey?.currentContext == null && retries < 10) {
-      await Future<void>.delayed(const Duration(milliseconds: 500));
-      retries++;
+    // Wait for navigator to be ready without polling delay
+    if (_navigatorKey?.currentState == null && !_navigatorReady.isCompleted) {
+      await _navigatorReady.future.timeout(
+        const Duration(seconds: 5),
+        onTimeout: () {},
+      );
     }
 
-    if (_navigatorKey?.currentContext == null) return;
+    if (_navigatorKey?.currentState == null) return;
 
     // Handle product deep links
     // Formats supported:
@@ -109,5 +122,8 @@ class DeepLinkService {
       unawaited(_linkSubscription!.cancel());
     }
     _linkSubscription = null;
+    if (_navigatorReady.isCompleted) {
+      _navigatorReady = Completer<void>();
+    }
   }
 }

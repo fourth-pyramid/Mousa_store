@@ -64,7 +64,7 @@ class AuthService extends ChangeNotifier {
 
     await CacheHelper.clearAll();
     if (getIt.isRegistered<HomeBloc>()) getIt<HomeBloc>().resetCatalog();
-    DioHelper.setToken('');
+    DioHelper.clearToken();
 
     // Best Practice: Update FCM token to use unauthenticated endpoint immediately after logout
     unawaited(PushNotificationService.updateTokenToServer());

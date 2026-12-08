@@ -19,6 +19,11 @@ void main() {
       expect(bloc.state.locale.languageCode, equals('ar'));
     });
 
+    test('initialLocale sets initial state synchronously without flashing', () {
+      final bloc = LanguageBloc(initialLocale: const Locale('en'));
+      expect(bloc.state.locale, equals(const Locale('en')));
+    });
+
     blocTest<LanguageBloc, LanguageState>(
       'emits updated locale when LanguageEvent.changed is added',
       build: LanguageBloc.new,

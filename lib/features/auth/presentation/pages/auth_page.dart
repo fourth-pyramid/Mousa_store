@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,7 +8,6 @@ import 'package:mousa_store/features/auth/presentation/bloc/signup_bloc.dart';
 import 'package:mousa_store/features/auth/presentation/widgets/auth_header.dart';
 import 'package:mousa_store/features/auth/presentation/widgets/login_form.dart';
 import 'package:mousa_store/features/auth/presentation/widgets/signup_form.dart';
-import 'package:mousa_store/features/notification/data/datasources/push_notification_service.dart';
 
 typedef AuthView = AuthPage;
 
@@ -29,9 +26,6 @@ class _AuthPageState extends State<AuthPage> {
   void initState() {
     super.initState();
     _isLoginNotifier = ValueNotifier<bool>(widget.startWithLogin);
-
-    // Sync FCM token when entering the login/signup view
-    unawaited(PushNotificationService.updateTokenToServer());
   }
 
   @override

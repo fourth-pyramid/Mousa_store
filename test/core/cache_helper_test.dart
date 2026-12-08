@@ -52,6 +52,10 @@ void main() {
     test(
       'clearAll clears user and tokens while preserving preferences',
       () async {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString('themeMode', 'ThemeMode.dark');
+        await prefs.setString('appLanguage', 'en');
+        await prefs.setString('device_id', 'device-123');
         await CacheHelper.setFirstOpenDone();
 
         final user = User(
@@ -72,7 +76,20 @@ void main() {
         expect(CacheHelper.getToken(), isNull);
         // preserved across logouts
         expect(CacheHelper.isFirstOpen(), isFalse);
+        expect(prefs.getString('themeMode'), equals('ThemeMode.dark'));
+        expect(prefs.getString('appLanguage'), equals('en'));
+        expect(prefs.getString('device_id'), equals('device-123'));
       },
     );
+
+    test('init hydrates tokens from preloadedSecureData', () async {
+      final prefs = await SharedPreferences.getInstance();
+      await CacheHelper.init(
+        prefs: prefs,
+        preloadedSecureData: const {'access_token': 'preloaded-jwt'},
+      );
+
+      expect(CacheHelper.getToken(), equals('preloaded-jwt'));
+    });
   });
 }

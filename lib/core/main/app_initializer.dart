@@ -1,53 +1,50 @@
-import 'dart:async';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:mousa_store/core/di/locator.dart';
-import 'package:mousa_store/core/service/auth_service.dart';
 import 'package:mousa_store/core/service/cache_helper.dart';
 import 'package:mousa_store/core/service/dio_helper.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class InitializationResult {
   InitializationResult({
+    required this.isFirstOpen,
     required this.tokenValid,
     required this.themeMode,
     required this.locale,
   });
+
+  final bool isFirstOpen;
   final bool tokenValid;
   final ThemeMode themeMode;
   final Locale locale;
 }
 
 class AppInitializer {
-  AppInitializer(this.prefs);
+  AppInitializer(this.prefs, {this.preloadedSecureData});
 
   final SharedPreferences prefs;
+  final Map<String, String>? preloadedSecureData;
 
   Future<InitializationResult> initialize() async {
-    await CacheHelper.init(prefs: prefs);
-    await CacheHelper.setFirstOpenDone();
+    await CacheHelper.init(
+      prefs: prefs,
+      preloadedSecureData: preloadedSecureData,
+    );
+    final isFirstOpen = CacheHelper.isFirstOpen();
     final themeMode = getInitialThemeMode();
     final locale = getInitialLanguage();
-    await setupDi(initialThemeMode: themeMode);
+
+    setupDi(initialThemeMode: themeMode, initialLocale: locale);
     DioHelper.init();
 
-    final authService = getIt<AuthService>();
-
     final accessToken = CacheHelper.getToken();
+    final tokenValid = accessToken != null && accessToken.isNotEmpty;
 
-    var tokenValid = false;
-
-    if (accessToken != null) {
-      DioHelper.setToken(accessToken);
-      tokenValid = true;
-    }
-
-    // شغل الـ authService عشان يجيب الـ user data لو الـ token valid
     if (tokenValid) {
-      unawaited(Future.microtask(authService.refresh));
+      DioHelper.setToken(accessToken);
     }
 
     return InitializationResult(
+      isFirstOpen: isFirstOpen,
       tokenValid: tokenValid,
       themeMode: themeMode,
       locale: locale,

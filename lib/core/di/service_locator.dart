@@ -100,9 +100,10 @@ import 'package:mousa_store/features/setting_profile/presentation/bloc/theme_blo
 final getIt = GetIt.instance;
 
 /// Setup and register all dependencies with the central service locator
-Future<void> setupServiceLocator({
+void setupServiceLocator({
   ThemeMode initialThemeMode = ThemeMode.system,
-}) async {
+  Locale initialLocale = const Locale('ar'),
+}) {
   // 1. External & Cross-Cutting Services
   getIt
     ..registerLazySingleton<InternetConnectionService>(
@@ -296,7 +297,9 @@ Future<void> setupServiceLocator({
     )
     // 5. Cubits & Blocs (State Holders)
     ..registerSingleton<ThemeBloc>(ThemeBloc(initialThemeMode))
-    ..registerLazySingleton<LanguageBloc>(LanguageBloc.new)
+    ..registerLazySingleton<LanguageBloc>(
+      () => LanguageBloc(initialLocale: initialLocale),
+    )
     ..registerFactory<LoginBloc>(() => LoginBloc(loginUseCase: getIt()))
     ..registerFactory<SignupBloc>(() => SignupBloc(signupUseCase: getIt()))
     ..registerFactoryParam<OtpBloc, OtpFlowType, void>(

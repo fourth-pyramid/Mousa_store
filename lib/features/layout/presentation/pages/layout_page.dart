@@ -10,6 +10,7 @@ import 'package:mousa_store/features/cart/presentation/pages/cart_page.dart';
 import 'package:mousa_store/features/favorites/presentation/pages/favorites_view.dart';
 import 'package:mousa_store/features/home/presentation/bloc/home_bloc.dart';
 import 'package:mousa_store/features/home/presentation/pages/home_view.dart';
+import 'package:mousa_store/features/notification/data/datasources/push_notification_service.dart';
 import 'package:mousa_store/features/profile/presentation/pages/profile_view.dart';
 import 'package:mousa_store/features/setting_profile/presentation/bloc/language_bloc.dart';
 
@@ -83,6 +84,11 @@ class _LayoutPageState extends State<LayoutPage> {
   void initState() {
     super.initState();
     _screens = List.filled(LayoutTab.values.length, null);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        unawaited(PushNotificationService.requestPermissionsIfNeeded());
+      }
+    });
   }
 
   @override

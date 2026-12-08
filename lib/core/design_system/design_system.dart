@@ -1,4 +1,4 @@
-﻿export 'package:mousa_store/core/theme/extensions/context_colors.dart';
+export 'package:mousa_store/core/theme/extensions/context_colors.dart';
 export 'package:mousa_store/core/theme/extensions/context_durations.dart';
 export 'package:mousa_store/core/theme/extensions/context_radius.dart';
 export 'package:mousa_store/core/theme/extensions/context_shadows.dart';

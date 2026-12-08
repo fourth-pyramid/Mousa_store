@@ -2,20 +2,34 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:awesome_notifications/awesome_notifications.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:mousa_store/core/design_system/app_colors.dart';
+import 'package:mousa_store/core/di/locator.dart';
+import 'package:mousa_store/core/service/auth_service.dart';
 import 'package:mousa_store/core/service/cache_helper.dart';
 import 'package:mousa_store/core/service/dio_helper.dart';
 import 'package:mousa_store/core/utils/app_logger.dart';
-import 'package:mousa_store/features/orders/presentation/pages/order_details_view.dart';
+import 'package:mousa_store/firebase_options.dart';
 import 'package:mousa_store/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+Future<void> _ensureFirebaseInitialized() async {
+  if (Firebase.apps.isNotEmpty) return;
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+  } on FirebaseException catch (e) {
+    if (e.code != 'duplicate-app') rethrow;
+  }
+}
 
 /// ================= BACKGROUND HANDLER =================
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  await _ensureFirebaseInitialized();
   AppLogger.debug('🔕 Background message: ${message.messageId}');
 }
 
@@ -25,22 +39,39 @@ Future<void> onAwesomeNotificationActionReceived(
 ) async {
   final payload = receivedAction.payload;
   if (payload != null && payload.isNotEmpty) {
-    PushNotificationService.handleNotificationTap(
-      payload.map((k, v) => MapEntry(k, v ?? '')),
+    unawaited(
+      PushNotificationService.handleNotificationTap(
+        payload.map((k, v) => MapEntry(k, v ?? '')),
+      ),
     );
   }
 }
 
 /// ================= SERVICE =================
 class PushNotificationService {
-  static final FirebaseMessaging _fcm = FirebaseMessaging.instance;
+  static FirebaseMessaging get _fcm => FirebaseMessaging.instance;
   // ponytail: dedup concurrent sendTokenToBackend calls with the same token
   static final Set<String> _inFlight = {};
   static String? _lastToken;
+  static bool _isInitialized = false;
+  static bool _permissionsRequested = false;
+  static final Completer<void> _navigatorReady = Completer<void>();
+
+  /// Signals that the root Navigator is mounted and safe for notification routing.
+  static void markNavigatorReady() {
+    if (!_navigatorReady.isCompleted) {
+      _navigatorReady.complete();
+    }
+  }
 
   /// ============== INITIALIZE =================
-  static Future<void> initialize() async {
+  static Future<void> initialize({bool requestPermission = false}) async {
+    if (_isInitialized) return;
+    _isInitialized = true;
+
     try {
+      await _ensureFirebaseInitialized();
+
       /// -------- Awesome Notifications --------
       await AwesomeNotifications().initialize(
         'resource://drawable/ic_notification',
@@ -62,20 +93,12 @@ class PushNotificationService {
         onActionReceivedMethod: onAwesomeNotificationActionReceived,
       );
 
-      final isAllowed = await AwesomeNotifications().isNotificationAllowed();
-      if (!isAllowed) {
-        await AwesomeNotifications().requestPermissionToSendNotifications();
-      }
-
       /// -------- Firebase Background --------
       FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
 
-      /// -------- Request Permission --------
-      final settings = await _fcm.requestPermission();
-
-      AppLogger.debug(
-        '🔔 Notification permission: ${settings.authorizationStatus}',
-      );
+      if (requestPermission) {
+        await requestPermissionsIfNeeded();
+      }
 
       /// -------- Foreground Messages --------
       FirebaseMessaging.onMessage.listen((message) {
@@ -104,12 +127,12 @@ class PushNotificationService {
       /// -------- Open App From Notification --------
       FirebaseMessaging.onMessageOpenedApp.listen((message) {
         AppLogger.debug('📲 App opened from notification');
-        handleNotificationTap(message.data);
+        unawaited(handleNotificationTap(message.data));
       });
 
       final initialMessage = await _fcm.getInitialMessage();
       if (initialMessage != null) {
-        handleNotificationTap(initialMessage.data);
+        unawaited(handleNotificationTap(initialMessage.data));
       }
 
       /// -------- Listen for FCM Registration & Token Refresh --------
@@ -122,36 +145,69 @@ class PushNotificationService {
       /// -------- Register with FCM --------
       await _fcm.register();
     } on Object catch (e) {
+      _isInitialized = false;
       AppLogger.debug('❌ Push Notification Init Error: $e');
     }
   }
 
-  static void handleNotificationTap(Map<String, dynamic> data) {
+  /// Requests OS notification permissions once the user enters the main app.
+  static Future<void> requestPermissionsIfNeeded() async {
+    if (_permissionsRequested) return;
+    _permissionsRequested = true;
+
+    try {
+      await _ensureFirebaseInitialized();
+
+      final isAllowed = await AwesomeNotifications().isNotificationAllowed();
+      if (!isAllowed) {
+        await AwesomeNotifications().requestPermissionToSendNotifications();
+      }
+
+      final settings = await _fcm.requestPermission();
+      AppLogger.debug(
+        '🔔 Notification permission: ${settings.authorizationStatus}',
+      );
+    } on Object catch (e) {
+      _permissionsRequested = false;
+      AppLogger.debug('❌ Notification Permission Error: $e');
+    }
+  }
+
+  static Future<void> handleNotificationTap(Map<String, dynamic> data) async {
     final type = data['type']?.toString().trim();
     if (type == null || type.isEmpty) return;
+
+    if (navigatorKey.currentState == null && !_navigatorReady.isCompleted) {
+      await _navigatorReady.future.timeout(
+        const Duration(seconds: 5),
+        onTimeout: () {},
+      );
+    }
+
+    final navigator = navigatorKey.currentState;
+    if (navigator == null) return;
 
     final productId = int.tryParse(data['product_id']?.toString() ?? '');
     final orderId = int.tryParse(data['order_id']?.toString() ?? '');
 
     if ((type == 'product' || type == 'offer' || type == 'favorite_offer') &&
         productId != null) {
-      unawaited(
-        navigatorKey.currentState?.pushNamed('/product', arguments: productId),
-      );
+      unawaited(navigator.pushNamed('/product', arguments: productId));
     } else if ((type == 'order' || type == 'order_status') &&
         orderId != null) {
-      unawaited(
-        navigatorKey.currentState?.push(
-          MaterialPageRoute<void>(
-            builder: (_) => OrderDetailsView(orderId: orderId),
-          ),
-        ),
-      );
+      final isLoggedIn =
+          getIt.isRegistered<AuthService>() && getIt<AuthService>().isLoggedIn;
+      if (!isLoggedIn) {
+        unawaited(navigator.pushNamed('/auth'));
+        return;
+      }
+      unawaited(navigator.pushNamed('/order-details', arguments: orderId));
     }
   }
 
   static Future<void> updateTokenToServer() async {
     try {
+      await _ensureFirebaseInitialized();
       if (_lastToken != null) {
         await sendTokenToBackend(_lastToken!);
       }
