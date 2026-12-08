@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mousa_store/core/design_system/design_system.dart';
 import 'package:mousa_store/core/widgets/app_shimmer.dart';
 

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mousa_store/core/design_system/app_colors.dart';
 
 /// Mousa Store Typography Scale (Readex Pro for unified AR / EN support)

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Helper utility to resolve color representation from raw attribute strings
 /// coming from the backend / database (e.g. Arabic/English color names, dual colors like "أحمر/أسود", hex codes, etc.).

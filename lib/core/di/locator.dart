@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mousa_store/core/di/service_locator.dart';
 
 export 'package:mousa_store/core/di/service_locator.dart';

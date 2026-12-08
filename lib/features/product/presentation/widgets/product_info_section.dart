@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mousa_store/core/utils/context_extensions.dart';
 import 'package:mousa_store/features/product/data/models/product_details_response.dart';
 import 'package:mousa_store/features/product/presentation/widgets/product_image_carousel.dart';

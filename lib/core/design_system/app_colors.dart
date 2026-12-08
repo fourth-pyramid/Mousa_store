@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Mousa Store neutral graphite palette and dark mode tokens
 abstract class AppColorTokens {

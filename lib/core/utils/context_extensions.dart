@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mousa_store/l10n/app_localizations.dart';
 
 export 'package:mousa_store/core/design_system/design_system.dart';

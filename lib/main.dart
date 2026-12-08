@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mousa_store/core/di/locator.dart';
 import 'package:mousa_store/core/main/app_content.dart';
 import 'package:mousa_store/core/main/app_initializer.dart';
