@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:app_links/app_links.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mousa_store/core/routing/app_routes.dart';
+import 'package:mousa_store/core/utils/app_logger.dart';
 
 class DeepLinkService {
   DeepLinkService._();
@@ -41,8 +42,8 @@ class DeepLinkService {
       if (initialUri != null) {
         await handleDeepLink(initialUri);
       }
-    } on Object catch (_) {
-      // Handle error silently
+    } on Object catch (e) {
+      AppLogger.debug('DeepLinkService initial link error: $e');
     }
   }
 
@@ -51,8 +52,8 @@ class DeepLinkService {
     unawaited(_linkSubscription?.cancel());
     _linkSubscription = _appLinks.uriLinkStream.listen(
       handleDeepLink,
-      onError: (err) {
-        // Handle error silently
+      onError: (Object err) {
+        AppLogger.debug('DeepLinkService stream error: $err');
       },
     );
   }

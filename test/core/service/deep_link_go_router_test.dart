@@ -59,6 +59,30 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Product #88'), findsOneWidget);
         expect(router.canPop(), isTrue);
+
+        // Trailing slash and query params
+        await DeepLinkService.instance.handleDeepLink(
+          Uri.parse(
+            'https://mousa-store.fourthpyramidagcy.com/product/99/?utm_source=whatsapp',
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Product #99'), findsOneWidget);
+        expect(router.canPop(), isTrue);
+
+        // Wrong host should be ignored
+        await DeepLinkService.instance.handleDeepLink(
+          Uri.parse('https://example.com/product/123'),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Product #99'), findsOneWidget);
+
+        // Non-numeric product id should be ignored
+        await DeepLinkService.instance.handleDeepLink(
+          Uri.parse('https://mousa-store.fourthpyramidagcy.com/product/abc'),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Product #99'), findsOneWidget);
       },
     );
 
