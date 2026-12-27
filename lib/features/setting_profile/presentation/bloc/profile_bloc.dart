@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mousa_store/core/service/auth_service.dart';
+import 'package:mousa_store/core/utils/event_transformers.dart';
 import 'package:mousa_store/features/setting_profile/domain/usecases/profile_use_cases.dart';
 import 'package:mousa_store/features/setting_profile/presentation/bloc/profile_event.dart';
 import 'package:mousa_store/features/setting_profile/presentation/bloc/profile_state.dart';
@@ -7,7 +8,7 @@ import 'package:mousa_store/features/setting_profile/presentation/bloc/profile_s
 export 'package:mousa_store/features/setting_profile/presentation/bloc/profile_event.dart';
 export 'package:mousa_store/features/setting_profile/presentation/bloc/profile_state.dart';
 
-class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
+final class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
   ProfileBloc({
     required GetProfileUseCase getProfileUseCase,
     required UpdateProfileUseCase updateProfileUseCase,
@@ -17,10 +18,10 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
        _authService = authService,
        super(const ProfileInitial()) {
     on<ProfileFetchRequested>(_onFetchRequested);
-    on<ProfileNameUpdated>(_onNameUpdated);
-    on<ProfileEmailUpdated>(_onEmailUpdated);
-    on<ProfilePhoneUpdated>(_onPhoneUpdated);
-    on<ProfilePasswordChanged>(_onPasswordChanged);
+    on<ProfileNameUpdated>(_onNameUpdated, transformer: droppable());
+    on<ProfileEmailUpdated>(_onEmailUpdated, transformer: droppable());
+    on<ProfilePhoneUpdated>(_onPhoneUpdated, transformer: droppable());
+    on<ProfilePasswordChanged>(_onPasswordChanged, transformer: droppable());
   }
 
   final GetProfileUseCase _getProfileUseCase;
@@ -32,16 +33,17 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     Emitter<ProfileState> emit,
   ) async {
     emit(const ProfileLoading());
-    try {
-      final user = await _getProfileUseCase();
-      if (user != null) {
-        emit(ProfileLoaded(user));
-      } else {
-        emit(const ProfileError('Failed to load profile'));
-      }
-    } on Object catch (e) {
-      emit(ProfileError(e.toString()));
-    }
+    final result = await _getProfileUseCase();
+    result.fold(
+      (failure) => emit(ProfileError(failure.errorMessage)),
+      (user) {
+        if (user != null) {
+          emit(ProfileLoaded(user));
+        } else {
+          emit(const ProfileError('Failed to load profile'));
+        }
+      },
+    );
   }
 
   Future<void> _onNameUpdated(
@@ -49,20 +51,21 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     Emitter<ProfileState> emit,
   ) async {
     emit(const ProfileUpdating());
-    try {
-      final response = await _updateProfileUseCase(
-        firstName: event.firstName,
-        lastName: event.lastName,
-      );
-      if ((response.success ?? false) && response.data != null) {
-        await _authService.updateUser(response.data!);
-        emit(ProfileUpdated(response.data!, response.message ?? ''));
-      } else {
-        emit(ProfileError(response.message ?? 'Unknown Error'));
-      }
-    } on Object catch (e) {
-      emit(ProfileError(e.toString()));
-    }
+    final result = await _updateProfileUseCase(
+      firstName: event.firstName,
+      lastName: event.lastName,
+    );
+    await result.fold(
+      (failure) async => emit(ProfileError(failure.errorMessage)),
+      (response) async {
+        if ((response.success ?? false) && response.data != null) {
+          await _authService.updateUser(response.data!);
+          emit(ProfileUpdated(response.data!, response.message ?? ''));
+        } else {
+          emit(ProfileError(response.message ?? 'Unknown Error'));
+        }
+      },
+    );
   }
 
   Future<void> _onEmailUpdated(
@@ -70,17 +73,18 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     Emitter<ProfileState> emit,
   ) async {
     emit(const ProfileUpdating());
-    try {
-      final response = await _updateProfileUseCase(email: event.email);
-      if ((response.success ?? false) && response.data != null) {
-        await _authService.updateUser(response.data!);
-        emit(ProfileUpdated(response.data!, response.message ?? ''));
-      } else {
-        emit(ProfileError(response.message ?? 'Unknown Error'));
-      }
-    } on Object catch (e) {
-      emit(ProfileError(e.toString()));
-    }
+    final result = await _updateProfileUseCase(email: event.email);
+    await result.fold(
+      (failure) async => emit(ProfileError(failure.errorMessage)),
+      (response) async {
+        if ((response.success ?? false) && response.data != null) {
+          await _authService.updateUser(response.data!);
+          emit(ProfileUpdated(response.data!, response.message ?? ''));
+        } else {
+          emit(ProfileError(response.message ?? 'Unknown Error'));
+        }
+      },
+    );
   }
 
   Future<void> _onPhoneUpdated(
@@ -88,17 +92,18 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     Emitter<ProfileState> emit,
   ) async {
     emit(const ProfileUpdating());
-    try {
-      final response = await _updateProfileUseCase(phone: event.phone);
-      if ((response.success ?? false) && response.data != null) {
-        await _authService.updateUser(response.data!);
-        emit(ProfileUpdated(response.data!, response.message ?? ''));
-      } else {
-        emit(ProfileError(response.message ?? 'Unknown Error'));
-      }
-    } on Object catch (e) {
-      emit(ProfileError(e.toString()));
-    }
+    final result = await _updateProfileUseCase(phone: event.phone);
+    await result.fold(
+      (failure) async => emit(ProfileError(failure.errorMessage)),
+      (response) async {
+        if ((response.success ?? false) && response.data != null) {
+          await _authService.updateUser(response.data!);
+          emit(ProfileUpdated(response.data!, response.message ?? ''));
+        } else {
+          emit(ProfileError(response.message ?? 'Unknown Error'));
+        }
+      },
+    );
   }
 
   Future<void> _onPasswordChanged(
@@ -106,25 +111,26 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     Emitter<ProfileState> emit,
   ) async {
     emit(const ProfileUpdating());
-    try {
-      final response = await _updateProfileUseCase(
-        oldPassword: event.oldPassword,
-        password: event.password,
-        confirmPassword: event.confirmPassword,
-      );
-      if ((response.success ?? false) && response.data != null) {
-        await _authService.updateUser(response.data!);
-        emit(
-          ProfileUpdated(
-            response.data!,
-            response.message ?? 'تم تغيير كلمة المرور بنجاح',
-          ),
-        );
-      } else {
-        emit(ProfileError(response.message ?? 'Unknown Error'));
-      }
-    } on Object catch (e) {
-      emit(ProfileError(e.toString()));
-    }
+    final result = await _updateProfileUseCase(
+      oldPassword: event.oldPassword,
+      password: event.password,
+      confirmPassword: event.confirmPassword,
+    );
+    await result.fold(
+      (failure) async => emit(ProfileError(failure.errorMessage)),
+      (response) async {
+        if ((response.success ?? false) && response.data != null) {
+          await _authService.updateUser(response.data!);
+          emit(
+            ProfileUpdated(
+              response.data!,
+              response.message ?? 'تم تغيير كلمة المرور بنجاح',
+            ),
+          );
+        } else {
+          emit(ProfileError(response.message ?? 'Unknown Error'));
+        }
+      },
+    );
   }
 }

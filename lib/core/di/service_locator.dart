@@ -107,7 +107,7 @@ void setupServiceLocator({
   // 1. External & Cross-Cutting Services
   getIt
     ..registerLazySingleton<InternetConnectionService>(
-      InternetConnectionService.new,
+      () => InternetConnectionService(deferInitialCheck: true),
     )
     ..registerLazySingleton<IInternetConnectionService>(
       getIt.get<InternetConnectionService>,
@@ -275,6 +275,9 @@ void setupServiceLocator({
     ..registerLazySingleton<GetOrderDetailsUseCase>(
       () => GetOrderDetailsUseCase(getIt()),
     )
+    ..registerLazySingleton<TrackOrderUseCase>(
+      () => TrackOrderUseCase(getIt()),
+    )
     ..registerLazySingleton<GetNotificationsUseCase>(
       () => GetNotificationsUseCase(getIt()),
     )
@@ -360,7 +363,12 @@ void setupServiceLocator({
         getCartUseCase: getIt(),
       ),
     )
-    ..registerFactory<OrdersBloc>(() => OrdersBloc(getOrdersUseCase: getIt()))
+    ..registerFactory<OrdersBloc>(
+      () => OrdersBloc(
+        getOrdersUseCase: getIt(),
+        trackOrderUseCase: getIt(),
+      ),
+    )
     ..registerFactory<OrderDetailsBloc>(
       () => OrderDetailsBloc(getOrderDetailsUseCase: getIt()),
     )

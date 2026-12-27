@@ -46,27 +46,35 @@ void main() {
     );
     expect(await cache.get('a', () async => 7), 7);
   });
-  test('debounce restarts only the same item and cancels cleanly', () async {
-    await fakeAsync((async) async {
+  test('debounce restarts only the same item and cancels cleanly', () {
+    fakeAsync((async) {
       final debounce = KeyedDebouncer<int>();
       final results = <String>[];
-      await debounce
-          .wait(1, const Duration(milliseconds: 500))
-          .then((v) => results.add('old:$v'));
+      unawaited(
+        debounce
+            .wait(1, const Duration(milliseconds: 500))
+            .then((v) => results.add('old:$v')),
+      );
       async.elapse(const Duration(milliseconds: 250));
-      await debounce
-          .wait(1, const Duration(milliseconds: 500))
-          .then((v) => results.add('new:$v'));
-      await debounce
-          .wait(2, const Duration(milliseconds: 500))
-          .then((v) => results.add('other:$v'));
+      unawaited(
+        debounce
+            .wait(1, const Duration(milliseconds: 500))
+            .then((v) => results.add('new:$v')),
+      );
+      unawaited(
+        debounce
+            .wait(2, const Duration(milliseconds: 500))
+            .then((v) => results.add('other:$v')),
+      );
       async.flushMicrotasks();
       expect(results, ['old:false']);
       async.elapse(const Duration(milliseconds: 500));
       expect(results, ['old:false', 'new:true', 'other:true']);
-      await debounce
-          .wait(3, const Duration(seconds: 1))
-          .then((v) => results.add('closed:$v'));
+      unawaited(
+        debounce
+            .wait(3, const Duration(seconds: 1))
+            .then((v) => results.add('closed:$v')),
+      );
       debounce.cancelAll();
       async.flushMicrotasks();
       expect(results.last, 'closed:false');

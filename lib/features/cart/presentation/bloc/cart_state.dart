@@ -18,5 +18,30 @@ abstract class CartState with _$CartState {
     CartSuccessType? successType,
   }) = _CartState;
 
-  int get cartCount => cart?.items.length ?? 0;
+  int get cartCount =>
+      cart?.items.fold<int>(0, (sum, item) => sum + item.quantity) ?? 0;
+
+  int quantityForProduct(int productId) {
+    final items = cart?.items;
+    if (items == null || items.isEmpty) return 0;
+    return items
+        .where(
+          (item) =>
+              item.productId == productId ||
+              (item.propertyId ?? item.id) == productId,
+        )
+        .fold<int>(0, (sum, item) => sum + item.quantity);
+  }
+
+  int quantityForProperty(int propertyId) {
+    final items = cart?.items;
+    if (items == null || items.isEmpty) return 0;
+    return items
+        .where((item) => (item.propertyId ?? item.id) == propertyId)
+        .fold<int>(0, (sum, item) => sum + item.quantity);
+  }
+
+  bool containsProduct(int productId) => quantityForProduct(productId) > 0;
+
+  bool containsProperty(int propertyId) => quantityForProperty(propertyId) > 0;
 }

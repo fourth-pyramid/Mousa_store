@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mousa_store/core/utils/event_transformers.dart';
 import 'package:mousa_store/features/auth/domain/usecases/reset_password_use_case.dart';
 import 'package:mousa_store/features/auth/presentation/bloc/reset_password_event.dart';
 import 'package:mousa_store/features/auth/presentation/bloc/reset_password_state.dart';
@@ -6,11 +7,12 @@ import 'package:mousa_store/features/auth/presentation/bloc/reset_password_state
 export 'package:mousa_store/features/auth/presentation/bloc/reset_password_event.dart';
 export 'package:mousa_store/features/auth/presentation/bloc/reset_password_state.dart';
 
-class ResetPasswordBloc extends Bloc<ResetPasswordEvent, ResetPasswordState> {
+final class ResetPasswordBloc
+    extends Bloc<ResetPasswordEvent, ResetPasswordState> {
   ResetPasswordBloc({required ResetPasswordUseCase resetPasswordUseCase})
     : _resetPasswordUseCase = resetPasswordUseCase,
       super(const ResetPasswordInitial()) {
-    on<ResetPasswordSubmitted>(_onSubmitted);
+    on<ResetPasswordSubmitted>(_onSubmitted, transformer: droppable());
   }
 
   final ResetPasswordUseCase _resetPasswordUseCase;
@@ -25,20 +27,21 @@ class ResetPasswordBloc extends Bloc<ResetPasswordEvent, ResetPasswordState> {
     }
 
     emit(const ResetPasswordLoading());
-    try {
-      final response = await _resetPasswordUseCase(
-        email: event.email,
-        newPassword: event.newPassword,
-        passwordConfirm: event.passwordConfirm,
-        resetToken: event.resetToken,
-      );
-      if (response.success) {
-        emit(ResetPasswordSuccess(response));
-      } else {
-        emit(ResetPasswordFailure(response.message));
-      }
-    } on Object catch (e) {
-      emit(ResetPasswordFailure(e.toString()));
-    }
+    final result = await _resetPasswordUseCase(
+      email: event.email,
+      newPassword: event.newPassword,
+      passwordConfirm: event.passwordConfirm,
+      resetToken: event.resetToken,
+    );
+    result.fold(
+      (failure) => emit(ResetPasswordFailure(failure.errorMessage)),
+      (response) {
+        if (response.success) {
+          emit(ResetPasswordSuccess(response));
+        } else {
+          emit(ResetPasswordFailure(response.message));
+        }
+      },
+    );
   }
 }

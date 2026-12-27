@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mousa_store/core/enums/request_status.dart';
 import 'package:mousa_store/core/utils/keyed_debouncer.dart';
@@ -37,7 +38,17 @@ class CartBloc extends Bloc<CartEvent, CartState> {
   final Map<int, int> _pendingQuantities = {};
   final Map<int, int> _quantityVersions = {};
   Future<void> _quantityWrites = Future.value();
+  CancelToken? _fetchCancelToken;
   int _generation = 0;
+  DateTime? _lastFetchedAt;
+
+  /// True when the cart was freshly fetched from the server within [window]
+  /// and no local quantity writes are still pending.
+  bool hasFreshCart([Duration window = const Duration(seconds: 15)]) =>
+      state.status == RequestStatus.success &&
+      _pendingQuantities.isEmpty &&
+      _lastFetchedAt != null &&
+      DateTime.now().difference(_lastFetchedAt!) < window;
 
   Cart _withPending(Cart cart) {
     if (_pendingQuantities.isEmpty) return cart;
@@ -107,65 +118,100 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     Emitter<CartState> emit,
   ) async {
     final generation = _generation;
+    _fetchCancelToken?.cancel('Cancelled by a newer cart fetch');
+    final cancelToken = CancelToken();
+    _fetchCancelToken = cancelToken;
+
     if (!event.silent) {
       emit(state.copyWith(status: RequestStatus.loading));
     }
-    try {
-      final response = await getCartUseCase(governorateId: event.governorateId);
-      if (emit.isDone || generation != _generation) return;
-      final newCart = response.cart == null
-          ? null
-          : _withPending(response.cart!);
 
-      if (newCart == null) {
-        emit(
-          CartState(
-            status: RequestStatus.success,
-            actionStatus: state.actionStatus,
-            successType: state.successType,
-          ),
-        );
-      } else {
-        emit(state.copyWith(status: RequestStatus.success, cart: newCart));
-      }
-    } on Object catch (e) {
-      if (!event.silent) {
-        emit(
-          state.copyWith(
-            status: RequestStatus.failure,
-            errorMessage: e.toString(),
-          ),
-        );
-      }
+    final result = await getCartUseCase(
+      governorateId: event.governorateId,
+      cancelToken: cancelToken,
+    );
+    if (emit.isDone || cancelToken.isCancelled || generation != _generation) {
+      return;
     }
+
+    result.fold(
+      (failure) {
+        if (!event.silent) {
+          emit(
+            state.copyWith(
+              status: RequestStatus.failure,
+              errorMessage: failure.errorMessage,
+            ),
+          );
+        }
+      },
+      (response) {
+        _lastFetchedAt = DateTime.now();
+        final newCart = response.cart == null
+            ? null
+            : _withPending(response.cart!);
+
+        if (newCart == null) {
+          emit(
+            CartState(
+              status: RequestStatus.success,
+              actionStatus: state.actionStatus,
+              successType: state.successType,
+            ),
+          );
+        } else {
+          emit(state.copyWith(status: RequestStatus.success, cart: newCart));
+        }
+      },
+    );
   }
 
   Future<void> _onItemAdded(
     CartItemAdded event,
     Emitter<CartState> emit,
   ) async {
+    final generation = _generation;
     emit(state.copyWith(actionStatus: RequestStatus.loading));
-    try {
-      await addToCartUseCase(
-        propertyId: event.propertyId,
-        quantity: event.quantity,
-        guestItem: event.guestItem,
-      );
-      add(const CartFetchRequested(silent: true));
-      emit(
-        state.copyWith(
-          actionStatus: RequestStatus.success,
-          successType: CartSuccessType.added,
-        ),
-      );
-    } on Object catch (e) {
-      emit(
-        state.copyWith(
-          actionStatus: RequestStatus.failure,
-          errorMessage: e.toString(),
-        ),
-      );
-    }
+
+    final addResult = await addToCartUseCase(
+      propertyId: event.propertyId,
+      quantity: event.quantity,
+      guestItem: event.guestItem,
+    );
+    if (emit.isDone || generation != _generation) return;
+
+    await addResult.fold(
+      (failure) async {
+        emit(
+          state.copyWith(
+            actionStatus: RequestStatus.failure,
+            errorMessage: failure.errorMessage,
+          ),
+        );
+      },
+      (_) async {
+        var updatedCart = state.cart;
+        final fetchResult = await getCartUseCase();
+        if (!emit.isDone && generation == _generation) {
+          fetchResult.fold((_) {}, (response) {
+            _lastFetchedAt = DateTime.now();
+            updatedCart = response.cart == null
+                ? null
+                : _withPending(response.cart!);
+          });
+        }
+        if (emit.isDone || generation != _generation) return;
+
+        emit(
+          state.copyWith(
+            status: RequestStatus.success,
+            cart: updatedCart,
+            actionStatus: RequestStatus.success,
+            successType: CartSuccessType.added,
+          ),
+        );
+      },
+    );
   }
 
   Future<void> _onQuantityUpdated(
@@ -183,8 +229,6 @@ class CartBloc extends Bloc<CartEvent, CartState> {
 
     if (!await _debouncer.wait(id, const Duration(milliseconds: 500))) return;
     if (emit.isDone || generation != _generation) return;
-    // Serialize requests, not debounce windows. This preserves independent
-    // item edits and prevents older whole-cart responses overwriting newer ones.
     final previousWrite = _quantityWrites;
     final completed = Completer<void>();
     _quantityWrites = completed.future;
@@ -195,47 +239,77 @@ class CartBloc extends Bloc<CartEvent, CartState> {
           _quantityVersions[id] != version) {
         return;
       }
-      final response = await updateCartItemUseCase(
+      final updateResult = await updateCartItemUseCase(
         cartItemId: id,
         quantity: event.quantity,
       );
       if (emit.isDone || generation != _generation) return;
-      if (!response.success) {
-        throw StateError(response.message ?? 'Cart update failed');
-      }
-      final cart = response.cart ?? (await getCartUseCase()).cart;
-      if (emit.isDone || generation != _generation) return;
-      if (_quantityVersions[id] == version) _pendingQuantities.remove(id);
-      if (cart != null) {
-        emit(
-          state.copyWith(
-            cart: _withPending(cart),
-            actionStatus: RequestStatus.success,
-            successType: CartSuccessType.updated,
-          ),
-        );
-      }
-    } on Object catch (e) {
-      if (emit.isDone || generation != _generation) return;
-      if (_quantityVersions[id] == version) _pendingQuantities.remove(id);
-      // Recover server prices after failure, keeping other pending edits visible.
-      try {
-        final cart = (await getCartUseCase()).cart;
-        if (emit.isDone || generation != _generation) return;
-        if (cart != null) emit(state.copyWith(cart: _withPending(cart)));
-      } on Object catch (_) {
-        /* Preserve the last visible cart if offline. */
-      }
-      if (!emit.isDone && generation == _generation) {
-        emit(
-          state.copyWith(
-            actionStatus: RequestStatus.failure,
-            errorMessage: e.toString(),
-          ),
-        );
-      }
+
+      await updateResult.fold(
+        (failure) async {
+          await _recoverCartAfterUpdateFailure(
+            id: id,
+            version: version,
+            generation: generation,
+            errorMessage: failure.errorMessage,
+            emit: emit,
+          );
+        },
+        (response) async {
+          if (!response.success) {
+            await _recoverCartAfterUpdateFailure(
+              id: id,
+              version: version,
+              generation: generation,
+              errorMessage: response.message ?? 'Cart update failed',
+              emit: emit,
+            );
+            return;
+          }
+          var cart = response.cart;
+          if (cart == null) {
+            final fallback = await getCartUseCase();
+            if (emit.isDone || generation != _generation) return;
+            cart = fallback.fold((_) => null, (r) => r.cart);
+          }
+          if (_quantityVersions[id] == version) _pendingQuantities.remove(id);
+          if (cart != null) {
+            emit(
+              state.copyWith(
+                cart: _withPending(cart),
+                actionStatus: RequestStatus.success,
+                successType: CartSuccessType.updated,
+              ),
+            );
+          }
+        },
+      );
     } finally {
       completed.complete();
+    }
+  }
+
+  Future<void> _recoverCartAfterUpdateFailure({
+    required int id,
+    required int version,
+    required int generation,
+    required String errorMessage,
+    required Emitter<CartState> emit,
+  }) async {
+    if (emit.isDone || generation != _generation) return;
+    if (_quantityVersions[id] == version) _pendingQuantities.remove(id);
+    final fetched = await getCartUseCase();
+    if (emit.isDone || generation != _generation) return;
+    fetched.fold((_) {}, (r) {
+      if (r.cart != null) emit(state.copyWith(cart: _withPending(r.cart!)));
+    });
+    if (!emit.isDone && generation == _generation) {
+      emit(
+        state.copyWith(
+          actionStatus: RequestStatus.failure,
+          errorMessage: errorMessage,
+        ),
+      );
     }
   }
 
@@ -252,51 +326,54 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     final previousCart = state.cart;
     emit(state.copyWith(actionStatus: RequestStatus.loading));
 
-    try {
-      if (previousCart != null) {
-        var newTotal = 0.0;
-        final updatedItems = previousCart.items
-            .where((item) => (item.propertyId ?? item.id) != event.cartItemId)
-            .map((item) {
-              if (item.lineTotal != null) {
-                newTotal += item.lineTotal!;
-              } else {
-                final basePrice = double.tryParse(item.price) ?? 0.0;
-                var unitPrice = basePrice;
-                if (item.offers != null && item.offers!.isNotEmpty) {
-                  final discountPercentage = item.offers!.first.discountPrice;
-                  unitPrice = basePrice * (1 - (discountPercentage / 100));
-                }
-                newTotal += unitPrice * item.quantity;
+    if (previousCart != null) {
+      var newTotal = 0.0;
+      final updatedItems = previousCart.items
+          .where((item) => (item.propertyId ?? item.id) != event.cartItemId)
+          .map((item) {
+            if (item.lineTotal != null) {
+              newTotal += item.lineTotal!;
+            } else {
+              final basePrice = double.tryParse(item.price) ?? 0.0;
+              var unitPrice = basePrice;
+              if (item.offers != null && item.offers!.isNotEmpty) {
+                final discountPercentage = item.offers!.first.discountPrice;
+                unitPrice = basePrice * (1 - (discountPercentage / 100));
               }
-              return item;
-            })
-            .toList();
+              newTotal += unitPrice * item.quantity;
+            }
+            return item;
+          })
+          .toList();
 
-        emit(
-          state.copyWith(
-            cart: previousCart.copyWith(items: updatedItems, total: newTotal),
-          ),
-        );
-      }
-
-      await removeFromCartUseCase(cartItemId: event.cartItemId);
       emit(
         state.copyWith(
-          actionStatus: RequestStatus.success,
-          successType: CartSuccessType.removed,
-        ),
-      );
-      add(const CartFetchRequested(silent: true));
-    } on Object catch (e) {
-      emit(
-        state.copyWith(
-          cart: previousCart,
-          actionStatus: RequestStatus.failure,
-          errorMessage: e.toString(),
+          cart: previousCart.copyWith(items: updatedItems, total: newTotal),
         ),
       );
     }
+
+    final result = await removeFromCartUseCase(cartItemId: event.cartItemId);
+    if (emit.isDone) return;
+
+    result.fold(
+      (failure) => emit(
+        state.copyWith(
+          cart: previousCart,
+          actionStatus: RequestStatus.failure,
+          errorMessage: failure.errorMessage,
+        ),
+      ),
+      (_) {
+        emit(
+          state.copyWith(
+            actionStatus: RequestStatus.success,
+            successType: CartSuccessType.removed,
+          ),
+        );
+        add(const CartFetchRequested(silent: true));
+      },
+    );
   }
 
   Future<void> _onGuestCleared(
@@ -304,6 +381,8 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     Emitter<CartState> emit,
   ) async {
     _generation++;
+    _fetchCancelToken?.cancel('Guest cart cleared');
+    _lastFetchedAt = null;
     _pendingQuantities.clear();
     _quantityVersions.clear();
     _debouncer.cancelAll();
@@ -315,6 +394,8 @@ class CartBloc extends Bloc<CartEvent, CartState> {
 
   void _onResetRequested(CartResetRequested event, Emitter<CartState> emit) {
     _generation++;
+    _fetchCancelToken?.cancel('Cart reset');
+    _lastFetchedAt = null;
     _pendingQuantities.clear();
     _quantityVersions.clear();
     _debouncer.cancelAll();
@@ -324,6 +405,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
   @override
   Future<void> close() {
     _generation++;
+    _fetchCancelToken?.cancel('CartBloc closed');
     _debouncer.cancelAll();
     return super.close();
   }

@@ -1,5 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:mousa_store/features/notification/data/models/notification_model.dart';
 import 'package:mousa_store/features/notification/domain/usecases/get_notifications_use_case.dart';
@@ -53,8 +54,9 @@ void main() {
             page: any(named: 'page'),
             limit: any(named: 'limit'),
             ordersOnly: any(named: 'ordersOnly'),
+            cancelToken: any(named: 'cancelToken'),
           ),
-        ).thenAnswer((_) async => sampleResult);
+        ).thenAnswer((_) async => Right(sampleResult));
         return NotificationBloc(
           getNotificationsUseCase: mockGetNotificationsUseCase,
         );
@@ -79,8 +81,9 @@ void main() {
             page: any(named: 'page'),
             limit: any(named: 'limit'),
             ordersOnly: any(named: 'ordersOnly'),
+            cancelToken: any(named: 'cancelToken'),
           ),
-        ).thenAnswer((_) async => sampleResult);
+        ).thenAnswer((_) async => Right(sampleResult));
         return NotificationBloc(
           getNotificationsUseCase: mockGetNotificationsUseCase,
         );
@@ -103,6 +106,66 @@ void main() {
               s.status == NotificationStatus.success &&
               s.selectedIndex == 1 &&
               s.filteredNotifications.length == 1,
+        ),
+      ],
+    );
+
+    blocTest<NotificationBloc, NotificationState>(
+      'calculates unreadCount from isRead flags and prepends foreground messages',
+      build: () {
+        final readNotif = NotificationModel(
+          id: 2,
+          title: 'Read',
+          subtitle: 'Already read',
+          time: DateTime.parse('2026-08-18'),
+          type: NotificationType.broadcast,
+          isReadFlag: true,
+        );
+        when(
+          () => mockGetNotificationsUseCase(
+            page: any(named: 'page'),
+            limit: any(named: 'limit'),
+            ordersOnly: any(named: 'ordersOnly'),
+            cancelToken: any(named: 'cancelToken'),
+          ),
+        ).thenAnswer(
+          (_) async => Right((
+            notifications: [sampleNotification, readNotif],
+            currentPage: 1,
+            lastPage: 1,
+            total: 2,
+          )),
+        );
+        return NotificationBloc(
+          getNotificationsUseCase: mockGetNotificationsUseCase,
+        );
+      },
+      act: (bloc) async {
+        bloc.add(const NotificationFetchRequested());
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(
+          NotificationForegroundReceived(
+            NotificationModel(
+              id: 3,
+              title: 'Live',
+              subtitle: 'New offer',
+              time: DateTime.parse('2026-08-19'),
+              type: NotificationType.specialOffer,
+              isReadFlag: false,
+            ),
+          ),
+        );
+      },
+      expect: () => [
+        const NotificationState(status: NotificationStatus.loading),
+        predicate<NotificationState>(
+          (s) => s.status == NotificationStatus.success && s.unreadCount == 1,
+        ),
+        predicate<NotificationState>(
+          (s) =>
+              s.status == NotificationStatus.success &&
+              s.unreadCount == 2 &&
+              s.notifications.first.id == 3,
         ),
       ],
     );

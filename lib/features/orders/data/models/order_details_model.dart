@@ -36,6 +36,11 @@ class OrderDetail {
     required this.status,
     required this.totalPrice,
     required this.createdAt,
+    this.discountAmount = 0.0,
+    this.taxAmount = 0.0,
+    this.paymentMethod,
+    this.paymentStatus,
+    this.couponCode,
   });
 
   factory OrderDetail.fromJson(Map<String, dynamic> json) => OrderDetail(
@@ -47,6 +52,11 @@ class OrderDetail {
     totalPrice: json['total_price']?.toString() ?? '',
     createdAt: DateTime.parse(json['created_at'] as String),
     shipping: json['shipping']?.toString() ?? '',
+    discountAmount: JsonParsers.toDouble(json['discount_amount']),
+    taxAmount: JsonParsers.toDouble(json['tax_amount']),
+    paymentMethod: json['payment_method']?.toString(),
+    paymentStatus: json['payment_status']?.toString(),
+    couponCode: json['coupon_code']?.toString(),
   );
   final String orderNumber;
   final String userName;
@@ -56,6 +66,11 @@ class OrderDetail {
   final String totalPrice;
   final DateTime createdAt;
   final String shipping;
+  final double discountAmount;
+  final double taxAmount;
+  final String? paymentMethod;
+  final String? paymentStatus;
+  final String? couponCode;
 }
 
 class OrderProduct {

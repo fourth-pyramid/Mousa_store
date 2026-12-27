@@ -423,7 +423,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logout_confirmation_message_shure_text => 'Are you sure you want to logout?';
 
   @override
-  String get offers_discount_text => 'Discounts & Offers';
+  String get offers_discount_text => 'Offers Discount';
 
   @override
   String get all_products_text => 'All Products';
@@ -941,4 +941,192 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get filters_applied_text => 'applied';
+
+  @override
+  String get terms_and_conditions_text => 'Terms & Conditions';
+
+  @override
+  String get and_separator_text => ' and ';
+
+  @override
+  String get currently_out_of_stock_text => 'Currently out of stock';
+
+  @override
+  String get view_all_details_text => 'View All Details';
+
+  @override
+  String get order_confirmation_text => 'Order Confirmation';
+
+  @override
+  String get copy_order_number_text => 'Copy Order Number';
+
+  @override
+  String get copy_code_text => 'Copy Code';
+
+  @override
+  String get create_account_text => 'Create Account';
+
+  @override
+  String get track_order_text => 'Track Order';
+
+  @override
+  String get track_your_order_text => 'Track Your Order';
+
+  @override
+  String get order_step_completed_text => 'Completed';
+
+  @override
+  String get order_step_current_text => 'Current step';
+
+  @override
+  String get order_step_cancelled_text => 'Cancelled';
+
+  @override
+  String get order_step_upcoming_text => 'Upcoming';
+
+  @override
+  String get order_status_pending_text => 'Pending';
+
+  @override
+  String get order_status_paid_text => 'Paid';
+
+  @override
+  String get order_status_unpaid_text => 'Unpaid';
+
+  @override
+  String get order_status_confirmed_text => 'Confirmed';
+
+  @override
+  String get order_status_processing_text => 'Processing';
+
+  @override
+  String get order_status_shipped_text => 'Shipped';
+
+  @override
+  String get order_status_delivered_text => 'Delivered';
+
+  @override
+  String get order_status_completed_text => 'Completed';
+
+  @override
+  String get order_status_cancelled_text => 'Cancelled';
+
+  @override
+  String get order_status_failed_text => 'Payment Failed';
+
+  @override
+  String get order_status_refunded_text => 'Refunded';
+
+  @override
+  String get order_cancelled_banner_text => 'This order has been cancelled';
+
+  @override
+  String get order_items_text => 'Order Items';
+
+  @override
+  String get order_number_copied_text => 'Order number copied';
+
+  @override
+  String items_count_label(int count) {
+    return '$count items';
+  }
+
+  @override
+  String get payment_status_text => 'Payment Status';
+
+  @override
+  String get payment_method_text => 'Payment Method';
+
+  @override
+  String get coupon_code_text => 'Coupon Code';
+
+  @override
+  String get tax_text => 'Tax';
+
+  @override
+  String get failed_to_load_addresses_text => 'Failed to load addresses';
+
+  @override
+  String get email_optional_text => 'Email (optional)';
+
+  @override
+  String get promo_code_text => 'Promo Code';
+
+  @override
+  String get enter_coupon_code_text => 'Enter coupon code';
+
+  @override
+  String get remove_text => 'Remove';
+
+  @override
+  String get coupon_discount_text => 'Coupon Discount';
+
+  @override
+  String get return_policy_text => 'Return Policy';
+
+  @override
+  String get shipping_policy_text => 'Shipping Policy';
+
+  @override
+  String get consumer_protection_text => 'Consumer Protection';
+
+  @override
+  String get orders_from_this_device_text => 'Your Orders from This Device';
+
+  @override
+  String get track_order_any_device_title => 'Track Order from Any Device';
+
+  @override
+  String get track_order_any_device_subtitle => 'Enter your order number, plus phone or email for orders placed on another device.';
+
+  @override
+  String get enter_order_number_validation_text => 'Please enter the order number';
+
+  @override
+  String get track_contact_optional_label => 'Phone or Email (optional on this device)';
+
+  @override
+  String get track_contact_required_error => 'To track an order from another device, please enter the phone number or email address used at checkout.';
+
+  @override
+  String get orders_filter_active_text => 'Active';
+
+  @override
+  String get orders_filter_completed_text => 'Completed';
+
+  @override
+  String get orders_filter_cancelled_text => 'Cancelled';
+
+  @override
+  String get search_orders_hint_text => 'Search by order number...';
+
+  @override
+  String get no_matching_orders_title => 'No Matching Orders';
+
+  @override
+  String get no_matching_orders_desc => 'Try a different order number or clear your active filters.';
+
+  @override
+  String get order_step_pending_subtitle => 'Order received and awaiting confirmation';
+
+  @override
+  String get order_step_paid_subtitle => 'Payment confirmed successfully';
+
+  @override
+  String get order_step_processing_subtitle => 'Preparing and packing your order';
+
+  @override
+  String get order_step_completed_subtitle => 'Order delivered and completed';
+
+  @override
+  String get order_step_cancelled_subtitle => 'This order has been cancelled';
+
+  @override
+  String get guest_profile_title_text => 'Welcome to Mousa Store';
+
+  @override
+  String get guest_profile_subtitle_text => 'Sign in to track orders, save addresses, and sync your favorites.';
+
+  @override
+  String get help_and_legal_text => 'Help & Legal';
 }

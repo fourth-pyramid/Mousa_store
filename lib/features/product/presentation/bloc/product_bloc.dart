@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mousa_store/features/product/domain/usecases/product_use_cases.dart';
 import 'package:mousa_store/features/product/presentation/bloc/product_event.dart';
@@ -6,13 +7,14 @@ import 'package:mousa_store/features/product/presentation/bloc/product_state.dar
 export 'product_event.dart';
 export 'product_state.dart';
 
-class ProductBloc extends Bloc<ProductEvent, ProductState> {
+final class ProductBloc extends Bloc<ProductEvent, ProductState> {
   ProductBloc({required this.getProductUseCase}) : super(const ProductState()) {
     on<ProductFetchRequested>(_onFetchRequested);
     on<ProductRefreshRequested>(_onRefreshRequested);
   }
 
   final GetProductUseCase getProductUseCase;
+  CancelToken? _cancelToken;
   int? _currentProductId;
 
   Future<void> fetchProduct({
@@ -31,40 +33,83 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
     Emitter<ProductState> emit,
   ) async {
     _currentProductId = event.productId;
+    _cancelToken?.cancel('Cancelled by a newer product request');
+    final cancelToken = CancelToken();
+    _cancelToken = cancelToken;
 
     if (event.showLoading) {
       emit(state.copyWith(status: ProductStatus.loading));
     }
 
-    try {
-      final response = await getProductUseCase(productId: event.productId);
-      emit(state.copyWith(status: ProductStatus.success, product: response));
-    } on Object catch (e) {
-      final errorStr = e.toString();
-      final userFriendlyMessage = errorStr.contains('Product not found')
-          ? 'المنتج غير متوفر حالياً أو تم حذفه'
-          : errorStr;
+    final result = await getProductUseCase(
+      productId: event.productId,
+      cancelToken: cancelToken,
+    );
+    if (cancelToken.isCancelled || isClosed) return;
 
-      emit(
-        state.copyWith(
-          status: ProductStatus.failure,
-          errorMessage: userFriendlyMessage,
-        ),
-      );
-    }
+    result.fold(
+      (failure) {
+        final errorStr = failure.errorMessage;
+        final userFriendlyMessage = errorStr.contains('Product not found')
+            ? 'المنتج غير متوفر حالياً أو تم حذفه'
+            : errorStr;
+        emit(
+          state.copyWith(
+            status: ProductStatus.failure,
+            errorMessage: userFriendlyMessage,
+          ),
+        );
+      },
+      (response) => emit(
+        state.copyWith(status: ProductStatus.success, product: response),
+      ),
+    );
   }
 
   Future<void> _onRefreshRequested(
     ProductRefreshRequested event,
     Emitter<ProductState> emit,
   ) async {
-    if (_currentProductId != null) {
-      add(
-        ProductFetchRequested(
-          productId: _currentProductId!,
-          showLoading: event.showLoading,
-        ),
-      );
+    final productId = _currentProductId;
+    if (productId == null) return;
+
+    _cancelToken?.cancel('Cancelled by a product refresh');
+    final cancelToken = CancelToken();
+    _cancelToken = cancelToken;
+
+    if (event.showLoading) {
+      emit(state.copyWith(status: ProductStatus.loading));
     }
+
+    final result = await getProductUseCase(
+      productId: productId,
+      forceRefresh: true,
+      cancelToken: cancelToken,
+    );
+    if (cancelToken.isCancelled || isClosed) return;
+
+    result.fold(
+      (failure) {
+        final errorStr = failure.errorMessage;
+        final userFriendlyMessage = errorStr.contains('Product not found')
+            ? 'المنتج غير متوفر حالياً أو تم حذفه'
+            : errorStr;
+        emit(
+          state.copyWith(
+            status: ProductStatus.failure,
+            errorMessage: userFriendlyMessage,
+          ),
+        );
+      },
+      (response) => emit(
+        state.copyWith(status: ProductStatus.success, product: response),
+      ),
+    );
+  }
+
+  @override
+  Future<void> close() {
+    _cancelToken?.cancel('ProductBloc closed');
+    return super.close();
   }
 }

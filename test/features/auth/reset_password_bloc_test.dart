@@ -1,6 +1,8 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:mousa_store/core/errors/failures.dart';
 import 'package:mousa_store/features/auth/data/models/otp_response.dart';
 import 'package:mousa_store/features/auth/domain/usecases/reset_password_use_case.dart';
 import 'package:mousa_store/features/auth/presentation/bloc/reset_password_bloc.dart';
@@ -57,7 +59,7 @@ void main() {
             passwordConfirm: 'password123',
             resetToken: 'token123',
           ),
-        ).thenAnswer((_) async => sampleResponse);
+        ).thenAnswer((_) async => Right(sampleResponse));
         return ResetPasswordBloc(
           resetPasswordUseCase: mockResetPasswordUseCase,
         );
@@ -86,7 +88,9 @@ void main() {
             passwordConfirm: 'password123',
             resetToken: 'token123',
           ),
-        ).thenThrow(Exception('Invalid or expired token'));
+        ).thenAnswer(
+          (_) async => const Left(Failure.server('Invalid or expired token')),
+        );
         return ResetPasswordBloc(
           resetPasswordUseCase: mockResetPasswordUseCase,
         );

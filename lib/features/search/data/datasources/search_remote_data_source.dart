@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:mousa_store/core/service/dio_helper.dart';
 
-abstract class SearchRemoteDataSource {
+abstract interface class SearchRemoteDataSource {
   Future<Response<dynamic>> searchProducts({
     required String searchText,
     int page = 1,
@@ -10,7 +10,7 @@ abstract class SearchRemoteDataSource {
   });
 }
 
-class SearchRemoteDataSourceImpl implements SearchRemoteDataSource {
+final class SearchRemoteDataSourceImpl implements SearchRemoteDataSource {
   const SearchRemoteDataSourceImpl();
 
   @override

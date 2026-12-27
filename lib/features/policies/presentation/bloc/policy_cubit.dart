@@ -1,4 +1,6 @@
+import 'package:dio/dio.dart';
 import 'package:mousa_store/core/enums/request_status.dart';
+import 'package:mousa_store/core/errors/failures.dart';
 import 'package:mousa_store/core/utils/safe_cubit.dart';
 import 'package:mousa_store/features/policies/data/models/policy_page_model.dart';
 import 'package:mousa_store/features/policies/domain/usecases/get_policy_page_use_case.dart';
@@ -29,32 +31,39 @@ class PolicyState {
   );
 }
 
-class PolicyCubit extends SafeCubit<PolicyState> {
+final class PolicyCubit extends SafeCubit<PolicyState> {
   PolicyCubit({required this.getPolicyPageUseCase})
     : super(const PolicyState());
 
   final GetPolicyPageUseCase getPolicyPageUseCase;
+  CancelToken? _cancelToken;
 
   Future<void> loadPage(String slug) async {
+    _cancelToken?.cancel('Cancelled by a newer policy request');
+    final cancelToken = CancelToken();
+    _cancelToken = cancelToken;
+
     emit(state.copyWith(status: RequestStatus.loading, isNotFound: false));
-    try {
-      final page = await getPolicyPageUseCase(slug);
-      emit(state.copyWith(status: RequestStatus.success, page: page));
-    } on PolicyNotFoundException catch (e) {
-      emit(
+    final result = await getPolicyPageUseCase(slug, cancelToken: cancelToken);
+    if (cancelToken.isCancelled || isClosed) return;
+
+    result.fold(
+      (failure) => emit(
         state.copyWith(
           status: RequestStatus.failure,
-          isNotFound: true,
-          errorMessage: e.message,
+          isNotFound: failure is ServerFailure && failure.statusCode == 404,
+          errorMessage: failure.errorMessage,
         ),
-      );
-    } on Object catch (e) {
-      emit(
-        state.copyWith(
-          status: RequestStatus.failure,
-          errorMessage: e.toString(),
-        ),
-      );
-    }
+      ),
+      (page) => emit(
+        state.copyWith(status: RequestStatus.success, page: page),
+      ),
+    );
+  }
+
+  @override
+  Future<void> close() {
+    _cancelToken?.cancel('PolicyCubit closed');
+    return super.close();
   }
 }

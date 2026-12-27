@@ -1,18 +1,31 @@
+import 'package:dio/dio.dart';
 import 'package:mousa_store/core/service/dio_helper.dart';
 
 abstract interface class HomeRemoteDataSource {
-  Future<List<dynamic>> getBanners();
-  Future<Map<String, dynamic>> getProducts({int page = 1});
-  Future<Map<String, dynamic>> getOfferItems({int page = 1});
-  Future<Map<String, dynamic>> getRecentlyItems({int page = 1});
+  Future<List<dynamic>> getBanners({CancelToken? cancelToken});
+  Future<Map<String, dynamic>> getProducts({
+    int page = 1,
+    CancelToken? cancelToken,
+  });
+  Future<Map<String, dynamic>> getOfferItems({
+    int page = 1,
+    CancelToken? cancelToken,
+  });
+  Future<Map<String, dynamic>> getRecentlyItems({
+    int page = 1,
+    CancelToken? cancelToken,
+  });
 }
 
-class HomeRemoteDataSourceImpl implements HomeRemoteDataSource {
+final class HomeRemoteDataSourceImpl implements HomeRemoteDataSource {
   const HomeRemoteDataSourceImpl();
 
   @override
-  Future<List<dynamic>> getBanners() async {
-    final response = await DioHelper.getData(url: 'banners');
+  Future<List<dynamic>> getBanners({CancelToken? cancelToken}) async {
+    final response = await DioHelper.getData(
+      url: 'banners',
+      cancelToken: cancelToken,
+    );
     if (response.data is Map) {
       final data = response.data as Map;
       if (data['data'] is List) {
@@ -27,22 +40,38 @@ class HomeRemoteDataSourceImpl implements HomeRemoteDataSource {
   }
 
   @override
-  Future<Map<String, dynamic>> getProducts({int page = 1}) async {
-    final response = await DioHelper.getData(url: 'products?page=$page');
-    return response.data as Map<String, dynamic>;
-  }
-
-  @override
-  Future<Map<String, dynamic>> getOfferItems({int page = 1}) async {
+  Future<Map<String, dynamic>> getProducts({
+    int page = 1,
+    CancelToken? cancelToken,
+  }) async {
     final response = await DioHelper.getData(
-      url: 'filter/product?sort=offers&page=$page',
+      url: 'products?page=$page',
+      cancelToken: cancelToken,
     );
     return response.data as Map<String, dynamic>;
   }
 
   @override
-  Future<Map<String, dynamic>> getRecentlyItems({int page = 1}) async {
-    final response = await DioHelper.getData(url: 'latest-product?page=$page');
+  Future<Map<String, dynamic>> getOfferItems({
+    int page = 1,
+    CancelToken? cancelToken,
+  }) async {
+    final response = await DioHelper.getData(
+      url: 'filter/product?sort=offers&page=$page',
+      cancelToken: cancelToken,
+    );
+    return response.data as Map<String, dynamic>;
+  }
+
+  @override
+  Future<Map<String, dynamic>> getRecentlyItems({
+    int page = 1,
+    CancelToken? cancelToken,
+  }) async {
+    final response = await DioHelper.getData(
+      url: 'latest-product?page=$page',
+      cancelToken: cancelToken,
+    );
     return response.data as Map<String, dynamic>;
   }
 }

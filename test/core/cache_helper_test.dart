@@ -91,5 +91,67 @@ void main() {
 
       expect(CacheHelper.getToken(), equals('preloaded-jwt'));
     });
+
+    test(
+      'generates persistent UUID v4 device_id on init and preserves across clearAll',
+      () async {
+        final prefs = await SharedPreferences.getInstance();
+        final deviceId = CacheHelper.getDeviceId();
+        final uuidV4Regex = RegExp(
+          r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
+        );
+
+        expect(uuidV4Regex.hasMatch(deviceId), isTrue);
+        expect(prefs.getString('device_id'), equals(deviceId));
+
+        await CacheHelper.clearAll();
+        expect(CacheHelper.getDeviceId(), equals(deviceId));
+        expect(prefs.getString('device_id'), equals(deviceId));
+
+        await CacheHelper.init(prefs: prefs);
+        expect(CacheHelper.getDeviceId(), equals(deviceId));
+      },
+    );
+
+    test(
+      'deferSecureStorage hydrates token asynchronously and notifies callback',
+      () async {
+        SharedPreferences.setMockInitialValues({});
+        FlutterSecureStorage.setMockInitialValues({
+          'access_token': 'deferred-jwt',
+        });
+        String? hydratedToken;
+        CacheHelper.onTokenHydrated = (token) => hydratedToken = token;
+        addTearDown(() => CacheHelper.onTokenHydrated = null);
+
+        final prefs = await SharedPreferences.getInstance();
+        await CacheHelper.init(prefs: prefs, deferSecureStorage: true);
+
+        await CacheHelper.ensureSecureStorageLoaded();
+        expect(CacheHelper.isSecureStorageHydrated, isTrue);
+        expect(CacheHelper.getToken(), equals('deferred-jwt'));
+        expect(hydratedToken, equals('deferred-jwt'));
+      },
+    );
+
+    test(
+      'guest fast path after clearAll skips secure storage hydration',
+      () async {
+        await CacheHelper.saveToken('session-jwt');
+        await CacheHelper.clearAll();
+
+        final prefs = await SharedPreferences.getInstance();
+        expect(prefs.getBool('has_secure_session'), isFalse);
+
+        // Even if secure storage has a stale value, guest hint skips reading it.
+        FlutterSecureStorage.setMockInitialValues({
+          'access_token': 'should-not-be-read',
+        });
+        await CacheHelper.init(prefs: prefs, deferSecureStorage: true);
+
+        expect(CacheHelper.isSecureStorageHydrated, isTrue);
+        expect(CacheHelper.getToken(), isNull);
+      },
+    );
   });
 }

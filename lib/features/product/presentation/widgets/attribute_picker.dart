@@ -30,27 +30,39 @@ class AttributePicker extends StatelessWidget {
 
         return GestureDetector(
           onTap: isAvailable ? () => onValueSelected(value) : null,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-            decoration: BoxDecoration(
-              color: isSelected
-                  ? context.colors.primary
-                  : context.colors.transparent,
-              borderRadius: context.radius.smBorder,
-              border: Border.all(
-                color: isSelected
-                    ? context.colors.primary
-                    : (isAvailable
-                          ? context.colors.border
-                          : context.colors.surface),
-                width: 0.5,
-              ),
-            ),
-            child: Center(
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  Text(
+          child: ClipRRect(
+            borderRadius: context.radius.smBorder,
+            child: CustomPaint(
+              foregroundPainter: !isAvailable
+                  ? _DiagonalStrikePainter(
+                      color: context.colors.error.withValues(alpha: 0.65),
+                    )
+                  : null,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: isSelected
+                      ? context.colors.primary
+                      : (isAvailable
+                            ? context.colors.transparent
+                            : context.colors.surfaceStrong.withValues(
+                                alpha: 0.5,
+                              )),
+                  borderRadius: context.radius.smBorder,
+                  border: Border.all(
+                    color: isSelected
+                        ? context.colors.primary
+                        : (isAvailable
+                              ? context.colors.border
+                              : context.colors.border.withValues(alpha: 0.7)),
+                    width: isSelected ? 1.5 : 1,
+                  ),
+                ),
+                child: Center(
+                  child: Text(
                     displayName,
                     style: context.typography.body.copyWith(
                       fontWeight: isSelected
@@ -60,19 +72,10 @@ class AttributePicker extends StatelessWidget {
                           ? context.colors.onPrimary
                           : (isAvailable
                                 ? context.colors.textPrimary
-                                : context.colors.textSecondary),
+                                : context.colors.textMuted),
                     ),
                   ),
-                  if (!isAvailable)
-                    Transform.rotate(
-                      angle: -0.5,
-                      child: Container(
-                        width: 30,
-                        height: 1.5,
-                        color: context.colors.border,
-                      ),
-                    ),
-                ],
+                ),
               ),
             ),
           ),
@@ -80,4 +83,29 @@ class AttributePicker extends StatelessWidget {
       },
     ),
   );
+}
+
+class _DiagonalStrikePainter extends CustomPainter {
+  const _DiagonalStrikePainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1.5
+      ..strokeCap = StrokeCap.round
+      ..isAntiAlias = true;
+
+    canvas.drawLine(
+      Offset(0, size.height),
+      Offset(size.width, 0),
+      paint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _DiagonalStrikePainter oldDelegate) =>
+      oldDelegate.color != color;
 }

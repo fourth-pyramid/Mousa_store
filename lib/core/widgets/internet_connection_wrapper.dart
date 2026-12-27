@@ -22,20 +22,33 @@ class InternetConnectionWrapper extends StatefulWidget {
       _InternetConnectionWrapperState();
 }
 
-class _InternetConnectionWrapperState extends State<InternetConnectionWrapper> {
+class _InternetConnectionWrapperState extends State<InternetConnectionWrapper>
+    with SingleTickerProviderStateMixin {
   late final IInternetConnectionService _service;
+  late final AnimationController _bannerController;
+  late final Animation<double> _bannerAnimation;
   StreamSubscription<NetworkState>? _subscription;
   Timer? _hideTimer;
 
   late NetworkState _state;
   bool _showRestored = false;
   Widget? _lastVisibleBanner;
+  final GlobalKey _childKey = GlobalKey();
 
   @override
   void initState() {
     super.initState();
     _service = widget.connectionService ?? getIt<InternetConnectionService>();
     _state = _service.currentState;
+    _bannerController = AnimationController(
+      vsync: this,
+      duration: AppDurations.pageTransition,
+      value: _shouldShowBanner ? 1.0 : 0.0,
+    );
+    _bannerAnimation = CurvedAnimation(
+      parent: _bannerController,
+      curve: Curves.easeInOut,
+    );
 
     _subscription = _service.stateStream.listen((newState) {
       if (!mounted) return;
@@ -50,6 +63,7 @@ class _InternetConnectionWrapperState extends State<InternetConnectionWrapper> {
             if (mounted) {
               setState(() {
                 _showRestored = false;
+                _syncBannerAnimation();
               });
             }
           });
@@ -58,14 +72,24 @@ class _InternetConnectionWrapperState extends State<InternetConnectionWrapper> {
           _showRestored = false;
           _hideTimer?.cancel();
         }
+        _syncBannerAnimation();
       });
     });
+  }
+
+  void _syncBannerAnimation() {
+    if (_shouldShowBanner) {
+      unawaited(_bannerController.forward());
+    } else {
+      unawaited(_bannerController.reverse());
+    }
   }
 
   @override
   void dispose() {
     unawaited(_subscription?.cancel());
     _hideTimer?.cancel();
+    _bannerController.dispose();
     super.dispose();
   }
 
@@ -82,8 +106,6 @@ class _InternetConnectionWrapperState extends State<InternetConnectionWrapper> {
   @override
   Widget build(BuildContext context) {
     final showBanner = _shouldShowBanner;
-    final mediaQuery = MediaQuery.of(context);
-    final withoutTop = mediaQuery.removePadding(removeTop: true);
     // Retain the outgoing banner during collapse, rather than painting an error
     // banner for the now-connected state on its last animation frames.
     if (showBanner) {
@@ -94,40 +116,66 @@ class _InternetConnectionWrapperState extends State<InternetConnectionWrapper> {
         onTap: () => unawaited(_service.checkNow()),
       );
     }
-    return TweenAnimationBuilder<double>(
-      tween: Tween<double>(begin: 0, end: showBanner ? 1 : 0),
-      duration: context.durations.normal,
-      curve: Curves.easeInOut,
-      builder: (context, progress, child) => Column(
-        children: [
-          ClipRect(
-            child: Align(
-              heightFactor: progress,
-              child: progress == 0 && !showBanner
-                  ? const SizedBox.shrink()
-                  : _lastVisibleBanner ?? const SizedBox.shrink(),
-            ),
-          ),
-          Expanded(
-            child: MediaQuery(
-              data: mediaQuery.copyWith(
-                padding: EdgeInsets.lerp(
-                  mediaQuery.padding,
-                  withoutTop.padding,
-                  progress,
-                ),
-                viewPadding: EdgeInsets.lerp(
-                  mediaQuery.viewPadding,
-                  withoutTop.viewPadding,
-                  progress,
-                ),
+    return AnimatedBuilder(
+      animation: _bannerAnimation,
+      builder: (context, child) {
+        final progress = _bannerAnimation.value;
+        return Column(
+          children: [
+            ClipRect(
+              child: Align(
+                heightFactor: progress,
+                child: progress == 0 && !showBanner
+                    ? const SizedBox.shrink()
+                    : _lastVisibleBanner ?? const SizedBox.shrink(),
               ),
-              child: child!,
             ),
-          ),
-        ],
+            Expanded(
+              child: progress == 0 && !showBanner
+                  ? child!
+                  : _BannerTopPaddingMediaQuery(
+                      progress: progress,
+                      child: child!,
+                    ),
+            ),
+          ],
+        );
+      },
+      child: KeyedSubtree(key: _childKey, child: widget.child),
+    );
+  }
+}
+
+/// Only subscribes to [MediaQuery] while the network banner is animating or
+/// visible (`progress > 0`), avoiding whole-app rebuilds on unrelated
+/// `MediaQuery.viewInsets` (soft keyboard) updates when the banner is hidden.
+class _BannerTopPaddingMediaQuery extends StatelessWidget {
+  const _BannerTopPaddingMediaQuery({
+    required this.progress,
+    required this.child,
+  });
+
+  final double progress;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final mediaQuery = MediaQuery.of(context);
+    final withoutTop = mediaQuery.removePadding(removeTop: true);
+    return MediaQuery(
+      data: mediaQuery.copyWith(
+        padding: EdgeInsets.lerp(
+          mediaQuery.padding,
+          withoutTop.padding,
+          progress,
+        ),
+        viewPadding: EdgeInsets.lerp(
+          mediaQuery.viewPadding,
+          withoutTop.viewPadding,
+          progress,
+        ),
       ),
-      child: widget.child,
+      child: child,
     );
   }
 }

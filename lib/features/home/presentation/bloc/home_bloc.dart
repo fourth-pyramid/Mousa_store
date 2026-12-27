@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mousa_store/core/service/cache_helper.dart';
 import 'package:mousa_store/core/utils/event_transformers.dart';
@@ -5,7 +6,7 @@ import 'package:mousa_store/features/home/domain/usecases/fetch_home_data_use_ca
 import 'package:mousa_store/features/home/presentation/bloc/home_event.dart';
 import 'package:mousa_store/features/home/presentation/bloc/home_state.dart';
 
-class HomeBloc extends Bloc<HomeEvent, HomeState> {
+final class HomeBloc extends Bloc<HomeEvent, HomeState> {
   HomeBloc({required FetchHomeDataUseCase useCase})
     : _useCase = useCase,
       super(const HomeState()) {
@@ -23,10 +24,13 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   }
 
   final FetchHomeDataUseCase _useCase;
+  CancelToken? _cancelToken;
   int _generation = 0;
   bool _resetRequested = false;
   String? _contentKey;
   String? get contentKey => _contentKey;
+
+  CancelToken _activeToken() => _cancelToken ??= CancelToken();
 
   Future<void> _onHomeAllDataRequested(
     HomeAllDataRequested event,
@@ -38,10 +42,35 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       return;
     }
     _generation++;
+    _cancelToken?.cancel('Home reload requested');
+    _cancelToken = CancelToken();
     final key = CacheHelper.catalogCacheKey;
-    if (_contentKey != key) emit(const HomeState());
+    final resetForNewKey = _contentKey != key;
+    final baseState = resetForNewKey ? const HomeState() : state;
     _contentKey = key;
     _useCase.invalidateCache();
+    emit(
+      baseState.copyWith(
+        bannerStatus: baseState.banners.isEmpty
+            ? RequestStatus.loading
+            : baseState.bannerStatus,
+        brandsStatus: baseState.brands.isEmpty
+            ? RequestStatus.loading
+            : baseState.brandsStatus,
+        categoriesStatus: baseState.categories.isEmpty
+            ? RequestStatus.loading
+            : baseState.categoriesStatus,
+        offersStatus: baseState.offerProducts.isEmpty
+            ? RequestStatus.loading
+            : baseState.offersStatus,
+        recentlyStatus: baseState.recentlyProducts.isEmpty
+            ? RequestStatus.loading
+            : baseState.recentlyStatus,
+        allProductsStatus: baseState.allProducts.isEmpty
+            ? RequestStatus.loading
+            : baseState.allProductsStatus,
+      ),
+    );
     add(const HomeBannersRequested());
     add(const HomeBrandsRequested());
     add(const HomeCategoriesRequested());
@@ -56,32 +85,29 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   ) async {
     final generation = _generation;
     final key = CacheHelper.catalogCacheKey;
-    if (state.brands.isEmpty) {
+    final token = _activeToken();
+    if (state.brands.isEmpty && state.brandsStatus != RequestStatus.loading) {
       emit(state.copyWith(brandsStatus: RequestStatus.loading));
     }
-    try {
-      final brands = await _useCase.getBrands();
-      if (emit.isDone ||
-          generation != _generation ||
-          key != CacheHelper.catalogCacheKey) {
-        return;
-      }
-      emit(state.copyWith(brandsStatus: RequestStatus.success, brands: brands));
-    } on Object catch (e) {
-      if (emit.isDone ||
-          generation != _generation ||
-          key != CacheHelper.catalogCacheKey) {
-        return;
-      }
-      emit(
+    final result = await _useCase.getBrands(cancelToken: token);
+    if (emit.isDone ||
+        generation != _generation ||
+        key != CacheHelper.catalogCacheKey) {
+      return;
+    }
+    result.fold(
+      (failure) => emit(
         state.copyWith(
           brandsStatus: state.brands.isEmpty
               ? RequestStatus.failure
               : RequestStatus.success,
-          errorMessage: e.toString(),
+          errorMessage: failure.errorMessage,
         ),
-      );
-    }
+      ),
+      (brands) => emit(
+        state.copyWith(brandsStatus: RequestStatus.success, brands: brands),
+      ),
+    );
   }
 
   Future<void> _onHomeBannersRequested(
@@ -90,34 +116,29 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   ) async {
     final generation = _generation;
     final key = CacheHelper.catalogCacheKey;
-    if (state.banners.isEmpty) {
+    final token = _activeToken();
+    if (state.banners.isEmpty && state.bannerStatus != RequestStatus.loading) {
       emit(state.copyWith(bannerStatus: RequestStatus.loading));
     }
-    try {
-      final banners = await _useCase.getBanners();
-      if (emit.isDone ||
-          generation != _generation ||
-          key != CacheHelper.catalogCacheKey) {
-        return;
-      }
-      emit(
-        state.copyWith(bannerStatus: RequestStatus.success, banners: banners),
-      );
-    } on Object catch (e) {
-      if (emit.isDone ||
-          generation != _generation ||
-          key != CacheHelper.catalogCacheKey) {
-        return;
-      }
-      emit(
+    final result = await _useCase.getBanners(cancelToken: token);
+    if (emit.isDone ||
+        generation != _generation ||
+        key != CacheHelper.catalogCacheKey) {
+      return;
+    }
+    result.fold(
+      (failure) => emit(
         state.copyWith(
           bannerStatus: state.banners.isEmpty
               ? RequestStatus.failure
               : RequestStatus.success,
-          errorMessage: e.toString(),
+          errorMessage: failure.errorMessage,
         ),
-      );
-    }
+      ),
+      (banners) => emit(
+        state.copyWith(bannerStatus: RequestStatus.success, banners: banners),
+      ),
+    );
   }
 
   Future<void> _onHomeCategoriesRequested(
@@ -126,37 +147,33 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   ) async {
     final generation = _generation;
     final key = CacheHelper.catalogCacheKey;
-    if (state.categories.isEmpty) {
+    final token = _activeToken();
+    if (state.categories.isEmpty &&
+        state.categoriesStatus != RequestStatus.loading) {
       emit(state.copyWith(categoriesStatus: RequestStatus.loading));
     }
-    try {
-      final categories = await _useCase.getCategories();
-      if (emit.isDone ||
-          generation != _generation ||
-          key != CacheHelper.catalogCacheKey) {
-        return;
-      }
-      emit(
-        state.copyWith(
-          categoriesStatus: RequestStatus.success,
-          categories: categories,
-        ),
-      );
-    } on Object catch (e) {
-      if (emit.isDone ||
-          generation != _generation ||
-          key != CacheHelper.catalogCacheKey) {
-        return;
-      }
-      emit(
+    final result = await _useCase.getCategories(cancelToken: token);
+    if (emit.isDone ||
+        generation != _generation ||
+        key != CacheHelper.catalogCacheKey) {
+      return;
+    }
+    result.fold(
+      (failure) => emit(
         state.copyWith(
           categoriesStatus: state.categories.isEmpty
               ? RequestStatus.failure
               : RequestStatus.success,
-          errorMessage: e.toString(),
+          errorMessage: failure.errorMessage,
         ),
-      );
-    }
+      ),
+      (categories) => emit(
+        state.copyWith(
+          categoriesStatus: RequestStatus.success,
+          categories: categories,
+        ),
+      ),
+    );
   }
 
   Future<void> _onHomeOfferItemsRequested(
@@ -165,33 +182,30 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   ) async {
     final generation = _generation;
     final key = CacheHelper.catalogCacheKey;
-    emit(state.copyWith(offersStatus: RequestStatus.loading));
-    try {
-      final response = await _useCase.getOfferItems();
-      if (emit.isDone ||
-          generation != _generation ||
-          key != CacheHelper.catalogCacheKey) {
-        return;
-      }
-      emit(
+    final token = _activeToken();
+    if (state.offersStatus != RequestStatus.loading) {
+      emit(state.copyWith(offersStatus: RequestStatus.loading));
+    }
+    final result = await _useCase.getOfferItems(cancelToken: token);
+    if (emit.isDone ||
+        generation != _generation ||
+        key != CacheHelper.catalogCacheKey) {
+      return;
+    }
+    result.fold(
+      (failure) => emit(
+        state.copyWith(
+          offersStatus: RequestStatus.failure,
+          errorMessage: failure.errorMessage,
+        ),
+      ),
+      (response) => emit(
         state.copyWith(
           offersStatus: RequestStatus.success,
           offerProducts: response.data?.data ?? [],
         ),
-      );
-    } on Object catch (e) {
-      if (emit.isDone ||
-          generation != _generation ||
-          key != CacheHelper.catalogCacheKey) {
-        return;
-      }
-      emit(
-        state.copyWith(
-          offersStatus: RequestStatus.failure,
-          errorMessage: e.toString(),
-        ),
-      );
-    }
+      ),
+    );
   }
 
   Future<void> _onHomeRecentlyItemsRequested(
@@ -200,33 +214,30 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   ) async {
     final generation = _generation;
     final key = CacheHelper.catalogCacheKey;
-    emit(state.copyWith(recentlyStatus: RequestStatus.loading));
-    try {
-      final response = await _useCase.getRecentlyItems();
-      if (emit.isDone ||
-          generation != _generation ||
-          key != CacheHelper.catalogCacheKey) {
-        return;
-      }
-      emit(
+    final token = _activeToken();
+    if (state.recentlyStatus != RequestStatus.loading) {
+      emit(state.copyWith(recentlyStatus: RequestStatus.loading));
+    }
+    final result = await _useCase.getRecentlyItems(cancelToken: token);
+    if (emit.isDone ||
+        generation != _generation ||
+        key != CacheHelper.catalogCacheKey) {
+      return;
+    }
+    result.fold(
+      (failure) => emit(
+        state.copyWith(
+          recentlyStatus: RequestStatus.failure,
+          errorMessage: failure.errorMessage,
+        ),
+      ),
+      (response) => emit(
         state.copyWith(
           recentlyStatus: RequestStatus.success,
           recentlyProducts: response.data?.data ?? [],
         ),
-      );
-    } on Object catch (e) {
-      if (emit.isDone ||
-          generation != _generation ||
-          key != CacheHelper.catalogCacheKey) {
-        return;
-      }
-      emit(
-        state.copyWith(
-          recentlyStatus: RequestStatus.failure,
-          errorMessage: e.toString(),
-        ),
-      );
-    }
+      ),
+    );
   }
 
   Future<void> _onHomeProductsRequested(
@@ -235,51 +246,54 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   ) async {
     final generation = _generation;
     final key = CacheHelper.catalogCacheKey;
+    final token = _activeToken();
     if (event.page == 1) {
-      emit(state.copyWith(allProductsStatus: RequestStatus.loading));
+      if (state.allProductsStatus != RequestStatus.loading) {
+        emit(state.copyWith(allProductsStatus: RequestStatus.loading));
+      }
     } else {
       emit(state.copyWith(allProductsPaginationStatus: RequestStatus.loading));
     }
 
-    try {
-      final response = await _useCase.getProducts(page: event.page);
-      if (emit.isDone ||
-          generation != _generation ||
-          key != CacheHelper.catalogCacheKey) {
-        return;
-      }
-      final newProducts = response.data?.data ?? [];
-      final currentPage = response.data?.currentPage ?? 1;
-      final lastPage = response.data?.lastPage ?? 1;
+    final result = await _useCase.getProducts(
+      page: event.page,
+      cancelToken: token,
+    );
+    if (emit.isDone ||
+        generation != _generation ||
+        key != CacheHelper.catalogCacheKey) {
+      return;
+    }
 
-      final updatedProducts = event.page == 1
-          ? newProducts
-          : [...state.allProducts, ...newProducts];
-
-      emit(
-        state.copyWith(
-          allProductsStatus: RequestStatus.success,
-          allProductsPaginationStatus: RequestStatus.success,
-          allProducts: updatedProducts,
-          currentPage: currentPage,
-          lastPage: lastPage,
-          hasReachedMax: currentPage >= lastPage,
-        ),
-      );
-    } on Object catch (e) {
-      if (emit.isDone ||
-          generation != _generation ||
-          key != CacheHelper.catalogCacheKey) {
-        return;
-      }
-      emit(
+    result.fold(
+      (failure) => emit(
         state.copyWith(
           allProductsStatus: RequestStatus.failure,
           allProductsPaginationStatus: RequestStatus.failure,
-          errorMessage: e.toString(),
+          errorMessage: failure.errorMessage,
         ),
-      );
-    }
+      ),
+      (response) {
+        final newProducts = response.data?.data ?? [];
+        final currentPage = response.data?.currentPage ?? 1;
+        final lastPage = response.data?.lastPage ?? 1;
+
+        final updatedProducts = event.page == 1
+            ? newProducts
+            : [...state.allProducts, ...newProducts];
+
+        emit(
+          state.copyWith(
+            allProductsStatus: RequestStatus.success,
+            allProductsPaginationStatus: RequestStatus.success,
+            allProducts: updatedProducts,
+            currentPage: currentPage,
+            lastPage: lastPage,
+            hasReachedMax: currentPage >= lastPage,
+          ),
+        );
+      },
+    );
   }
 
   Future<void> _onHomeLoadMoreProductsRequested(
@@ -299,6 +313,8 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
 
   void resetCatalog() {
     _generation++;
+    _cancelToken?.cancel('Home catalog reset');
+    _cancelToken = null;
     _contentKey = null;
     _useCase.invalidateCache();
     _resetRequested = true;
@@ -336,5 +352,11 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
 
   Future<void> loadMoreProducts() async {
     add(const HomeLoadMoreProductsRequested());
+  }
+
+  @override
+  Future<void> close() {
+    _cancelToken?.cancel('HomeBloc closed');
+    return super.close();
   }
 }

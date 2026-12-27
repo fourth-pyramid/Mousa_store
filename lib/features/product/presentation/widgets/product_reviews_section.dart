@@ -112,36 +112,43 @@ class AllReviewsSheet extends StatelessWidget {
 
     final reviewsTitle = context.l10n.product_reviews_text;
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      height: MediaQuery.sizeOf(context).height * 0.8,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                '$reviewsTitle (${product.reviewsCount})',
-                style: context.typography.titleLarge.copyWith(
-                  fontWeight: FontWeight.bold,
+    return SafeArea(
+      top: false,
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        height: MediaQuery.sizeOf(context).height * 0.8,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  '$reviewsTitle (${product.reviewsCount})',
+                  style: context.typography.titleLarge.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-              ),
-              IconButton(
-                onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.close),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Expanded(
-            child: ListView.builder(
-              itemCount: sortedReviews.length,
-              itemBuilder: (context, index) =>
-                  _ReviewItem(review: sortedReviews[index]),
+                IconButton(
+                  onPressed: () => Navigator.pop(context),
+                  icon: const Icon(Icons.close),
+                ),
+              ],
             ),
-          ),
-        ],
+            const SizedBox(height: 16),
+            Expanded(
+              child: CustomScrollView(
+                slivers: [
+                  SliverList.builder(
+                    itemCount: sortedReviews.length,
+                    itemBuilder: (context, index) =>
+                        _ReviewItem(review: sortedReviews[index]),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -1,19 +1,20 @@
 import 'dart:async';
+import 'dart:developer';
 import 'dart:math';
 
-import 'package:awesome_notifications/awesome_notifications.dart';
+import 'package:awesome_notifications/awesome_notifications.dart'
+    hide NotificationModel;
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mousa_store/core/design_system/app_colors.dart';
-import 'package:mousa_store/core/di/locator.dart';
-import 'package:mousa_store/core/service/auth_service.dart';
+import 'package:mousa_store/core/routing/app_routes.dart';
 import 'package:mousa_store/core/service/cache_helper.dart';
 import 'package:mousa_store/core/service/dio_helper.dart';
 import 'package:mousa_store/core/utils/app_logger.dart';
+import 'package:mousa_store/features/notification/data/models/notification_model.dart';
 import 'package:mousa_store/firebase_options.dart';
-import 'package:mousa_store/main.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> _ensureFirebaseInitialized() async {
   if (Firebase.apps.isNotEmpty) return;
@@ -55,7 +56,24 @@ class PushNotificationService {
   static String? _lastToken;
   static bool _isInitialized = false;
   static bool _permissionsRequested = false;
+  static Future<void>? _initInFlight;
+  static GoRouter? _router;
+
+  /// Completes once an in-flight [initialize] call finishes.
+  static Future<void> waitForInitialization() =>
+      _initInFlight ?? Future<void>.value();
   static final Completer<void> _navigatorReady = Completer<void>();
+  static final StreamController<NotificationModel> _foregroundController =
+      StreamController<NotificationModel>.broadcast();
+
+  /// Broadcast stream emitting normalized foreground push notifications.
+  static Stream<NotificationModel> get onForegroundMessage =>
+      _foregroundController.stream;
+
+  /// Attaches the root [GoRouter] used to handle notification taps.
+  static void attachRouter(GoRouter router) {
+    _router = router;
+  }
 
   /// Signals that the root Navigator is mounted and safe for notification routing.
   static void markNavigatorReady() {
@@ -65,10 +83,24 @@ class PushNotificationService {
   }
 
   /// ============== INITIALIZE =================
-  static Future<void> initialize({bool requestPermission = false}) async {
-    if (_isInitialized) return;
+  static Future<void> initialize({bool requestPermission = false}) {
+    if (_isInitialized) return Future<void>.value();
+    final existing = _initInFlight;
+    if (existing != null) return existing;
     _isInitialized = true;
 
+    final future = _initializeImpl(requestPermission: requestPermission);
+    _initInFlight = future;
+    return future.whenComplete(() {
+      if (identical(_initInFlight, future)) {
+        _initInFlight = null;
+      }
+    });
+  }
+
+  static Future<void> _initializeImpl({bool requestPermission = false}) async {
+    final task = TimelineTask()
+      ..start('Startup: PushNotificationService.initialize');
     try {
       await _ensureFirebaseInitialized();
 
@@ -104,6 +136,32 @@ class PushNotificationService {
       FirebaseMessaging.onMessage.listen((message) {
         AppLogger.debug('🔔 Foreground message received');
         AppLogger.debug('Notification payload received');
+
+        final createdAt =
+            message.data['created_at']?.toString() ??
+            message.sentTime?.toIso8601String() ??
+            DateTime.now().toIso8601String();
+        final title =
+            message.notification?.title ??
+            message.data['title']?.toString() ??
+            '';
+        final body =
+            message.notification?.body ??
+            message.data['body']?.toString() ??
+            '';
+
+        if (title.isNotEmpty || body.isNotEmpty) {
+          final model = NotificationModel.fromJson({
+            'id': message.data['id'] ?? message.messageId,
+            'title': title,
+            'body': body,
+            'type': message.data['type'],
+            'created_at': createdAt,
+            'is_read': false,
+            'data': message.data,
+          });
+          _foregroundController.add(model);
+        }
 
         if (message.notification != null) {
           unawaited(
@@ -147,6 +205,8 @@ class PushNotificationService {
     } on Object catch (e) {
       _isInitialized = false;
       AppLogger.debug('❌ Push Notification Init Error: $e');
+    } finally {
+      task.finish();
     }
   }
 
@@ -177,31 +237,27 @@ class PushNotificationService {
     final type = data['type']?.toString().trim();
     if (type == null || type.isEmpty) return;
 
-    if (navigatorKey.currentState == null && !_navigatorReady.isCompleted) {
+    if (_router == null && !_navigatorReady.isCompleted) {
       await _navigatorReady.future.timeout(
         const Duration(seconds: 5),
         onTimeout: () {},
       );
     }
 
-    final navigator = navigatorKey.currentState;
-    if (navigator == null) return;
+    final router = _router;
+    if (router == null) return;
 
     final productId = int.tryParse(data['product_id']?.toString() ?? '');
     final orderId = int.tryParse(data['order_id']?.toString() ?? '');
 
     if ((type == 'product' || type == 'offer' || type == 'favorite_offer') &&
-        productId != null) {
-      unawaited(navigator.pushNamed('/product', arguments: productId));
+        productId != null &&
+        productId > 0) {
+      router.go(AppRoutes.productPath(productId));
     } else if ((type == 'order' || type == 'order_status') &&
-        orderId != null) {
-      final isLoggedIn =
-          getIt.isRegistered<AuthService>() && getIt<AuthService>().isLoggedIn;
-      if (!isLoggedIn) {
-        unawaited(navigator.pushNamed('/auth'));
-        return;
-      }
-      unawaited(navigator.pushNamed('/order-details', arguments: orderId));
+        orderId != null &&
+        orderId > 0) {
+      router.go(AppRoutes.orderDetailsPath(orderId));
     }
   }
 
@@ -217,21 +273,7 @@ class PushNotificationService {
     }
   }
 
-  static Future<String> _getDeviceId() async {
-    final prefs = await SharedPreferences.getInstance();
-
-    var deviceId = prefs.getString('device_id');
-
-    if (deviceId == null) {
-      // ponytail: native random token without uuid dependency
-      final rand = Random.secure();
-      final values = List<int>.generate(16, (i) => rand.nextInt(256));
-      deviceId = values.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
-      await prefs.setString('device_id', deviceId);
-    }
-
-    return deviceId;
-  }
+  static Future<String> _getDeviceId() => CacheHelper.ensureDeviceId();
 
   static Future<void> sendTokenToBackend(String token) async {
     // ponytail: skip if this exact token is already being sent
@@ -240,16 +282,29 @@ class PushNotificationService {
       final deviceId = await _getDeviceId();
 
       final authToken = CacheHelper.getToken();
-      final endpoint = authToken != null ? 'fcm-token-user' : 'fcm-token';
+      final isLoggedIn = authToken != null && authToken.isNotEmpty;
+      final endpoint = isLoggedIn ? 'fcm-token-user' : 'fcm-token';
+      final userId = isLoggedIn ? CacheHelper.getUser()?.id : null;
+      final signature = '$endpoint|$deviceId|${userId ?? ''}|$token';
+
+      if (CacheHelper.getLastFcmRegistrationSignature() == signature) {
+        AppLogger.debug('⏭️ FCM token already registered for this session');
+        return;
+      }
 
       AppLogger.debug('Sending FCM registration to backend');
 
       final response = await DioHelper.postData(
         url: endpoint,
-        data: {'fcm_token': token, 'device_id': deviceId},
+        data: {
+          'fcm_token': token,
+          'device_id': deviceId,
+          'user_id': ?userId,
+        },
       );
 
       if (response.statusCode == 200) {
+        await CacheHelper.saveLastFcmRegistrationSignature(signature);
         AppLogger.debug('✅ Token sent successfully');
       } else {
         AppLogger.debug('❌ Failed to send token: ${response.statusCode}');

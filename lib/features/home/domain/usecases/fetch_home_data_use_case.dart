@@ -1,3 +1,6 @@
+import 'package:dio/dio.dart';
+import 'package:fpdart/fpdart.dart';
+import 'package:mousa_store/core/errors/failures.dart';
 import 'package:mousa_store/features/brands/domain/entities/brand.dart';
 import 'package:mousa_store/features/brands/domain/repositories/brand_repository.dart';
 import 'package:mousa_store/features/categories/domain/entities/category.dart';
@@ -27,18 +30,29 @@ class FetchHomeDataUseCase {
     _categoryRepo.invalidateCache();
   }
 
-  Future<List<BannerModel>> getBanners() => _homeRepository.getBanners();
+  Future<Either<Failure, List<BannerModel>>> getBanners({
+    CancelToken? cancelToken,
+  }) => _homeRepository.getBanners(cancelToken: cancelToken);
 
-  Future<List<Brand>> getBrands() => _brandRepo.getBrands();
+  Future<Either<Failure, List<Brand>>> getBrands({CancelToken? cancelToken}) =>
+      _brandRepo.getBrands(cancelToken: cancelToken);
 
-  Future<List<Category>> getCategories() => _categoryRepo.getCategories();
+  Future<Either<Failure, List<Category>>> getCategories({
+    CancelToken? cancelToken,
+  }) => _categoryRepo.getCategories(cancelToken: cancelToken);
 
-  Future<ProductListResponse> getProducts({int page = 1}) =>
-      _homeRepository.getProducts(page: page);
+  Future<Either<Failure, ProductListResponse>> getProducts({
+    int page = 1,
+    CancelToken? cancelToken,
+  }) => _homeRepository.getProducts(page: page, cancelToken: cancelToken);
 
-  Future<ProductListResponse> getOfferItems({int page = 1}) =>
-      _homeRepository.getOfferItems(page: page);
+  Future<Either<Failure, ProductListResponse>> getOfferItems({
+    int page = 1,
+    CancelToken? cancelToken,
+  }) => _homeRepository.getOfferItems(page: page, cancelToken: cancelToken);
 
-  Future<ProductListResponse> getRecentlyItems({int page = 1}) =>
-      _homeRepository.getRecentlyItems(page: page);
+  Future<Either<Failure, ProductListResponse>> getRecentlyItems({
+    int page = 1,
+    CancelToken? cancelToken,
+  }) => _homeRepository.getRecentlyItems(page: page, cancelToken: cancelToken);
 }

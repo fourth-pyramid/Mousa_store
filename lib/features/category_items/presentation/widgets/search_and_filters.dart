@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mousa_store/core/design_system/design_system.dart';
+import 'package:mousa_store/core/utils/context_extensions.dart';
 import 'package:mousa_store/features/category_items/presentation/widgets/filter_widget.dart';
 import 'package:mousa_store/features/category_items/presentation/widgets/sort_widget.dart';
 import 'package:mousa_store/features/search/presentation/widgets/search_text_field.dart';
@@ -12,16 +12,9 @@ class SearchAndFilters extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       // Search Field
-      Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 0),
-        child: Material(
-          elevation: 3,
-          borderRadius: context.radius.mdBorder,
-          shadowColor: context.colors.textPrimary.withAlpha(
-            (0.2 * 255).toInt(),
-          ),
-          child: const SearchTextField(),
-        ),
+      const Padding(
+        padding: EdgeInsetsDirectional.fromSTEB(16, 12, 16, 0),
+        child: SearchTextField(),
       ),
 
       // Filters & Sort Row

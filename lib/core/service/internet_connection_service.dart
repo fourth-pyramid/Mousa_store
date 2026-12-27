@@ -316,6 +316,7 @@ class InternetConnectionService
     Connectivity? connectivity,
     Future<int?> Function()? pingChecker,
     bool registerObserver = true,
+    bool deferInitialCheck = false,
   }) : _probe = probe ?? ReachabilityProbe(),
        _connectivity = connectivity ?? Connectivity(),
        _pingChecker = pingChecker,
@@ -327,8 +328,21 @@ class InternetConnectionService
         // Ignored when running outside Flutter binding context
       }
     }
-    _listenToConnectivity();
-    unawaited(checkNow());
+    if (deferInitialCheck) {
+      try {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (_isDisposed || _monitoringStarted) return;
+          _deferredStartTimer = Timer(
+            const Duration(milliseconds: 500),
+            _startMonitoring,
+          );
+        });
+      } on Object catch (_) {
+        _startMonitoring();
+      }
+    } else {
+      _startMonitoring();
+    }
   }
 
   final ReachabilityProbe _probe;
@@ -364,8 +378,29 @@ class InternetConnectionService
 
   bool _isBackground = false;
   bool _isDisposed = false;
+  bool _monitoringStarted = false;
+  Timer? _deferredStartTimer;
   Timer? _timer;
+  List<ConnectivityResult>? _lastConnectivityResults;
   StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
+
+  static bool _sameConnectivity(
+    List<ConnectivityResult>? a,
+    List<ConnectivityResult> b,
+  ) {
+    if (a == null) return false;
+    if (a.length != b.length) return false;
+    return a.toSet().containsAll(b);
+  }
+
+  void _startMonitoring() {
+    if (_monitoringStarted || _isDisposed) return;
+    _monitoringStarted = true;
+    _deferredStartTimer?.cancel();
+    _deferredStartTimer = null;
+    _listenToConnectivity();
+    unawaited(checkNow());
+  }
 
   @override
   Stream<NetworkState> get stateStream => _stateController.stream;
@@ -396,11 +431,17 @@ class InternetConnectionService
       results,
     ) {
       if (_isDisposed) return;
+      final isOnline =
+          results.isNotEmpty && !results.contains(ConnectivityResult.none);
+      if (_sameConnectivity(_lastConnectivityResults, results)) {
+        return;
+      }
+      _lastConnectivityResults = results;
       _epoch++;
       _healthyProbeCount = 0;
       _forceConsensus = true;
 
-      if (results.isEmpty || results.contains(ConnectivityResult.none)) {
+      if (!isOnline) {
         _recheck = false;
         _lastIssue = NetworkIssue.noInterface;
         _updateState(NetworkState.disconnected);
@@ -415,8 +456,15 @@ class InternetConnectionService
   }
 
   @override
-  Future<void> checkNow() =>
-      _inFlight ??= _runChecks().whenComplete(() => _inFlight = null);
+  Future<void> checkNow() {
+    if (!_monitoringStarted && !_isDisposed) {
+      _monitoringStarted = true;
+      _deferredStartTimer?.cancel();
+      _deferredStartTimer = null;
+      _listenToConnectivity();
+    }
+    return _inFlight ??= _runChecks().whenComplete(() => _inFlight = null);
+  }
 
   Future<void> _runChecks() async {
     var completedEpoch = false;
@@ -500,6 +548,7 @@ class InternetConnectionService
     }
 
     if (_isDisposed || _epoch != startEpoch) return false;
+    _lastConnectivityResults = connectivityResults;
 
     if (connectivityResults.isEmpty ||
         connectivityResults.contains(ConnectivityResult.none)) {
@@ -753,6 +802,8 @@ class InternetConnectionService
       }
     }
     _cancelTimer();
+    _deferredStartTimer?.cancel();
+    _deferredStartTimer = null;
     _slowHttpDecayTimer?.cancel();
     _slowHttpDecayTimer = null;
     _failureDebounceTimer?.cancel();

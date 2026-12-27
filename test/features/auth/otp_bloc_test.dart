@@ -1,6 +1,8 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:mousa_store/core/errors/failures.dart';
 import 'package:mousa_store/features/auth/data/models/otp_response.dart';
 import 'package:mousa_store/features/auth/domain/usecases/resend_otp_use_case.dart';
 import 'package:mousa_store/features/auth/domain/usecases/verify_otp_use_case.dart';
@@ -70,7 +72,7 @@ void main() {
             email: 'test@example.com',
             otp: '123456',
           ),
-        ).thenAnswer((_) async => sampleOtpResponse);
+        ).thenAnswer((_) async => Right(sampleOtpResponse));
         return OtpBloc(
           verifyOtpUseCase: mockVerifyOtpUseCase,
           resendOtpUseCase: mockResendOtpUseCase,
@@ -102,7 +104,9 @@ void main() {
             email: 'test@example.com',
             otp: '000000',
           ),
-        ).thenThrow(Exception('Invalid OTP code'));
+        ).thenAnswer(
+          (_) async => const Left(Failure.server('Invalid OTP code')),
+        );
         return OtpBloc(
           verifyOtpUseCase: mockVerifyOtpUseCase,
           resendOtpUseCase: mockResendOtpUseCase,
@@ -130,7 +134,7 @@ void main() {
       build: () {
         when(
           () => mockResendOtpUseCase.resendSignupOtp(email: 'test@example.com'),
-        ).thenAnswer((_) async => sampleOtpResponse);
+        ).thenAnswer((_) async => Right(sampleOtpResponse));
         return OtpBloc(
           verifyOtpUseCase: mockVerifyOtpUseCase,
           resendOtpUseCase: mockResendOtpUseCase,

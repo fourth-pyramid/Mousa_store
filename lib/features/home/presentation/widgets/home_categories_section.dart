@@ -1,15 +1,15 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mousa_store/core/routing/app_routes.dart';
 import 'package:mousa_store/core/utils/context_extensions.dart';
-import 'package:mousa_store/core/utils/navigation_helper.dart';
 import 'package:mousa_store/core/widgets/app_image.dart';
 import 'package:mousa_store/core/widgets/app_section_header.dart';
 import 'package:mousa_store/core/widgets/app_shimmer.dart';
 import 'package:mousa_store/features/categories/domain/entities/category.dart';
 import 'package:mousa_store/features/category_items/domain/entities/item_fetch_type.dart';
-import 'package:mousa_store/features/category_items/presentation/pages/category_items_view.dart';
 import 'package:mousa_store/features/home/presentation/bloc/home_bloc.dart';
 import 'package:mousa_store/features/home/presentation/bloc/home_state.dart';
 
@@ -24,41 +24,65 @@ class HomeCategoriesSection extends StatelessWidget {
     builder: (context, state) {
       if (state.categories.isEmpty &&
           state.categoriesStatus != RequestStatus.loading) {
-        return const SizedBox.shrink();
+        return const SliverToBoxAdapter(child: SizedBox.shrink());
       }
 
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const SizedBox(height: 20),
-          AppSectionHeader(title: context.l10n.shop_by_category_text),
-          const SizedBox(height: 12),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6),
-            child: state.categoriesStatus == RequestStatus.loading
-                ? const _CategoriesLoadingSkeleton()
-                : LayoutBuilder(
-                    builder: (context, constraints) {
-                      final crossAxisCount = (constraints.maxWidth / 160)
-                          .floor()
-                          .clamp(2, 4);
+      final crossAxisExtent = (MediaQuery.sizeOf(context).width - 12).clamp(
+        0.0,
+        double.infinity,
+      );
+      final crossAxisCount = (crossAxisExtent / 160).floor().clamp(2, 4);
+      final dpr = MediaQuery.devicePixelRatioOf(context);
+      final cellWidth =
+          (crossAxisExtent - (crossAxisCount - 1) * 6) / crossAxisCount;
+      final cellHeight = cellWidth / 1.15;
+      final cacheWidth = (cellWidth * dpr).round();
+      final cacheHeight = (cellHeight * dpr).round();
 
-                      return GridView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: state.categories.length,
-                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: crossAxisCount,
-                          crossAxisSpacing: 6,
-                          mainAxisSpacing: 6,
-                          childAspectRatio: 1.15,
-                        ),
-                        itemBuilder: (context, index) {
-                          final category = state.categories[index];
-                          return _HomeCategoryCard(category: category);
-                        },
-                      );
-                    },
+      return SliverMainAxisGroup(
+        slivers: [
+          SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 20),
+                AppSectionHeader(title: context.l10n.shop_by_category_text),
+                const SizedBox(height: 12),
+              ],
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            sliver: state.categoriesStatus == RequestStatus.loading
+                ? SliverGrid(
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: crossAxisCount,
+                      crossAxisSpacing: 10,
+                      mainAxisSpacing: 10,
+                      childAspectRatio: 1.15,
+                    ),
+                    delegate: SliverChildBuilderDelegate(
+                      (context, index) => const _CategorySkeletonTile(),
+                      childCount: 4,
+                      addAutomaticKeepAlives: false,
+                    ),
+                  )
+                : SliverGrid(
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: crossAxisCount,
+                      crossAxisSpacing: 6,
+                      mainAxisSpacing: 6,
+                      childAspectRatio: 1.15,
+                    ),
+                    delegate: SliverChildBuilderDelegate(
+                      (context, index) => _HomeCategoryCard(
+                        category: state.categories[index],
+                        cacheWidth: cacheWidth,
+                        cacheHeight: cacheHeight,
+                      ),
+                      childCount: state.categories.length,
+                      addAutomaticKeepAlives: false,
+                    ),
                   ),
           ),
         ],
@@ -67,47 +91,36 @@ class HomeCategoriesSection extends StatelessWidget {
   );
 }
 
-class _CategoriesLoadingSkeleton extends StatelessWidget {
-  const _CategoriesLoadingSkeleton();
+class _CategorySkeletonTile extends StatelessWidget {
+  const _CategorySkeletonTile();
 
   @override
   Widget build(BuildContext context) => AppShimmer(
-    child: LayoutBuilder(
-      builder: (context, constraints) {
-        final crossAxisCount = (constraints.maxWidth / 160).floor().clamp(2, 4);
-
-        return GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: 4,
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: crossAxisCount,
-            crossAxisSpacing: 10,
-            mainAxisSpacing: 10,
-            childAspectRatio: 1.15,
-          ),
-          itemBuilder: (context, index) => DecoratedBox(
-            decoration: BoxDecoration(
-              color: context.colors.surface,
-              borderRadius: BorderRadius.circular(16),
-            ),
-          ),
-        );
-      },
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        color: context.colors.surface,
+        borderRadius: BorderRadius.circular(16),
+      ),
     ),
   );
 }
 
 class _HomeCategoryCard extends StatelessWidget {
-  const _HomeCategoryCard({required this.category});
+  const _HomeCategoryCard({
+    required this.category,
+    required this.cacheWidth,
+    required this.cacheHeight,
+  });
 
   final Category category;
+  final int cacheWidth;
+  final int cacheHeight;
 
   void _onTap(BuildContext context) {
     unawaited(
-      navigateWithTransition<void>(
-        context,
-        CategoryItemsView(
+      context.push(
+        AppRoutes.categoryItems,
+        extra: CategoryItemsArgs(
           fetchType: ItemFetchType.category,
           categoryName: category.name,
           categoryId: category.id,
@@ -117,13 +130,20 @@ class _HomeCategoryCard extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
-    onTap: () => _onTap(context),
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: context.radius.lgBorder,
-        boxShadow: AppShadows.card,
-      ),
+  Widget build(BuildContext context) {
+    final isDark = context.theme.brightness == Brightness.dark;
+    return Semantics(
+      button: true,
+      label: category.name,
+      child: GestureDetector(
+        onTap: () => _onTap(context),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: context.radius.lgBorder,
+            boxShadow: isDark
+                ? context.shadows.cardDark
+                : context.shadows.subtle,
+          ),
       child: ClipRRect(
         borderRadius: context.radius.lgBorder,
         child: Stack(
@@ -131,6 +151,8 @@ class _HomeCategoryCard extends StatelessWidget {
           children: [
             AppImage(
               image: category.imagePath ?? '',
+              cacheWidth: cacheWidth,
+              cacheHeight: cacheHeight,
               placeholder: (_, _) =>
                   ColoredBox(color: context.colors.surfaceStrong),
               errorWidget: (_, _, _) => ColoredBox(
@@ -162,7 +184,7 @@ class _HomeCategoryCard extends StatelessWidget {
               right: 0,
               child: Container(
                 height: 3,
-                color: AppColorTokens.accent.withValues(alpha: 0.85),
+                color: context.colors.accent.withValues(alpha: 0.85),
               ),
             ),
             PositionedDirectional(
@@ -184,5 +206,7 @@ class _HomeCategoryCard extends StatelessWidget {
         ),
       ),
     ),
+  ),
   );
+  }
 }

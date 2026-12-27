@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mousa_store/core/design_system/design_system.dart';
 
 class ProductImageViewer extends StatefulWidget {
   const ProductImageViewer({
@@ -19,16 +18,31 @@ class ProductImageViewer extends StatefulWidget {
     BuildContext context, {
     required List<String> images,
     int initialIndex = 0,
-  }) => Navigator.of(context).push(
-    PageRouteBuilder<void>(
-      opaque: false,
-      barrierColor: Colors.black,
-      pageBuilder: (context, animation, secondaryAnimation) => FadeTransition(
-        opacity: animation,
-        child: ProductImageViewer(images: images, initialIndex: initialIndex),
+  }) async {
+    if (images.isNotEmpty && initialIndex >= 0 && initialIndex < images.length) {
+      final url = images[initialIndex];
+      final provider =
+          (url.startsWith('http://') || url.startsWith('https://'))
+          ? CachedNetworkImageProvider(url)
+          : AssetImage(url) as ImageProvider;
+      try {
+        await precacheImage(provider, context);
+      } on Object catch (_) {
+        // Proceed even if precaching fails; viewer shows error/loading UI.
+      }
+    }
+    if (!context.mounted) return;
+    await Navigator.of(context).push(
+      PageRouteBuilder<void>(
+        opaque: false,
+        barrierColor: Colors.black,
+        pageBuilder: (context, animation, secondaryAnimation) => FadeTransition(
+          opacity: animation,
+          child: ProductImageViewer(images: images, initialIndex: initialIndex),
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   @override
   State<ProductImageViewer> createState() => _ProductImageViewerState();
@@ -114,7 +128,10 @@ class _ProductImageViewerState extends State<ProductImageViewer> {
                   clipBehavior: Clip.antiAlias,
                   child: IconButton(
                     icon: const Icon(Icons.close, color: Colors.white),
-                    tooltip: 'إغلاق',
+                    tooltip:
+                        Localizations.localeOf(context).languageCode == 'ar'
+                        ? 'إغلاق'
+                        : 'Close',
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                 ),
@@ -175,9 +192,7 @@ class _ProductImageViewerState extends State<ProductImageViewer> {
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
-                              color: isSelected
-                                  ? context.colors.primary
-                                  : Colors.white24,
+                              color: isSelected ? Colors.white : Colors.white24,
                               width: isSelected ? 2.5 : 1,
                             ),
                           ),
@@ -331,6 +346,7 @@ class _ZoomableImagePageState extends State<_ZoomableImagePage>
           child: Image(
             image: _getImageProvider(widget.imageUrl),
             fit: BoxFit.contain,
+            gaplessPlayback: true,
             loadingBuilder: (context, child, loadingProgress) {
               if (loadingProgress == null) return child;
               return Center(
@@ -342,25 +358,27 @@ class _ZoomableImagePageState extends State<_ZoomableImagePage>
                         ? loadingProgress.cumulativeBytesLoaded /
                               loadingProgress.expectedTotalBytes!
                         : null,
-                    color: context.colors.primary,
+                    color: Colors.white,
                     strokeWidth: 2.5,
                   ),
                 ),
               );
             },
-            errorBuilder: (context, error, stackTrace) => const Center(
+            errorBuilder: (context, error, stackTrace) => Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
+                  const Icon(
                     Icons.broken_image_outlined,
                     color: Colors.white54,
                     size: 48,
                   ),
-                  SizedBox(height: 8),
+                  const SizedBox(height: 8),
                   Text(
-                    'تعذر تحميل الصورة',
-                    style: TextStyle(color: Colors.white70, fontSize: 14),
+                    Localizations.localeOf(context).languageCode == 'ar'
+                        ? 'تعذر تحميل الصورة'
+                        : 'Failed to load image',
+                    style: const TextStyle(color: Colors.white70, fontSize: 14),
                   ),
                 ],
               ),

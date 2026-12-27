@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:mousa_store/core/di/locator.dart';
 import 'package:mousa_store/core/service/auth_service.dart';
 import 'package:mousa_store/core/service/cache_helper.dart';
 import 'package:mousa_store/core/service/dio_helper.dart';
 import 'package:mousa_store/features/auth/data/models/user.dart';
+import 'package:mousa_store/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:mousa_store/features/notification/data/datasources/push_notification_service.dart';
 
 abstract class AuthLocalDataSource {
@@ -41,6 +43,9 @@ class AuthLocalDataSourceImpl implements AuthLocalDataSource {
     required User user,
   }) async {
     await _authService.login(token, user);
+    if (getIt.isRegistered<CartBloc>()) {
+      getIt<CartBloc>().add(const CartFetchRequested(silent: true));
+    }
     unawaited(PushNotificationService.updateTokenToServer());
   }
 }

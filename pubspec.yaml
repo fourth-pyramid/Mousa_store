@@ -37,6 +37,8 @@ dependencies:
 
   material_ui: any
   cupertino_ui: any
+  go_router: ^18.2.1
+  skeletonizer: ^3.0.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

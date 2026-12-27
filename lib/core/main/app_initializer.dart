@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:mousa_store/core/di/locator.dart';
 import 'package:mousa_store/core/service/cache_helper.dart';
@@ -24,17 +26,29 @@ class AppInitializer {
   final SharedPreferences prefs;
   final Map<String, String>? preloadedSecureData;
 
-  Future<InitializationResult> initialize() async {
+  Future<InitializationResult> initialize({
+    bool deferSecureStorage = false,
+  }) async {
+    CacheHelper.onTokenHydrated = DioHelper.setToken;
+    Timeline.startSync('Startup: CacheHelper.init');
     await CacheHelper.init(
       prefs: prefs,
       preloadedSecureData: preloadedSecureData,
+      deferSecureStorage: deferSecureStorage,
     );
+    Timeline.finishSync();
     final isFirstOpen = CacheHelper.isFirstOpen();
     final themeMode = getInitialThemeMode();
     final locale = getInitialLanguage();
 
+    Timeline.startSync('Startup: setupServiceLocator');
     setupDi(initialThemeMode: themeMode, initialLocale: locale);
-    DioHelper.init();
+    Timeline.finishSync();
+
+    Timeline.startSync('Startup: DioHelper.configure');
+    DioHelper.reset();
+    DioHelper.setDeviceId(CacheHelper.getDeviceId());
+    DioHelper.setLanguage(locale.languageCode);
 
     final accessToken = CacheHelper.getToken();
     final tokenValid = accessToken != null && accessToken.isNotEmpty;
@@ -42,6 +56,7 @@ class AppInitializer {
     if (tokenValid) {
       DioHelper.setToken(accessToken);
     }
+    Timeline.finishSync();
 
     return InitializationResult(
       isFirstOpen: isFirstOpen,

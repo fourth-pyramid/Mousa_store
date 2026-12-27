@@ -1,7 +1,9 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:mousa_store/core/enums/request_status.dart';
+import 'package:mousa_store/core/errors/failures.dart';
 import 'package:mousa_store/features/cart/data/models/cart_response.dart';
 import 'package:mousa_store/features/cart/domain/usecases/cart_use_cases.dart';
 import 'package:mousa_store/features/cart/presentation/bloc/cart_bloc.dart';
@@ -65,8 +67,14 @@ void main() {
     blocTest<CartBloc, CartState>(
       'emits [loading, success] when getCart succeeds with cart data',
       build: () {
-        when(() => mockGetCartUseCase()).thenAnswer(
-          (_) async => const CartResponse(success: true, cart: sampleCart),
+        when(
+          () => mockGetCartUseCase(
+            governorateId: any(named: 'governorateId'),
+            cancelToken: any(named: 'cancelToken'),
+          ),
+        ).thenAnswer(
+          (_) async =>
+              const Right(CartResponse(success: true, cart: sampleCart)),
         );
         return createBloc();
       },
@@ -78,9 +86,16 @@ void main() {
     );
 
     blocTest<CartBloc, CartState>(
-      'emits [loading, failure] when getCart throws an exception',
+      'emits [loading, failure] when getCart returns Failure',
       build: () {
-        when(() => mockGetCartUseCase()).thenThrow(Exception('Network error'));
+        when(
+          () => mockGetCartUseCase(
+            governorateId: any(named: 'governorateId'),
+            cancelToken: any(named: 'cancelToken'),
+          ),
+        ).thenAnswer(
+          (_) async => const Left(Failure.network('Network error')),
+        );
         return createBloc();
       },
       act: (bloc) => bloc.add(const CartFetchRequested()),
@@ -95,7 +110,7 @@ void main() {
     );
 
     blocTest<CartBloc, CartState>(
-      'emits [actionLoading, actionSuccess, silentCartSuccess] when addToCart succeeds',
+      'emits [actionLoading, atomicCartAndActionSuccess] when addToCart succeeds',
       build: () {
         when(
           () => mockAddToCartUseCase(
@@ -103,10 +118,17 @@ void main() {
             quantity: any(named: 'quantity'),
           ),
         ).thenAnswer(
-          (_) async => const CartResponse(success: true, cart: sampleCart),
+          (_) async =>
+              const Right(CartResponse(success: true, cart: sampleCart)),
         );
-        when(() => mockGetCartUseCase()).thenAnswer(
-          (_) async => const CartResponse(success: true, cart: sampleCart),
+        when(
+          () => mockGetCartUseCase(
+            governorateId: any(named: 'governorateId'),
+            cancelToken: any(named: 'cancelToken'),
+          ),
+        ).thenAnswer(
+          (_) async =>
+              const Right(CartResponse(success: true, cart: sampleCart)),
         );
         return createBloc();
       },
@@ -115,15 +137,78 @@ void main() {
         const CartState(actionStatus: RequestStatus.loading),
         const CartState(
           actionStatus: RequestStatus.success,
-          successType: CartSuccessType.added,
-        ),
-        const CartState(
-          actionStatus: RequestStatus.success,
           status: RequestStatus.success,
           successType: CartSuccessType.added,
           cart: sampleCart,
         ),
       ],
     );
+
+    test(
+      'CartState cartCount sums quantities and resolves product/property membership',
+      () {
+        const item = CartItem(
+          id: 124,
+          productId: 100,
+          propertyId: 124,
+          name: 'Bottle',
+          desc: '750ml',
+          price: '550',
+          imagePath: '',
+          imagesPath: [],
+          quantity: 2,
+        );
+        const state = CartState(
+          cart: Cart(id: 12, userId: 0, total: 1100, items: [item]),
+        );
+
+        expect(state.cartCount, equals(2));
+        expect(state.containsProduct(100), isTrue);
+        expect(state.quantityForProduct(100), equals(2));
+        expect(state.containsProperty(124), isTrue);
+        expect(state.quantityForProperty(124), equals(2));
+        expect(state.containsProduct(999), isFalse);
+      },
+    );
+
+    test('CartResponse.fromJson parses live guest cart payload', () {
+      final response = CartResponse.fromJson({
+        'success': true,
+        'tax_rate': 0,
+        'tax_amount': 0,
+        'cart': {
+          'id': 12,
+          'user_id': null,
+          'total': 412.5,
+          'subtotal': 412.5,
+          'tax_rate': 0,
+          'tax_amount': 0,
+          'items': [
+            {
+              'id': 124,
+              'product_id': 100,
+              'name': 'نيو بالانس زجاجة مياه',
+              'desc': 'desc',
+              'stock': 80,
+              'quantity': 1,
+              'line_total': 412.5,
+              'price': '550',
+              'image_path': 'https://example.com/img.jpg',
+              'attributes': {'اللون': 'أبيض'},
+              'offers': [
+                {'id': 42, 'disscount_price': 25},
+              ],
+            },
+          ],
+        },
+      });
+
+      expect(response.success, isTrue);
+      expect(response.cart?.items.length, equals(1));
+      final item = response.cart!.items.first;
+      expect(item.productId, equals(100));
+      expect(item.propertyId, equals(124));
+      expect(item.quantity, equals(1));
+    });
   });
 }

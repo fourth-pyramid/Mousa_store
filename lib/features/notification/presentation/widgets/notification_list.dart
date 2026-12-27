@@ -4,6 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mousa_store/core/utils/context_extensions.dart';
 import 'package:mousa_store/core/widgets/app_empty_state.dart';
+import 'package:mousa_store/core/widgets/custom_button.dart';
+import 'package:mousa_store/core/widgets/custom_loading_indicator.dart';
 import 'package:mousa_store/features/notification/presentation/bloc/notification_bloc.dart';
 import 'package:mousa_store/features/notification/presentation/bloc/notification_state.dart';
 import 'package:mousa_store/features/notification/presentation/widgets/notification_item.dart';
@@ -27,13 +29,19 @@ class _NotificationListState extends State<NotificationList> {
 
   @override
   void dispose() {
-    _scrollController.dispose();
+    _scrollController
+      ..removeListener(_onScroll)
+      ..dispose();
     super.dispose();
   }
 
   void _onScroll() {
     if (_isBottom) {
-      unawaited(context.read<NotificationBloc>().loadMoreNotifications());
+      final bloc = context.read<NotificationBloc>();
+      final state = bloc.state;
+      if (!state.isFetchingMore && state.currentPage < state.lastPage) {
+        unawaited(bloc.loadMoreNotifications());
+      }
     }
   }
 
@@ -59,52 +67,68 @@ class _NotificationListState extends State<NotificationList> {
             );
           }
 
-          return ListView.builder(
+          return CustomScrollView(
             controller: _scrollController,
-            padding: EdgeInsets.zero,
-            itemCount: filtered.length + 1,
-            itemBuilder: (context, index) {
-              if (index == filtered.length) {
-                if (state.isFetchingMore) {
-                  return const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 16),
-                    child: Center(child: CircularProgressIndicator()),
-                  );
-                }
-                if (state.currentPage < state.lastPage) {
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    child: Center(
-                      child: OutlinedButton(
-                        onPressed: () => unawaited(
-                          context
-                              .read<NotificationBloc>()
-                              .loadMoreNotifications(),
-                        ),
-                        child: Text(
-                          Localizations.localeOf(context).languageCode == 'ar'
-                              ? 'تحميل المزيد'
-                              : 'Load More',
-                        ),
-                      ),
-                    ),
-                  );
-                }
-                if (state.currentPage >= state.lastPage &&
-                    filtered.isNotEmpty) {
-                  return const Column(
-                    children: [
-                      SizedBox(height: 16),
-                      _NotificationCaughtUpIndicator(),
-                      SizedBox(height: 24),
-                    ],
-                  );
-                }
-                return const SizedBox.shrink();
-              }
-              final n = filtered[index];
-              return NotificationItem(key: ValueKey(n.id), notification: n);
-            },
+            slivers: [
+              SliverList(
+                delegate: SliverChildBuilderDelegate(
+                  (context, index) {
+                    if (index == filtered.length) {
+                      if (state.isFetchingMore) {
+                        return const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 16),
+                          child: Center(child: CustomLoadingIndicator()),
+                        );
+                      }
+                      if (state.currentPage < state.lastPage) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 12,
+                          ),
+                          child: Center(
+                            child: AppButton(
+                              variant: AppButtonVariant.outline,
+                              isFullWidth: false,
+                              text:
+                                  Localizations.localeOf(
+                                        context,
+                                      ).languageCode ==
+                                      'ar'
+                                  ? 'تحميل المزيد'
+                                  : 'Load More',
+                              onPressed: () => unawaited(
+                                context
+                                    .read<NotificationBloc>()
+                                    .loadMoreNotifications(),
+                              ),
+                            ),
+                          ),
+                        );
+                      }
+                      if (state.currentPage >= state.lastPage &&
+                          filtered.isNotEmpty) {
+                        return const Column(
+                          children: [
+                            SizedBox(height: 16),
+                            _NotificationCaughtUpIndicator(),
+                            SizedBox(height: 24),
+                          ],
+                        );
+                      }
+                      return const SizedBox.shrink();
+                    }
+                    final n = filtered[index];
+                    return NotificationItem(
+                      key: ValueKey(n.id),
+                      notification: n,
+                    );
+                  },
+                  childCount: filtered.length + 1,
+                  addAutomaticKeepAlives: false,
+                ),
+              ),
+            ],
           );
         },
       );
@@ -124,12 +148,7 @@ class _NotificationCaughtUpIndicator extends StatelessWidget {
             decoration: BoxDecoration(
               color: context.colors.surface,
               shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: context.colors.primary.withValues(alpha: 0.3),
-                  blurRadius: 15,
-                ),
-              ],
+              border: Border.all(color: context.colors.border),
             ),
             child: Icon(
               Icons.check,

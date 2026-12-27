@@ -23,18 +23,31 @@ class AppShimmer extends StatefulWidget {
 
 class _AppShimmerState extends State<AppShimmer>
     with SingleTickerProviderStateMixin {
+  static const int _quantizedSteps = 30;
   late AnimationController _controller;
+  final ValueNotifier<int> _stepNotifier = ValueNotifier<int>(0);
 
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(vsync: this, duration: widget.duration)
+      ..addListener(_onTick)
       ..repeat();
+  }
+
+  void _onTick() {
+    final step = (_controller.value * _quantizedSteps).floor();
+    if (step != _stepNotifier.value) {
+      _stepNotifier.value = step;
+    }
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _controller
+      ..removeListener(_onTick)
+      ..dispose();
+    _stepNotifier.dispose();
     super.dispose();
   }
 
@@ -44,31 +57,28 @@ class _AppShimmerState extends State<AppShimmer>
       return widget.child;
     }
 
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final baseColor =
-        widget.baseColor ??
-        (isDark ? const Color(0xFF2C2C2E) : const Color(0xFFE5E7EB));
-    final highlightColor =
-        widget.highlightColor ??
-        (isDark ? const Color(0xFF3A3A3C) : const Color(0xFFF3F4F6));
+    final baseColor = widget.baseColor ?? context.colors.surfaceStrong;
+    final highlightColor = widget.highlightColor ?? context.colors.surface;
 
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, child) => ShaderMask(
-        blendMode: BlendMode.srcATop,
-        shaderCallback: (bounds) {
-          final progress = _controller.value;
-          return LinearGradient(
-            begin: const Alignment(-2.0, -0.3),
-            end: const Alignment(2.0, 0.3),
-            stops: const [0.0, 0.45, 0.55, 1.0],
-            colors: [baseColor, highlightColor, highlightColor, baseColor],
-            transform: _SlidingGradientTransform(slidePercent: progress),
-          ).createShader(bounds);
-        },
-        child: child,
+    return RepaintBoundary(
+      child: ValueListenableBuilder<int>(
+        valueListenable: _stepNotifier,
+        builder: (context, step, child) => ShaderMask(
+          blendMode: BlendMode.srcATop,
+          shaderCallback: (bounds) {
+            final progress = step / _quantizedSteps;
+            return LinearGradient(
+              begin: const Alignment(-2.0, -0.3),
+              end: const Alignment(2.0, 0.3),
+              stops: const [0.0, 0.45, 0.55, 1.0],
+              colors: [baseColor, highlightColor, highlightColor, baseColor],
+              transform: _SlidingGradientTransform(slidePercent: progress),
+            ).createShader(bounds);
+          },
+          child: child,
+        ),
+        child: widget.child,
       ),
-      child: widget.child,
     );
   }
 }

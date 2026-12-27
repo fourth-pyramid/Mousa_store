@@ -1,14 +1,15 @@
 import 'dart:async';
 
 import 'package:app_links/app_links.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:go_router/go_router.dart';
+import 'package:mousa_store/core/routing/app_routes.dart';
 
 class DeepLinkService {
   DeepLinkService._();
   static final DeepLinkService instance = DeepLinkService._();
 
   StreamSubscription<Uri>? _linkSubscription;
-  GlobalKey<NavigatorState>? _navigatorKey;
+  GoRouter? _router;
   final _appLinks = AppLinks();
   Completer<void> _navigatorReady = Completer<void>();
 
@@ -16,17 +17,17 @@ class DeepLinkService {
   int? _lastProcessedId;
   DateTime? _lastProcessTime;
 
-  /// Initialize the deep link service with navigator key
-  void initialize(GlobalKey<NavigatorState> navigatorKey) {
-    _navigatorKey = navigatorKey;
-    if (navigatorKey.currentState != null && !_navigatorReady.isCompleted) {
+  /// Initialize the deep link service with [GoRouter].
+  void initialize(GoRouter router) {
+    _router = router;
+    if (!_navigatorReady.isCompleted) {
       _navigatorReady.complete();
     }
     unawaited(_handleInitialUri());
     _handleIncomingLinks();
   }
 
-  /// Signals that the root Navigator has been mounted and is ready for routing.
+  /// Signals that the root router has been mounted and is ready for routing.
   void markNavigatorReady() {
     if (!_navigatorReady.isCompleted) {
       _navigatorReady.complete();
@@ -58,15 +59,14 @@ class DeepLinkService {
 
   /// Process the deep link URI and navigate to the appropriate screen
   Future<void> handleDeepLink(Uri uri) async {
-    // Wait for navigator to be ready without polling delay
-    if (_navigatorKey?.currentState == null && !_navigatorReady.isCompleted) {
+    if (_router == null && !_navigatorReady.isCompleted) {
       await _navigatorReady.future.timeout(
         const Duration(seconds: 5),
         onTimeout: () {},
       );
     }
 
-    if (_navigatorKey?.currentState == null) return;
+    if (_router == null) return;
 
     // Handle product deep links
     // Formats supported:
@@ -84,7 +84,7 @@ class DeepLinkService {
       }
     }
 
-    if (productId != null) {
+    if (productId != null && productId > 0) {
       // Deduplication check: ignore if it's the same product within 2 seconds
       final now = DateTime.now();
       if (_lastProcessedId == productId &&
@@ -99,17 +99,9 @@ class DeepLinkService {
     }
   }
 
-  /// Navigate to product details screen
+  /// Navigate to product details screen keeping `/home` underneath.
   void _navigateToProduct(int productId) {
-    if (_navigatorKey?.currentContext == null) return;
-
-    // Pop until the first route to ensure we have a clean stack with the home/root screen at the bottom
-    _navigatorKey!.currentState?.popUntil((route) => route.isFirst);
-
-    // Push the product details view
-    unawaited(
-      _navigatorKey!.currentState?.pushNamed('/product', arguments: productId),
-    );
+    _router?.go(AppRoutes.productPath(productId));
   }
 
   /// Generate a shareable link for a product
@@ -122,6 +114,9 @@ class DeepLinkService {
       unawaited(_linkSubscription!.cancel());
     }
     _linkSubscription = null;
+    _router = null;
+    _lastProcessedId = null;
+    _lastProcessTime = null;
     if (_navigatorReady.isCompleted) {
       _navigatorReady = Completer<void>();
     }

@@ -1,20 +1,19 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mousa_store/core/routing/app_routes.dart';
 import 'package:mousa_store/core/utils/context_extensions.dart';
 import 'package:mousa_store/core/utils/custom_snack_bar.dart';
-import 'package:mousa_store/core/utils/navigation_helper.dart';
 import 'package:mousa_store/core/widgets/custom_button.dart';
 import 'package:mousa_store/core/widgets/custom_form_field.dart';
 import 'package:mousa_store/features/auth/presentation/bloc/login_bloc.dart';
-import 'package:mousa_store/features/auth/presentation/pages/forgot_password_page.dart';
-import 'package:mousa_store/features/auth/presentation/pages/otp_page.dart';
-import 'package:mousa_store/features/auth/presentation/widgets/sign_with_google.dart';
-import 'package:mousa_store/features/layout/presentation/pages/layout_page.dart';
 
 class LoginForm extends StatefulWidget {
-  const LoginForm({super.key});
+  const LoginForm({super.key, this.returnOnSuccess = false});
+
+  final bool returnOnSuccess;
 
   @override
   State<LoginForm> createState() => _LoginFormState();
@@ -54,21 +53,20 @@ class _LoginFormState extends State<LoginForm> {
         listener: (context, state) {
           state.whenOrNull(
             success: (_) {
-              unawaited(
-                navigateWithTransition<void>(
-                  context,
-                  const LayoutView(),
-                  type: TransitionType.fade,
-                  replace: true,
-                ),
-              );
+              if (widget.returnOnSuccess && context.canPop()) {
+                context.pop(true);
+                return;
+              }
+              context.go(AppRoutes.home);
             },
             emailNotVerified: (message) {
               unawaited(
-                navigateWithTransition<void>(
-                  context,
-                  OtpPage(email: _emailController.text.trim()),
-                  type: TransitionType.fade,
+                context.push(
+                  AppRoutes.otp,
+                  extra: OtpArgs(
+                    email: _emailController.text.trim(),
+                    returnOnSuccess: widget.returnOnSuccess,
+                  ),
                 ),
               );
             },
@@ -82,6 +80,7 @@ class _LoginFormState extends State<LoginForm> {
         },
         builder: (context, state) {
           final isLoading = state is LoginLoading;
+          final isAr = Localizations.localeOf(context).languageCode == 'ar';
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -95,7 +94,9 @@ class _LoginFormState extends State<LoginForm> {
               ),
               const SizedBox(height: 4),
               Text(
-                'سجل الدخول للمتابعة إلى موسى ستور',
+                isAr
+                    ? 'سجل الدخول للمتابعة إلى موسى ستور'
+                    : 'Sign in to continue to Mousa Store',
                 style: context.typography.caption.copyWith(
                   color: context.colors.textSecondary,
                 ),
@@ -104,6 +105,7 @@ class _LoginFormState extends State<LoginForm> {
               CustomFormField(
                 controller: _emailController,
                 hint: context.l10n.email_text,
+                textDirection: TextDirection.ltr,
                 prefixIcon: Icon(
                   Icons.email_outlined,
                   size: 20,
@@ -160,13 +162,7 @@ class _LoginFormState extends State<LoginForm> {
                 alignment: AlignmentDirectional.centerEnd,
                 child: TextButton(
                   onPressed: () {
-                    unawaited(
-                      navigateWithTransition<void>(
-                        context,
-                        const ForgotPasswordPage(),
-                        type: TransitionType.fade,
-                      ),
-                    );
+                    unawaited(context.push(AppRoutes.forgotPassword));
                   },
                   child: Text(
                     context.l10n.forgot_password_text,
@@ -197,36 +193,28 @@ class _LoginFormState extends State<LoginForm> {
                 },
               ),
 
-              const SizedBox(height: 12),
-
-              Center(
-                child: TextButton.icon(
-                  onPressed: () {
-                    unawaited(
-                      navigateWithTransition<void>(
-                        context,
-                        const LayoutView(),
-                        replace: true,
-                      ),
-                    );
-                  },
-                  icon: Icon(
-                    Icons.arrow_back_rounded,
-                    size: 16,
-                    color: context.colors.textSecondary,
-                  ),
-                  label: Text(
-                    context.l10n.skip_text,
-                    style: context.typography.caption.copyWith(
+              if (!widget.returnOnSuccess) ...[
+                const SizedBox(height: 12),
+                Center(
+                  child: TextButton.icon(
+                    onPressed: () {
+                      context.go(AppRoutes.home);
+                    },
+                    icon: Icon(
+                      Icons.arrow_back_rounded,
+                      size: 16,
                       color: context.colors.textSecondary,
-                      fontWeight: FontWeight.w600,
+                    ),
+                    label: Text(
+                      context.l10n.skip_text,
+                      style: context.typography.caption.copyWith(
+                        color: context.colors.textSecondary,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ),
-              ),
-
-              const SizedBox(height: 20),
-              const SignWithGoogle(),
+              ],
             ],
           );
         },

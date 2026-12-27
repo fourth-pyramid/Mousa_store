@@ -1,18 +1,22 @@
+import 'package:dio/dio.dart';
 import 'package:mousa_store/core/service/dio_helper.dart';
 import 'package:mousa_store/core/utils/app_logger.dart';
 import 'package:mousa_store/features/brands/data/models/brand_model.dart';
 
-abstract class BrandRemoteDataSource {
-  Future<List<BrandModel>> getBrands();
+abstract interface class BrandRemoteDataSource {
+  Future<List<BrandModel>> getBrands({CancelToken? cancelToken});
 }
 
-class BrandRemoteDataSourceImpl implements BrandRemoteDataSource {
+final class BrandRemoteDataSourceImpl implements BrandRemoteDataSource {
   const BrandRemoteDataSourceImpl();
 
   @override
-  Future<List<BrandModel>> getBrands() async {
+  Future<List<BrandModel>> getBrands({CancelToken? cancelToken}) async {
     try {
-      final response = await DioHelper.getData(url: 'brands');
+      final response = await DioHelper.getData(
+        url: 'brands',
+        cancelToken: cancelToken,
+      );
 
       if (response.data is Map<String, dynamic>) {
         final dataMap = response.data as Map<String, dynamic>;
@@ -29,7 +33,7 @@ class BrandRemoteDataSourceImpl implements BrandRemoteDataSource {
       }
 
       return [];
-    } catch (e) {
+    } on Object catch (e) {
       AppLogger.debug('BrandRemoteDataSource Error: $e');
       rethrow;
     }

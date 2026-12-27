@@ -208,8 +208,8 @@ class _ColorSwatchChip extends StatelessWidget {
                           Icons.check_rounded,
                           size: 12,
                           color: isLightColor
-                              ? const Color(0xFF111111)
-                              : Colors.white,
+                              ? AppColorTokens.primary
+                              : AppColorTokens.white,
                         ),
                       )
                     : null,

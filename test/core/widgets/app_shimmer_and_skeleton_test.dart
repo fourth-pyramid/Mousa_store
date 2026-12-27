@@ -35,23 +35,6 @@ void main() {
       expect(find.byType(AppShimmer), findsOneWidget);
     });
 
-    testWidgets('AppSkeletonGrid renders grid of skeleton cards', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _buildTestWidget(
-          const SizedBox(
-            width: 375,
-            height: 600,
-            child: AppSkeletonGrid(itemCount: 4),
-          ),
-        ),
-      );
-      await tester.pump();
-
-      expect(find.byType(AppSkeletonCard), findsNWidgets(4));
-    });
-
     testWidgets('AppSkeletonBox renders with given dimensions', (tester) async {
       await tester.pumpWidget(
         _buildTestWidget(const AppSkeletonBox(width: 80, height: 20)),

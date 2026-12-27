@@ -43,8 +43,9 @@ class _AppEmptyStateState extends State<AppEmptyState>
   late final AnimationController _pulseController;
   late final AnimationController _entranceController;
 
-  late final Animation<double> _floatAnimation;
-  late final Animation<double> _pulseScaleAnimation;
+  late final Animation<Offset> _floatAnimation;
+  late final Animation<double> _outerPulseScaleAnimation;
+  late final Animation<double> _innerPulseScaleAnimation;
   late final Animation<double> _fadeAnimation;
   late final Animation<double> _scaleAnimation;
 
@@ -63,13 +64,25 @@ class _AppEmptyStateState extends State<AppEmptyState>
       duration: const Duration(milliseconds: 500),
     );
 
-    _floatAnimation = Tween<double>(begin: 0.0, end: -8.0).animate(
-      CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
+    final pulseCurve = CurvedAnimation(
+      parent: _pulseController,
+      curve: Curves.easeInOut,
     );
 
-    _pulseScaleAnimation = Tween<double>(begin: 0.96, end: 1.04).animate(
-      CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
-    );
+    _floatAnimation = Tween<Offset>(
+      begin: Offset.zero,
+      end: const Offset(0, -0.08),
+    ).animate(pulseCurve);
+
+    _outerPulseScaleAnimation = Tween<double>(
+      begin: 0.96 * 1.25,
+      end: 1.04 * 1.25,
+    ).animate(pulseCurve);
+
+    _innerPulseScaleAnimation = Tween<double>(
+      begin: 0.96 * 1.1,
+      end: 1.04 * 1.1,
+    ).animate(pulseCurve);
 
     _fadeAnimation = CurvedAnimation(
       parent: _entranceController,
@@ -105,16 +118,15 @@ class _AppEmptyStateState extends State<AppEmptyState>
               mainAxisAlignment: MainAxisAlignment.center,
               mainAxisSize: MainAxisSize.min,
               children: [
-                AnimatedBuilder(
-                  animation: _pulseController,
-                  builder: (context, child) => Transform.translate(
-                    offset: Offset(0, _floatAnimation.value),
+                RepaintBoundary(
+                  child: SlideTransition(
+                    position: _floatAnimation,
                     child: Stack(
                       alignment: Alignment.center,
                       children: [
                         // Outer glowing ring
-                        Transform.scale(
-                          scale: _pulseScaleAnimation.value * 1.25,
+                        ScaleTransition(
+                          scale: _outerPulseScaleAnimation,
                           child: Container(
                             width: 100,
                             height: 100,
@@ -125,8 +137,8 @@ class _AppEmptyStateState extends State<AppEmptyState>
                           ),
                         ),
                         // Inner glowing ring
-                        Transform.scale(
-                          scale: _pulseScaleAnimation.value * 1.1,
+                        ScaleTransition(
+                          scale: _innerPulseScaleAnimation,
                           child: Container(
                             width: 82,
                             height: 82,

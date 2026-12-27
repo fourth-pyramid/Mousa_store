@@ -1,17 +1,24 @@
+import 'package:dio/dio.dart';
 import 'package:mousa_store/core/service/dio_helper.dart';
 import 'package:mousa_store/features/policies/data/models/policy_page_model.dart';
 
 abstract interface class PolicyRemoteDataSource {
-  Future<List<PolicyPageModel>> getPages();
-  Future<PolicyPageModel> getPageBySlug(String slug);
+  Future<List<PolicyPageModel>> getPages({CancelToken? cancelToken});
+  Future<PolicyPageModel> getPageBySlug(
+    String slug, {
+    CancelToken? cancelToken,
+  });
 }
 
-class PolicyRemoteDataSourceImpl implements PolicyRemoteDataSource {
+final class PolicyRemoteDataSourceImpl implements PolicyRemoteDataSource {
   const PolicyRemoteDataSourceImpl();
 
   @override
-  Future<List<PolicyPageModel>> getPages() async {
-    final response = await DioHelper.getData(url: 'pages');
+  Future<List<PolicyPageModel>> getPages({CancelToken? cancelToken}) async {
+    final response = await DioHelper.getData(
+      url: 'pages',
+      cancelToken: cancelToken,
+    );
     final raw = response.data;
     final list = raw is Map<String, dynamic>
         ? (raw['data'] as List<dynamic>? ?? const <dynamic>[])
@@ -23,9 +30,15 @@ class PolicyRemoteDataSourceImpl implements PolicyRemoteDataSource {
   }
 
   @override
-  Future<PolicyPageModel> getPageBySlug(String slug) async {
+  Future<PolicyPageModel> getPageBySlug(
+    String slug, {
+    CancelToken? cancelToken,
+  }) async {
     try {
-      final response = await DioHelper.getData(url: 'pages/$slug');
+      final response = await DioHelper.getData(
+        url: 'pages/$slug',
+        cancelToken: cancelToken,
+      );
       final raw = response.data;
       if (raw is Map<String, dynamic>) {
         return PolicyPageModel.fromJson(raw);

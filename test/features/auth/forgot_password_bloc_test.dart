@@ -1,6 +1,8 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:mousa_store/core/errors/failures.dart';
 import 'package:mousa_store/features/auth/data/models/otp_response.dart';
 import 'package:mousa_store/features/auth/domain/usecases/forgot_password_use_case.dart';
 import 'package:mousa_store/features/auth/presentation/bloc/forgot_password_bloc.dart';
@@ -32,7 +34,7 @@ void main() {
       build: () {
         when(
           () => mockForgotPasswordUseCase(email: 'test@example.com'),
-        ).thenAnswer((_) async => sampleResponse);
+        ).thenAnswer((_) async => Right(sampleResponse));
         return ForgotPasswordBloc(
           forgotPasswordUseCase: mockForgotPasswordUseCase,
         );
@@ -54,7 +56,9 @@ void main() {
       build: () {
         when(
           () => mockForgotPasswordUseCase(email: 'test@example.com'),
-        ).thenThrow(Exception('User not found'));
+        ).thenAnswer(
+          (_) async => const Left(Failure.server('User not found')),
+        );
         return ForgotPasswordBloc(
           forgotPasswordUseCase: mockForgotPasswordUseCase,
         );

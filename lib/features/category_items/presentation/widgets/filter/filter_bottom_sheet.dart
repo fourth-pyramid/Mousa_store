@@ -17,6 +17,7 @@ class FilterBottomSheet extends StatefulWidget {
   static Future<void> show(BuildContext context, CategoryItemsBloc bloc) =>
       showModalBottomSheet<void>(
         context: context,
+        useRootNavigator: true,
         isScrollControlled: true,
         backgroundColor: Colors.transparent,
         builder: (ctx) => FilterBottomSheet(bloc: bloc),
@@ -52,8 +53,12 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
     }
     _selectedBrandNotifier = ValueNotifier<Brand?>(initialBrand);
 
-    final initialPrice =
-        currentFilter?.priceRange ?? RangeValues(_minPossible, _maxPossible);
+    final initialPrice = currentFilter?.priceRange != null
+        ? RangeValues(
+            currentFilter!.priceRange!.start,
+            currentFilter.priceRange!.end,
+          )
+        : RangeValues(_minPossible, _maxPossible);
     _priceRangeNotifier = ValueNotifier<RangeValues>(initialPrice);
 
     final initialAttrs = <String, Set<int>>{};
@@ -127,7 +132,9 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
 
     final filter = ProductFilter(
       brandId: brand?.id,
-      priceRange: isPriceModified ? priceRange : null,
+      priceRange: isPriceModified
+          ? PriceRange(priceRange.start, priceRange.end)
+          : null,
       attributeIds: flatAttributeIds.isNotEmpty ? flatAttributeIds : null,
     );
 

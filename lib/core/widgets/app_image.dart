@@ -20,6 +20,9 @@ class AppImage extends StatelessWidget {
     this.errorWidget,
     this.color,
     this.colorBlendMode,
+    this.fadeInDuration,
+    this.fadeOutDuration,
+    this.useOldImageOnUrlChange = false,
     super.key,
   });
 
@@ -38,6 +41,9 @@ class AppImage extends StatelessWidget {
     this.errorWidget,
     this.color,
     this.colorBlendMode,
+    this.fadeInDuration,
+    this.fadeOutDuration,
+    this.useOldImageOnUrlChange = false,
     super.key,
   });
 
@@ -56,6 +62,9 @@ class AppImage extends StatelessWidget {
     this.errorWidget,
     this.color,
     this.colorBlendMode,
+    this.fadeInDuration,
+    this.fadeOutDuration,
+    this.useOldImageOnUrlChange = false,
     super.key,
   });
 
@@ -81,6 +90,9 @@ class AppImage extends StatelessWidget {
   final Widget Function(BuildContext, String, dynamic)? errorWidget;
   final Color? color;
   final BlendMode? colorBlendMode;
+  final Duration? fadeInDuration;
+  final Duration? fadeOutDuration;
+  final bool useOldImageOnUrlChange;
 
   bool get _isNetwork =>
       image.startsWith('http://') || image.startsWith('https://');
@@ -174,6 +186,9 @@ class AppImage extends StatelessWidget {
         alignment: alignment,
         color: color,
         colorBlendMode: colorBlendMode,
+        fadeInDuration: fadeInDuration ?? const Duration(milliseconds: 500),
+        fadeOutDuration: fadeOutDuration ?? const Duration(milliseconds: 1000),
+        useOldImageOnUrlChange: useOldImageOnUrlChange,
         memCacheWidth: targetCacheWidth,
         memCacheHeight: targetCacheHeight,
         maxWidthDiskCache: targetCacheWidth != null
@@ -218,19 +233,7 @@ class _AppImagePlaceholder extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox(
     width: width,
     height: height,
-    child: ColoredBox(
-      color: context.colors.surfaceStrong,
-      child: Center(
-        child: SizedBox(
-          width: 20,
-          height: 20,
-          child: CircularProgressIndicator(
-            strokeWidth: 2,
-            color: context.colors.primary.withValues(alpha: 0.5),
-          ),
-        ),
-      ),
-    ),
+    child: ColoredBox(color: context.colors.surfaceStrong),
   );
 }
 

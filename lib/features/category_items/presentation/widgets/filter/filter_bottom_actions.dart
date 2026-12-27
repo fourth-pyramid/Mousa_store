@@ -33,55 +33,23 @@ class FilterBottomActions extends StatelessWidget {
       child: Row(
         children: [
           // Reset action button
-          OutlinedButton(
+          AppButton(
+            text: context.l10n.clear_all_text,
+            variant: AppButtonVariant.ghost,
+            isFullWidth: false,
+            height: 48,
+            icon: const Icon(Icons.refresh_rounded, size: 18),
             onPressed: activeFilterCount > 0 ? onReset : null,
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size(100, 48),
-              padding: const EdgeInsetsDirectional.symmetric(horizontal: 14),
-              side: BorderSide(
-                color: activeFilterCount > 0
-                    ? context.colors.border
-                    : context.colors.border.withValues(alpha: 0.4),
-                width: 1.2,
-              ),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.refresh_rounded,
-                  size: 18,
-                  color: activeFilterCount > 0
-                      ? context.colors.textPrimary
-                      : context.colors.textMuted,
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  context.l10n.clear_all_text,
-                  style: context.typography.bodySmall.copyWith(
-                    color: activeFilterCount > 0
-                        ? context.colors.textPrimary
-                        : context.colors.textMuted,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
           ),
           const SizedBox(width: 12),
 
           // Apply button
           Expanded(
-            child: CustomButton(
+            child: AppButton(
               height: 48,
-              text: Text(
-                activeFilterCount > 0
-                    ? '${context.l10n.apply_text} ($activeFilterCount)'
-                    : context.l10n.apply_text,
-              ),
+              text: activeFilterCount > 0
+                  ? '${context.l10n.apply_text} ($activeFilterCount)'
+                  : context.l10n.apply_text,
               onPressed: onApply,
             ),
           ),

@@ -8,7 +8,7 @@ import 'package:mousa_store/core/models/offer.dart' as core_offer;
 import 'package:mousa_store/core/utils/context_extensions.dart';
 import 'package:mousa_store/core/utils/custom_snack_bar.dart';
 import 'package:mousa_store/core/widgets/auto_refresh_on_reconnect.dart';
-import 'package:mousa_store/core/widgets/custom_loading_indicator.dart';
+import 'package:mousa_store/core/widgets/cart_icon_button.dart';
 import 'package:mousa_store/core/widgets/favorite_button.dart';
 import 'package:mousa_store/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:mousa_store/features/product/data/models/product.dart'
@@ -18,14 +18,11 @@ import 'package:mousa_store/features/product/presentation/bloc/product_bloc.dart
 import 'package:mousa_store/features/product/presentation/bloc/product_details_bloc.dart';
 import 'package:mousa_store/features/product/presentation/bloc/review_bloc.dart';
 import 'package:mousa_store/features/product/presentation/widgets/add_review_section.dart';
-import 'package:mousa_store/features/product/presentation/widgets/product_accordion.dart';
-import 'package:mousa_store/features/product/presentation/widgets/product_attribute_section.dart';
 import 'package:mousa_store/features/product/presentation/widgets/product_bottom_action_bar.dart';
+import 'package:mousa_store/features/product/presentation/widgets/product_details_sections.dart';
+import 'package:mousa_store/features/product/presentation/widgets/product_details_skeleton.dart';
 import 'package:mousa_store/features/product/presentation/widgets/product_info_section.dart';
-import 'package:mousa_store/features/product/presentation/widgets/product_reviews_section.dart';
 import 'package:mousa_store/features/product/presentation/widgets/product_share_helper.dart';
-
-typedef ProductDetailsView = ProductDetailsPage;
 
 class ProductDetailsPage extends StatelessWidget {
   const ProductDetailsPage({required this.productId, super.key});
@@ -41,20 +38,31 @@ class ProductDetailsPage extends StatelessWidget {
               ..add(ProductFetchRequested(productId: productId)),
       ),
       BlocProvider(create: (context) => getIt<ReviewBloc>()),
+      if (getIt.isRegistered<CartBloc>())
+        BlocProvider.value(value: getIt<CartBloc>()),
     ],
-    child: const _ProductDetailsContent(),
+    child: const ProductDetailsView(),
   );
 }
 
-class _ProductDetailsContent extends StatefulWidget {
-  const _ProductDetailsContent();
+class ProductDetailsView extends StatefulWidget {
+  const ProductDetailsView({super.key});
 
   @override
-  State<_ProductDetailsContent> createState() => _ProductDetailsContentState();
+  State<ProductDetailsView> createState() => _ProductDetailsViewState();
 }
 
-class _ProductDetailsContentState extends State<_ProductDetailsContent>
-    with AutoRefreshOnReconnect<_ProductDetailsContent> {
+class _ProductDetailsViewState extends State<ProductDetailsView>
+    with AutoRefreshOnReconnect<ProductDetailsView> {
+  @override
+  void initState() {
+    super.initState();
+    final cartBloc = context.read<CartBloc>();
+    if (cartBloc.state.status == RequestStatus.initial) {
+      cartBloc.add(const CartFetchRequested(silent: true));
+    }
+  }
+
   @override
   void onReconnect() {
     if (mounted) {
@@ -76,9 +84,8 @@ class _ProductDetailsContentState extends State<_ProductDetailsContent>
               ),
             ),
           ),
-          body: Center(
-            child: CustomLoadingIndicator(color: context.colors.primary),
-          ),
+          body: const ProductDetailsLoadingSkeleton(),
+          bottomNavigationBar: const ProductBottomBarSkeleton(),
         );
       }
 
@@ -93,7 +100,9 @@ class _ProductDetailsContentState extends State<_ProductDetailsContent>
               ),
             ),
           ),
-          body: _ErrorPlaceholder(errorMessage: state.errorMessage),
+          body: ProductDetailsErrorPlaceholder(
+            errorMessage: state.errorMessage,
+          ),
         );
       }
 
@@ -117,7 +126,7 @@ class _ProductDetailsContentState extends State<_ProductDetailsContent>
             ),
           ),
         ),
-        body: _ErrorPlaceholder(
+        body: ProductDetailsErrorPlaceholder(
           errorMessage:
               state.errorMessage ?? context.l10n.product_load_failed_text,
         ),
@@ -176,6 +185,9 @@ class _ProductDetailsSuccessViewState
           ),
           actions: [
             BlocBuilder<ProductDetailsBloc, ProductDetailsState>(
+              buildWhen: (previous, current) =>
+                  previous.selectedVariant != current.selectedVariant ||
+                  previous.product != current.product,
               builder: (context, detailsState) {
                 final variant = detailsState.selectedVariant;
                 final price =
@@ -191,6 +203,7 @@ class _ProductDetailsSuccessViewState
 
                 return Row(
                   children: [
+                    const CartIconButton(),
                     IconButton(
                       icon: Icon(
                         Icons.share_outlined,
@@ -256,35 +269,45 @@ class _ProductDetailsScrollBody extends StatelessWidget {
   const _ProductDetailsScrollBody();
 
   @override
-  Widget build(BuildContext context) =>
-      BlocBuilder<ProductDetailsBloc, ProductDetailsState>(
-        builder: (context, detailsState) => CustomScrollView(
-          slivers: [
-            SliverToBoxAdapter(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  ProductInfoSection(
-                    product: detailsState.product,
-                    selectedVariant: detailsState.selectedVariant,
-                  ),
-                  _ProductDescriptionSection(product: detailsState.product),
-                  const _ProductAttributesSection(),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _ProductReviewsHeader(product: detailsState.product),
-                      _ProductReviewsSection(product: detailsState.product),
-                    ],
-                  ),
-                  _AddReviewWrapper(productId: detailsState.product.id),
-                  const SizedBox(height: 16),
-                ],
-              ),
+  Widget build(BuildContext context) => CustomScrollView(
+    slivers: [
+      SliverToBoxAdapter(
+        child: RepaintBoundary(
+          child: BlocBuilder<ProductDetailsBloc, ProductDetailsState>(
+            buildWhen: (previous, current) =>
+                previous.product != current.product ||
+                previous.selectedVariant != current.selectedVariant,
+            builder: (context, detailsState) => ProductInfoSection(
+              product: detailsState.product,
+              selectedVariant: detailsState.selectedVariant,
             ),
-          ],
+          ),
         ),
-      );
+      ),
+      SliverToBoxAdapter(
+        child: BlocBuilder<ProductDetailsBloc, ProductDetailsState>(
+          buildWhen: (previous, current) => previous.product != current.product,
+          builder: (context, detailsState) =>
+              ProductDescriptionSection(product: detailsState.product),
+        ),
+      ),
+      const SliverToBoxAdapter(child: ProductAttributesSection()),
+      SliverToBoxAdapter(
+        child: BlocBuilder<ProductDetailsBloc, ProductDetailsState>(
+          buildWhen: (previous, current) => previous.product != current.product,
+          builder: (context, detailsState) => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ProductReviewsHeader(product: detailsState.product),
+              ProductReviewsBlock(product: detailsState.product),
+              _AddReviewWrapper(productId: detailsState.product.id),
+            ],
+          ),
+        ),
+      ),
+      const SliverToBoxAdapter(child: SizedBox(height: 16)),
+    ],
+  );
 }
 
 class _AddReviewWrapper extends StatelessWidget {
@@ -313,7 +336,6 @@ class _ProductBottomActionWrapper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BlocListener<CartBloc, CartState>(
-    bloc: getIt<CartBloc>(),
     listener: _handleCartState,
     child: BlocBuilder<ProductDetailsBloc, ProductDetailsState>(
       builder: (context, detailsState) => ProductBottomActionBar(
@@ -344,218 +366,5 @@ class _ProductBottomActionWrapper extends StatelessWidget {
         cartState.errorMessage ?? context.l10n.error_occurred_text,
       );
     }
-  }
-}
-
-class _ProductDescriptionSection extends StatelessWidget {
-  const _ProductDescriptionSection({required this.product});
-
-  final ProductDetail product;
-
-  @override
-  Widget build(BuildContext context) {
-    if (product.desc.isEmpty) {
-      return const SizedBox.shrink();
-    }
-
-    return ProductAccordion(
-      title: context.l10n.product_description_text,
-      icon: Icons.description_outlined,
-      child: Text(
-        product.desc,
-        style: context.typography.body.copyWith(
-          color: context.colors.textSecondary,
-          height: 1.6,
-        ),
-      ),
-    );
-  }
-}
-
-class _ProductAttributesSection extends StatelessWidget {
-  const _ProductAttributesSection();
-
-  @override
-  Widget build(BuildContext context) =>
-      BlocBuilder<ProductDetailsBloc, ProductDetailsState>(
-        builder: (context, detailsState) {
-          final product = detailsState.product;
-          if (product.properties?.values.isEmpty ?? true) {
-            return const SizedBox.shrink();
-          }
-
-          final entries = product.properties!.values.entries.toList()
-            ..sort((a, b) {
-              final aKey = a.key.trim().toLowerCase();
-              final bKey = b.key.trim().toLowerCase();
-              final isAColor = aKey == 'color' || aKey == 'اللون';
-              final isBColor = bKey == 'color' || bKey == 'اللون';
-
-              if (isAColor && !isBColor) return -1;
-              if (!isAColor && isBColor) return 1;
-              return 0;
-            });
-
-          return ProductAccordion(
-            title: context.l10n.product_properties_text,
-            icon: Icons.tune_rounded,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: entries.map((entry) {
-                final attributeKey = entry.key;
-                final values = entry.value;
-
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 6),
-                      child: Text(
-                        attributeKey,
-                        style: context.typography.body.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                    ProductAttributeSection(
-                      values: values,
-                      availableValues: detailsState.getAvailableValues(
-                        attributeKey,
-                      ),
-                      selectedValue:
-                          detailsState.selectedAttributes[attributeKey],
-                      onValueSelected: (value) =>
-                          context.read<ProductDetailsBloc>().add(
-                            ProductDetailsEvent.attributeChanged(
-                              key: attributeKey,
-                              value: value,
-                            ),
-                          ),
-                    ),
-                    const SizedBox(height: 8),
-                  ],
-                );
-              }).toList(),
-            ),
-          );
-        },
-      );
-}
-
-class _ErrorPlaceholder extends StatelessWidget {
-  const _ErrorPlaceholder({required this.errorMessage});
-
-  final String? errorMessage;
-
-  @override
-  Widget build(BuildContext context) => Center(
-    child: Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Icon(Icons.error_outline, size: 80, color: context.colors.error),
-        const SizedBox(height: 16),
-        Text(context.l10n.error_occurred_text, style: context.typography.h2),
-        const SizedBox(height: 8),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 32),
-          child: Text(
-            errorMessage ?? context.l10n.product_load_failed_text,
-            style: context.typography.body,
-            textAlign: TextAlign.center,
-          ),
-        ),
-        const SizedBox(height: 24),
-        ElevatedButton.icon(
-          onPressed: () => Navigator.pop(context),
-          icon: const Icon(Icons.arrow_back),
-          label: Text(context.l10n.back_text),
-        ),
-      ],
-    ),
-  );
-}
-
-class _ProductReviewsHeader extends StatelessWidget {
-  const _ProductReviewsHeader({required this.product});
-
-  final ProductDetail product;
-
-  @override
-  Widget build(BuildContext context) {
-    if (product.reviews == null || product.reviews!.isEmpty) {
-      return const SizedBox.shrink();
-    }
-
-    final reviewsTitle = context.l10n.product_reviews_text;
-    final viewAllText = context.l10n.view_all_text;
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Row(
-            children: [
-              Icon(
-                Icons.star_outline_rounded,
-                size: 20,
-                color: context.colors.primary,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                reviewsTitle,
-                style: context.typography.titleMedium.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
-          InkWell(
-            onTap: () async {
-              Focus.maybeOf(context)?.requestFocus();
-              FocusManager.instance.primaryFocus?.unfocus();
-              await showModalBottomSheet<void>(
-                context: context,
-                isScrollControlled: true,
-                backgroundColor: context.colors.background,
-                shape: const RoundedRectangleBorder(
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-                ),
-                builder: (context) => AllReviewsSheet(product: product),
-              );
-              if (context.mounted) {
-                Focus.maybeOf(context)?.requestFocus();
-                FocusManager.instance.primaryFocus?.unfocus();
-              }
-            },
-            child: Text(
-              viewAllText,
-              style: context.typography.body.copyWith(
-                color: context.colors.primary,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ProductReviewsSection extends StatelessWidget {
-  const _ProductReviewsSection({required this.product});
-
-  final ProductDetail product;
-
-  @override
-  Widget build(BuildContext context) {
-    if (product.reviews == null || product.reviews!.isEmpty) {
-      return const SizedBox.shrink();
-    }
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: ProductReviewsSection(product: product),
-    );
   }
 }

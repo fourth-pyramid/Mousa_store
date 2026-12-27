@@ -11,7 +11,7 @@ import 'package:mousa_store/features/search/presentation/bloc/search_state.dart'
 export 'search_event.dart';
 export 'search_state.dart';
 
-class SearchBloc extends Bloc<SearchEvent, SearchState> {
+final class SearchBloc extends Bloc<SearchEvent, SearchState> {
   SearchBloc({required this.searchProductsUseCase})
     : super(const SearchState()) {
     on<SearchQueryChanged>(_onSearchQueryChanged);
@@ -38,7 +38,8 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
     }
 
     _cancelToken?.cancel('New search started');
-    _cancelToken = CancelToken();
+    final cancelToken = CancelToken();
+    _cancelToken = cancelToken;
 
     lastQuery = query;
     emit(
@@ -49,39 +50,43 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
       ),
     );
 
-    try {
-      final response = await searchProductsUseCase(
-        query,
-        perPage: perPage,
-        cancelToken: _cancelToken,
-      );
+    final result = await searchProductsUseCase(
+      query,
+      perPage: perPage,
+      cancelToken: cancelToken,
+    );
+    if (cancelToken.isCancelled || isClosed) return;
 
-      final products = response.data?.data ?? [];
-      final currentPage = response.data?.currentPage ?? 1;
-      final lastPage = response.data?.lastPage ?? 1;
-
-      if (products.isEmpty) {
-        emit(state.copyWith(status: SearchStatus.empty));
-      } else {
+    result.fold(
+      (failure) {
+        if (failure.errorMessage.contains('Request cancelled')) return;
         emit(
           state.copyWith(
-            status: SearchStatus.success,
-            products: products,
-            currentPage: currentPage,
-            lastPage: lastPage,
-            hasReachedMax: currentPage >= lastPage,
+            status: SearchStatus.failure,
+            errorMessage: failure.errorMessage,
           ),
         );
-      }
-    } on Object catch (e) {
-      if (e.toString().contains('Request cancelled')) return;
-      emit(
-        state.copyWith(
-          status: SearchStatus.failure,
-          errorMessage: e.toString(),
-        ),
-      );
-    }
+      },
+      (response) {
+        final products = response.data?.data ?? [];
+        final currentPage = response.data?.currentPage ?? 1;
+        final lastPage = response.data?.lastPage ?? 1;
+
+        if (products.isEmpty) {
+          emit(state.copyWith(status: SearchStatus.empty));
+        } else {
+          emit(
+            state.copyWith(
+              status: SearchStatus.success,
+              products: products,
+              currentPage: currentPage,
+              lastPage: lastPage,
+              hasReachedMax: currentPage >= lastPage,
+            ),
+          );
+        }
+      },
+    );
   }
 
   Future<void> _onSearchMoreRequested(
@@ -97,36 +102,46 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
 
     emit(state.copyWith(isLoadingMore: true));
 
-    try {
-      final nextPage = state.currentPage + 1;
+    final cancelToken = _cancelToken;
+    final nextPage = state.currentPage + 1;
 
-      final response = await searchProductsUseCase(
-        lastQuery,
-        page: nextPage,
-        perPage: perPage,
-        cancelToken: _cancelToken,
-      );
+    final result = await searchProductsUseCase(
+      lastQuery,
+      page: nextPage,
+      perPage: perPage,
+      cancelToken: cancelToken,
+    );
+    if ((cancelToken?.isCancelled ?? false) || isClosed) return;
 
-      final newProducts = response.data?.data ?? [];
-      final currentPage = response.data?.currentPage ?? state.currentPage;
-      final lastPage = response.data?.lastPage ?? state.lastPage;
+    result.fold(
+      (failure) {
+        if (failure.errorMessage.contains('Request cancelled')) return;
+        emit(
+          state.copyWith(
+            isLoadingMore: false,
+            errorMessage: failure.errorMessage,
+          ),
+        );
+      },
+      (response) {
+        final newProducts = response.data?.data ?? [];
+        final currentPage = response.data?.currentPage ?? state.currentPage;
+        final lastPage = response.data?.lastPage ?? state.lastPage;
 
-      final updatedProducts = List<Product>.from(state.products)
-        ..addAll(newProducts);
+        final updatedProducts = List<Product>.from(state.products)
+          ..addAll(newProducts);
 
-      emit(
-        state.copyWith(
-          products: updatedProducts,
-          currentPage: currentPage,
-          lastPage: lastPage,
-          hasReachedMax: currentPage >= lastPage,
-          isLoadingMore: false,
-        ),
-      );
-    } on Object catch (e) {
-      if (e.toString().contains('Request cancelled')) return;
-      emit(state.copyWith(isLoadingMore: false, errorMessage: e.toString()));
-    }
+        emit(
+          state.copyWith(
+            products: updatedProducts,
+            currentPage: currentPage,
+            lastPage: lastPage,
+            hasReachedMax: currentPage >= lastPage,
+            isLoadingMore: false,
+          ),
+        );
+      },
+    );
   }
 
   void _onSearchCleared(SearchCleared event, Emitter<SearchState> emit) {

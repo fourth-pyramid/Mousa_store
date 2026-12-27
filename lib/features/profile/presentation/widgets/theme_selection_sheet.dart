@@ -57,34 +57,52 @@ class _ThemeOptionTile extends StatelessWidget {
     final inactiveColor = context.colors.textSecondary;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Material(
-        color: isSelected
-            ? context.colors.surfaceStrong
-            : context.colors.transparent,
-        borderRadius: context.radius.smBorder,
-        clipBehavior: Clip.antiAlias,
-        child: ListTile(
-          onTap: () {
-            if (isSelected) {
-              Navigator.pop(context);
-              return;
-            }
-
-            context.read<ThemeBloc>().add(ThemeEvent.modeChanged(value));
-            Navigator.pop(context);
-          },
-          leading: Icon(icon, color: isSelected ? activeColor : inactiveColor),
-          title: Text(
-            title,
-            style: context.typography.bodyLarge.copyWith(
-              color: isSelected ? activeColor : inactiveColor,
-              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+      padding: EdgeInsets.symmetric(vertical: context.spacing.xxs),
+      child: Semantics(
+        selected: isSelected,
+        button: true,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: isSelected
+                ? context.colors.surfaceStrong
+                : context.colors.transparent,
+            borderRadius: context.radius.smBorder,
+            border: Border.all(
+              color: isSelected
+                  ? context.colors.primary
+                  : context.colors.border,
             ),
           ),
-          trailing: isSelected
-              ? Icon(Icons.check_circle, color: activeColor)
-              : null,
+          child: Material(
+            color: Colors.transparent,
+            borderRadius: context.radius.smBorder,
+            clipBehavior: Clip.antiAlias,
+            child: ListTile(
+              onTap: () {
+                if (isSelected) {
+                  Navigator.pop(context);
+                  return;
+                }
+
+                context.read<ThemeBloc>().add(ThemeEvent.modeChanged(value));
+                Navigator.pop(context);
+              },
+              leading: Icon(
+                icon,
+                color: isSelected ? activeColor : inactiveColor,
+              ),
+              title: Text(
+                title,
+                style: context.typography.bodyLarge.copyWith(
+                  color: isSelected ? activeColor : inactiveColor,
+                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                ),
+              ),
+              trailing: isSelected
+                  ? Icon(Icons.check_circle, color: activeColor)
+                  : null,
+            ),
+          ),
         ),
       ),
     );

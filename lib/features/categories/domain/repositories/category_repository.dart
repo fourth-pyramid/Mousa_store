@@ -1,6 +1,11 @@
+import 'package:dio/dio.dart';
+import 'package:fpdart/fpdart.dart';
+import 'package:mousa_store/core/errors/failures.dart';
 import 'package:mousa_store/features/categories/domain/entities/category.dart';
 
-abstract class CategoryRepository {
+abstract interface class CategoryRepository {
   void invalidateCache();
-  Future<List<Category>> getCategories();
+  Future<Either<Failure, List<Category>>> getCategories({
+    CancelToken? cancelToken,
+  });
 }

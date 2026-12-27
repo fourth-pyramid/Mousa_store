@@ -1,6 +1,8 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:mousa_store/core/errors/failures.dart';
 import 'package:mousa_store/features/auth/data/models/signup_response.dart';
 import 'package:mousa_store/features/auth/domain/usecases/signup_use_case.dart';
 import 'package:mousa_store/features/auth/presentation/bloc/signup_bloc.dart';
@@ -40,7 +42,7 @@ void main() {
             password: 'password123',
             passwordConfirmation: 'password123',
           ),
-        ).thenAnswer((_) async => sampleResponse);
+        ).thenAnswer((_) async => Right(sampleResponse));
         return SignupBloc(signupUseCase: mockSignupUseCase);
       },
       act: (bloc) => bloc.add(
@@ -71,7 +73,10 @@ void main() {
             password: 'password123',
             passwordConfirmation: 'password123',
           ),
-        ).thenThrow(Exception('Email already registered'));
+        ).thenAnswer(
+          (_) async =>
+              const Left(Failure.validation('Email already registered')),
+        );
         return SignupBloc(signupUseCase: mockSignupUseCase);
       },
       act: (bloc) => bloc.add(

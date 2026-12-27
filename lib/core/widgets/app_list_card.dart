@@ -15,8 +15,10 @@ class AppListCard extends StatelessWidget {
     this.priceLabel,
     this.discountLabel,
     this.favoriteButton,
+    this.quickAddButton,
     this.description,
     this.imageFit = BoxFit.cover,
+    this.width = 150,
     super.key,
   });
 
@@ -29,8 +31,10 @@ class AppListCard extends StatelessWidget {
   final String? priceLabel;
   final String? discountLabel;
   final Widget? favoriteButton;
+  final Widget? quickAddButton;
   final String? description;
   final BoxFit imageFit;
+  final double width;
 
   @override
   Widget build(BuildContext context) {
@@ -44,12 +48,12 @@ class AppListCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: context.colors.background,
           borderRadius: context.radius.cardBorder,
-          boxShadow: isDark ? AppShadows.cardDark : AppShadows.card,
+          boxShadow: isDark ? AppShadows.cardDark : AppShadows.subtle,
         ),
         child: ClipRRect(
           borderRadius: context.radius.cardBorder,
           child: SizedBox(
-            width: 150,
+            width: width,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -63,6 +67,8 @@ class AppListCard extends StatelessWidget {
                         Positioned.fill(
                           child: AppImage(
                             image: image,
+                            width: width,
+                            height: width,
                             fit: imageFit,
                             errorWidget: (_, _, _) => Center(
                               child: Icon(
@@ -109,12 +115,29 @@ class AppListCard extends StatelessWidget {
                           height: 1.3,
                         ),
                       ),
-                      if (numPrice != null) ...[
+                      if (numPrice != null || quickAddButton != null) ...[
                         const SizedBox(height: 4),
-                        AppPrice(
-                          price: numPrice,
-                          originalPrice: numOldPrice,
-                          currency: priceLabel ?? 'EGP',
+                        Row(
+                          children: [
+                            if (numPrice != null)
+                              Expanded(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: AlignmentDirectional.centerStart,
+                                  child: AppPrice(
+                                    price: numPrice,
+                                    originalPrice: numOldPrice,
+                                    currency: priceLabel ?? 'EGP',
+                                  ),
+                                ),
+                              )
+                            else
+                              const Spacer(),
+                            if (quickAddButton != null) ...[
+                              const SizedBox(width: 6),
+                              quickAddButton!,
+                            ],
+                          ],
                         ),
                       ],
                     ],

@@ -1,8 +1,10 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mousa_store/core/utils/app_logger.dart';
 import 'package:mousa_store/core/utils/event_transformers.dart';
+import 'package:mousa_store/features/category_items/data/models/attribute_model.dart';
 import 'package:mousa_store/features/category_items/data/models/category_items_response/category_product.dart';
 import 'package:mousa_store/features/category_items/domain/entities/item_fetch_type.dart';
 import 'package:mousa_store/features/category_items/domain/entities/product_filter.dart';
@@ -13,7 +15,8 @@ import 'package:mousa_store/features/category_items/presentation/bloc/category_i
 export 'category_items_event.dart';
 export 'category_items_state.dart';
 
-class CategoryItemsBloc extends Bloc<CategoryItemsEvent, CategoryItemsState> {
+final class CategoryItemsBloc
+    extends Bloc<CategoryItemsEvent, CategoryItemsState> {
   CategoryItemsBloc({
     required this.getCategoryItemsUseCase,
     required this.getGlobalAttributesUseCase,
@@ -37,6 +40,7 @@ class CategoryItemsBloc extends Bloc<CategoryItemsEvent, CategoryItemsState> {
   final int? categoryId;
   final int? brandId;
   final int perPage = 20;
+  CancelToken? _cancelToken;
 
   // Convenience methods for UI / filter bottom sheet
   void applyFilter(ProductFilter filter) {
@@ -69,6 +73,10 @@ class CategoryItemsBloc extends Bloc<CategoryItemsEvent, CategoryItemsState> {
     CategoryItemsFetchRequested event,
     Emitter<CategoryItemsState> emit,
   ) async {
+    _cancelToken?.cancel('Cancelled by a newer category items request');
+    final cancelToken = CancelToken();
+    _cancelToken = cancelToken;
+
     emit(
       state.copyWith(
         status: CategoryItemsStatus.loading,
@@ -77,75 +85,92 @@ class CategoryItemsBloc extends Bloc<CategoryItemsEvent, CategoryItemsState> {
       ),
     );
 
-    try {
-      final response = await getCategoryItemsUseCase(
-        fetchType: event.fetchType,
-        categoryId: event.categoryId,
-        perPage: perPage,
-        brandId: event.fetchType == ItemFetchType.brand
-            ? (event.brandId ?? state.activeFilter?.brandId)
-            : state.activeFilter?.brandId,
-        attributeIds: state.activeFilter?.attributeIds,
-        minPrice: state.activeFilter?.priceRange?.start,
-        maxPrice: state.activeFilter?.priceRange?.end,
-        sort: _getSortString(state.activeSort),
-      );
+    final shouldFetchGlobalAttrs = state.globalAttributes.isEmpty;
+    final attrFuture = shouldFetchGlobalAttrs
+        ? getGlobalAttributesUseCase(cancelToken: cancelToken)
+              .then<AttributeResponse?>(
+                (either) => either.fold((failure) {
+                  AppLogger.debug(
+                    'Error fetching global attributes: ${failure.errorMessage}',
+                  );
+                  return null;
+                }, (r) => r),
+              )
+        : null;
 
-      final products = response.data?.data ?? [];
-      final currentPage = response.data?.currentPage ?? 1;
-      final lastPage = response.data?.lastPage ?? 1;
+    final result = await getCategoryItemsUseCase(
+      fetchType: event.fetchType,
+      categoryId: event.categoryId,
+      perPage: perPage,
+      brandId: event.fetchType == ItemFetchType.brand
+          ? (event.brandId ?? state.activeFilter?.brandId)
+          : state.activeFilter?.brandId,
+      attributeIds: state.activeFilter?.attributeIds,
+      minPrice: state.activeFilter?.priceRange?.start,
+      maxPrice: state.activeFilter?.priceRange?.end,
+      sort: _getSortString(state.activeSort),
+      cancelToken: cancelToken,
+    );
+    if (cancelToken.isCancelled || isClosed) return;
 
-      final extraction = _extractAttributes(products);
+    await result.fold(
+      (failure) async {
+        emit(
+          state.copyWith(
+            status: CategoryItemsStatus.failure,
+            errorMessage: failure.errorMessage,
+          ),
+        );
+      },
+      (response) async {
+        final products = response.data?.data ?? [];
+        final currentPage = response.data?.currentPage ?? 1;
+        final lastPage = response.data?.lastPage ?? 1;
 
-      var globalAttrs = state.globalAttributes;
-      var globalBrnds = state.globalBrands;
-      var minPrice = extraction.minPrice;
-      var maxPrice = extraction.maxPrice;
+        final extraction = _extractAttributes(products);
 
-      if (globalAttrs.isEmpty) {
-        try {
-          final attrResponse = await getGlobalAttributesUseCase();
-          globalAttrs = attrResponse.data.attributes;
-          globalBrnds = attrResponse.data.brands;
-          minPrice =
-              double.tryParse(attrResponse.data.minPrice) ??
-              extraction.minPrice;
-          maxPrice =
-              double.tryParse(attrResponse.data.maxPrice) ??
-              extraction.maxPrice;
-        } on Object catch (e) {
-          AppLogger.debug('Error fetching global attributes: $e');
+        var globalAttrs = state.globalAttributes;
+        var globalBrnds = state.globalBrands;
+        var minPrice = extraction.minPrice;
+        var maxPrice = extraction.maxPrice;
+
+        if (attrFuture != null) {
+          final attrResponse = await attrFuture;
+          if (cancelToken.isCancelled || isClosed) return;
+          if (attrResponse != null) {
+            globalAttrs = attrResponse.data.attributes;
+            globalBrnds = attrResponse.data.brands;
+            minPrice =
+                double.tryParse(attrResponse.data.minPrice) ??
+                extraction.minPrice;
+            maxPrice =
+                double.tryParse(attrResponse.data.maxPrice) ??
+                extraction.maxPrice;
+          }
+        } else {
+          minPrice = state.minPrice != 0 ? state.minPrice : extraction.minPrice;
+          maxPrice = state.maxPrice != 100000
+              ? state.maxPrice
+              : extraction.maxPrice;
         }
-      } else {
-        minPrice = state.minPrice != 0 ? state.minPrice : extraction.minPrice;
-        maxPrice = state.maxPrice != 100000
-            ? state.maxPrice
-            : extraction.maxPrice;
-      }
 
-      emit(
-        state.copyWith(
-          status: CategoryItemsStatus.success,
-          products: products,
-          currentPage: currentPage,
-          lastPage: lastPage,
-          hasReachedMax: currentPage >= lastPage,
-          availableBrands: _extractBrands(products),
-          availableAttributes: extraction.attributes,
-          globalAttributes: globalAttrs,
-          globalBrands: globalBrnds,
-          minPrice: minPrice,
-          maxPrice: maxPrice,
-        ),
-      );
-    } on Object catch (e) {
-      emit(
-        state.copyWith(
-          status: CategoryItemsStatus.failure,
-          errorMessage: e.toString(),
-        ),
-      );
-    }
+        emit(
+          state.copyWith(
+            status: CategoryItemsStatus.success,
+            products: products,
+            currentPage: currentPage,
+            lastPage: lastPage,
+            hasReachedMax: currentPage >= lastPage,
+            availableBrands: _extractBrands(products),
+            availableAttributes: extraction.attributes,
+            globalAttributes: globalAttrs,
+            globalBrands: globalBrnds,
+            minPrice: minPrice,
+            maxPrice: maxPrice,
+          ),
+        );
+      },
+    );
   }
 
   Future<void> _onLoadMoreRequested(
@@ -160,48 +185,57 @@ class CategoryItemsBloc extends Bloc<CategoryItemsEvent, CategoryItemsState> {
 
     emit(state.copyWith(isLoadingMore: true));
 
-    try {
-      final nextPage = state.currentPage + 1;
+    final cancelToken = _cancelToken;
+    final nextPage = state.currentPage + 1;
 
-      final response = await getCategoryItemsUseCase(
-        fetchType: fetchType,
-        categoryId: categoryId,
-        page: nextPage,
-        perPage: perPage,
-        brandId: fetchType == ItemFetchType.brand
-            ? (brandId ?? state.activeFilter?.brandId)
-            : state.activeFilter?.brandId,
-        attributeIds: state.activeFilter?.attributeIds,
-        minPrice: state.activeFilter?.priceRange?.start,
-        maxPrice: state.activeFilter?.priceRange?.end,
-        sort: _getSortString(state.activeSort),
-      );
+    final result = await getCategoryItemsUseCase(
+      fetchType: fetchType,
+      categoryId: categoryId,
+      page: nextPage,
+      perPage: perPage,
+      brandId: fetchType == ItemFetchType.brand
+          ? (brandId ?? state.activeFilter?.brandId)
+          : state.activeFilter?.brandId,
+      attributeIds: state.activeFilter?.attributeIds,
+      minPrice: state.activeFilter?.priceRange?.start,
+      maxPrice: state.activeFilter?.priceRange?.end,
+      sort: _getSortString(state.activeSort),
+      cancelToken: cancelToken,
+    );
+    if ((cancelToken?.isCancelled ?? false) || isClosed) return;
 
-      final newProducts = response.data?.data ?? [];
-      final updatedProducts = List<CategoryProduct>.from(state.products)
-        ..addAll(newProducts);
-
-      final currentPage = response.data?.currentPage ?? nextPage;
-      final lastPage = response.data?.lastPage ?? state.lastPage;
-
-      final extraction = _extractAttributes(updatedProducts);
-
-      emit(
+    result.fold(
+      (failure) => emit(
         state.copyWith(
-          products: updatedProducts,
-          currentPage: currentPage,
-          lastPage: lastPage,
-          hasReachedMax: currentPage >= lastPage,
           isLoadingMore: false,
-          availableBrands: _extractBrands(updatedProducts),
-          availableAttributes: extraction.attributes,
-          minPrice: extraction.minPrice,
-          maxPrice: extraction.maxPrice,
+          errorMessage: failure.errorMessage,
         ),
-      );
-    } on Object catch (e) {
-      emit(state.copyWith(isLoadingMore: false, errorMessage: e.toString()));
-    }
+      ),
+      (response) {
+        final newProducts = response.data?.data ?? [];
+        final updatedProducts = List<CategoryProduct>.from(state.products)
+          ..addAll(newProducts);
+
+        final currentPage = response.data?.currentPage ?? nextPage;
+        final lastPage = response.data?.lastPage ?? state.lastPage;
+
+        final extraction = _extractAttributes(updatedProducts);
+
+        emit(
+          state.copyWith(
+            products: updatedProducts,
+            currentPage: currentPage,
+            lastPage: lastPage,
+            hasReachedMax: currentPage >= lastPage,
+            isLoadingMore: false,
+            availableBrands: _extractBrands(updatedProducts),
+            availableAttributes: extraction.attributes,
+            minPrice: extraction.minPrice,
+            maxPrice: extraction.maxPrice,
+          ),
+        );
+      },
+    );
   }
 
   void _onFilterApplied(
@@ -306,5 +340,11 @@ class CategoryItemsBloc extends Bloc<CategoryItemsEvent, CategoryItemsState> {
     });
 
     return (attributes: attributes, minPrice: minPrice, maxPrice: maxPrice);
+  }
+
+  @override
+  Future<void> close() {
+    _cancelToken?.cancel('CategoryItemsBloc closed');
+    return super.close();
   }
 }

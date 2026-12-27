@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mousa_store/core/design_system/design_system.dart';
+import 'package:mousa_store/core/utils/context_extensions.dart';
 import 'package:mousa_store/core/widgets/app_carousel_slider.dart';
 import 'package:mousa_store/core/widgets/app_image.dart';
 import 'package:mousa_store/core/widgets/app_page_indicator.dart';
@@ -8,7 +8,9 @@ import 'package:mousa_store/features/home/presentation/bloc/home_bloc.dart';
 import 'package:mousa_store/features/home/presentation/bloc/home_state.dart';
 
 class HomeBannerSliderSection extends StatefulWidget {
-  const HomeBannerSliderSection({super.key});
+  const HomeBannerSliderSection({this.carouselController, super.key});
+
+  final AppCarouselController? carouselController;
 
   @override
   State<HomeBannerSliderSection> createState() =>
@@ -49,11 +51,17 @@ class _HomeBannerSliderSectionState extends State<HomeBannerSliderSection> {
 
       if (state.bannerStatus == RequestStatus.success &&
           state.banners.isNotEmpty) {
+        final isDark = context.theme.brightness == Brightness.dark;
         final banners = state.banners;
+        final dpr = MediaQuery.devicePixelRatioOf(context);
+        final bannerCacheWidth =
+            (MediaQuery.sizeOf(context).width * 0.88 * dpr).round();
+        final bannerCacheHeight = (196 * dpr).round();
         return Column(
           children: [
             const SizedBox(height: 12),
             AppCarouselSlider.items(
+              controller: widget.carouselController,
               height: 196,
               autoPlay: true,
               enlargeCenterPage: true,
@@ -67,7 +75,9 @@ class _HomeBannerSliderSectionState extends State<HomeBannerSliderSection> {
                       margin: const EdgeInsets.symmetric(horizontal: 4),
                       decoration: BoxDecoration(
                         borderRadius: context.radius.lgBorder,
-                        boxShadow: AppShadows.card,
+                        boxShadow: isDark
+                            ? context.shadows.cardDark
+                            : context.shadows.card,
                       ),
                       child: ClipRRect(
                         borderRadius: context.radius.lgBorder,
@@ -76,6 +86,8 @@ class _HomeBannerSliderSectionState extends State<HomeBannerSliderSection> {
                           children: [
                             AppImage(
                               image: banner.imagePath,
+                              cacheWidth: bannerCacheWidth,
+                              cacheHeight: bannerCacheHeight,
                               placeholder: (_, _) =>
                                   ColoredBox(color: context.colors.surface),
                               errorWidget: (_, _, _) => ColoredBox(
@@ -109,7 +121,7 @@ class _HomeBannerSliderSectionState extends State<HomeBannerSliderSection> {
                               bottom: 0,
                               child: Container(
                                 width: 4,
-                                color: AppColorTokens.accent,
+                                color: context.colors.accent,
                               ),
                             ),
                             // Text content
@@ -164,8 +176,8 @@ class _HomeBannerSliderSectionState extends State<HomeBannerSliderSection> {
                   dotHeight: 5,
                   dotWidth: 5,
                   spacing: 4,
-                  activeDotColor: AppColorTokens.accent,
-                  dotColor: AppColorTokens.accent.withValues(alpha: 0.25),
+                  activeDotColor: context.colors.accent,
+                  dotColor: context.colors.accent.withValues(alpha: 0.25),
                 ),
               ),
             ),

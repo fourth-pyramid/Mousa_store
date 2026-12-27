@@ -2,13 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mousa_store/core/di/locator.dart';
-import 'package:mousa_store/core/service/cache_helper.dart';
 import 'package:mousa_store/core/service/dio_helper.dart';
-import 'package:mousa_store/features/cart/presentation/bloc/cart_bloc.dart';
-import 'package:mousa_store/features/favorites/presentation/bloc/favorite_bloc.dart';
-import 'package:mousa_store/features/home/presentation/bloc/home_bloc.dart';
-import 'package:mousa_store/features/home/presentation/bloc/home_event.dart';
 import 'package:mousa_store/features/setting_profile/presentation/bloc/language_event.dart';
 import 'package:mousa_store/features/setting_profile/presentation/bloc/language_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -56,19 +50,6 @@ class LanguageBloc extends Bloc<LanguageEvent, LanguageState> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_key, event.locale.languageCode);
     DioHelper.setLanguage(event.locale.languageCode);
-
-    if (CacheHelper.getToken() != null) {
-      if (getIt.isRegistered<FavoriteBloc>()) {
-        getIt<FavoriteBloc>().add(const FavoritesFetchRequested());
-      }
-      if (getIt.isRegistered<CartBloc>()) {
-        getIt<CartBloc>().add(const CartFetchRequested());
-      }
-    }
-
-    if (getIt.isRegistered<HomeBloc>()) {
-      getIt<HomeBloc>().add(const HomeAllDataRequested());
-    }
     emit(state.copyWith(locale: event.locale));
   }
 }

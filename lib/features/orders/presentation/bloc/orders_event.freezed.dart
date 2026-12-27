@@ -56,12 +56,16 @@ extension OrdersEventPatterns on OrdersEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( OrdersFetchRequested value)?  fetchRequested,TResult Function( OrdersSearchQueryChanged value)?  searchQueryChanged,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( OrdersFetchRequested value)?  fetchRequested,TResult Function( OrdersSearchQueryChanged value)?  searchQueryChanged,TResult Function( OrdersFilterChanged value)?  filterChanged,TResult Function( OrdersFiltersCleared value)?  filtersCleared,TResult Function( OrdersTrackRequested value)?  trackRequested,TResult Function( OrdersTrackReset value)?  trackReset,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case OrdersFetchRequested() when fetchRequested != null:
 return fetchRequested(_that);case OrdersSearchQueryChanged() when searchQueryChanged != null:
-return searchQueryChanged(_that);case _:
+return searchQueryChanged(_that);case OrdersFilterChanged() when filterChanged != null:
+return filterChanged(_that);case OrdersFiltersCleared() when filtersCleared != null:
+return filtersCleared(_that);case OrdersTrackRequested() when trackRequested != null:
+return trackRequested(_that);case OrdersTrackReset() when trackReset != null:
+return trackReset(_that);case _:
   return orElse();
 
 }
@@ -79,12 +83,16 @@ return searchQueryChanged(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( OrdersFetchRequested value)  fetchRequested,required TResult Function( OrdersSearchQueryChanged value)  searchQueryChanged,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( OrdersFetchRequested value)  fetchRequested,required TResult Function( OrdersSearchQueryChanged value)  searchQueryChanged,required TResult Function( OrdersFilterChanged value)  filterChanged,required TResult Function( OrdersFiltersCleared value)  filtersCleared,required TResult Function( OrdersTrackRequested value)  trackRequested,required TResult Function( OrdersTrackReset value)  trackReset,}){
 final _that = this;
 switch (_that) {
 case OrdersFetchRequested():
 return fetchRequested(_that);case OrdersSearchQueryChanged():
-return searchQueryChanged(_that);}
+return searchQueryChanged(_that);case OrdersFilterChanged():
+return filterChanged(_that);case OrdersFiltersCleared():
+return filtersCleared(_that);case OrdersTrackRequested():
+return trackRequested(_that);case OrdersTrackReset():
+return trackReset(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -98,12 +106,16 @@ return searchQueryChanged(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( OrdersFetchRequested value)?  fetchRequested,TResult? Function( OrdersSearchQueryChanged value)?  searchQueryChanged,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( OrdersFetchRequested value)?  fetchRequested,TResult? Function( OrdersSearchQueryChanged value)?  searchQueryChanged,TResult? Function( OrdersFilterChanged value)?  filterChanged,TResult? Function( OrdersFiltersCleared value)?  filtersCleared,TResult? Function( OrdersTrackRequested value)?  trackRequested,TResult? Function( OrdersTrackReset value)?  trackReset,}){
 final _that = this;
 switch (_that) {
 case OrdersFetchRequested() when fetchRequested != null:
 return fetchRequested(_that);case OrdersSearchQueryChanged() when searchQueryChanged != null:
-return searchQueryChanged(_that);case _:
+return searchQueryChanged(_that);case OrdersFilterChanged() when filterChanged != null:
+return filterChanged(_that);case OrdersFiltersCleared() when filtersCleared != null:
+return filtersCleared(_that);case OrdersTrackRequested() when trackRequested != null:
+return trackRequested(_that);case OrdersTrackReset() when trackReset != null:
+return trackReset(_that);case _:
   return null;
 
 }
@@ -120,11 +132,15 @@ return searchQueryChanged(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  fetchRequested,TResult Function( String query)?  searchQueryChanged,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  fetchRequested,TResult Function( String query)?  searchQueryChanged,TResult Function( OrderStatusFilter filter)?  filterChanged,TResult Function()?  filtersCleared,TResult Function( String orderNumber,  String? contact)?  trackRequested,TResult Function()?  trackReset,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case OrdersFetchRequested() when fetchRequested != null:
 return fetchRequested();case OrdersSearchQueryChanged() when searchQueryChanged != null:
-return searchQueryChanged(_that.query);case _:
+return searchQueryChanged(_that.query);case OrdersFilterChanged() when filterChanged != null:
+return filterChanged(_that.filter);case OrdersFiltersCleared() when filtersCleared != null:
+return filtersCleared();case OrdersTrackRequested() when trackRequested != null:
+return trackRequested(_that.orderNumber,_that.contact);case OrdersTrackReset() when trackReset != null:
+return trackReset();case _:
   return orElse();
 
 }
@@ -142,11 +158,15 @@ return searchQueryChanged(_that.query);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  fetchRequested,required TResult Function( String query)  searchQueryChanged,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  fetchRequested,required TResult Function( String query)  searchQueryChanged,required TResult Function( OrderStatusFilter filter)  filterChanged,required TResult Function()  filtersCleared,required TResult Function( String orderNumber,  String? contact)  trackRequested,required TResult Function()  trackReset,}) {final _that = this;
 switch (_that) {
 case OrdersFetchRequested():
 return fetchRequested();case OrdersSearchQueryChanged():
-return searchQueryChanged(_that.query);}
+return searchQueryChanged(_that.query);case OrdersFilterChanged():
+return filterChanged(_that.filter);case OrdersFiltersCleared():
+return filtersCleared();case OrdersTrackRequested():
+return trackRequested(_that.orderNumber,_that.contact);case OrdersTrackReset():
+return trackReset();}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -160,11 +180,15 @@ return searchQueryChanged(_that.query);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  fetchRequested,TResult? Function( String query)?  searchQueryChanged,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  fetchRequested,TResult? Function( String query)?  searchQueryChanged,TResult? Function( OrderStatusFilter filter)?  filterChanged,TResult? Function()?  filtersCleared,TResult? Function( String orderNumber,  String? contact)?  trackRequested,TResult? Function()?  trackReset,}) {final _that = this;
 switch (_that) {
 case OrdersFetchRequested() when fetchRequested != null:
 return fetchRequested();case OrdersSearchQueryChanged() when searchQueryChanged != null:
-return searchQueryChanged(_that.query);case _:
+return searchQueryChanged(_that.query);case OrdersFilterChanged() when filterChanged != null:
+return filterChanged(_that.filter);case OrdersFiltersCleared() when filtersCleared != null:
+return filtersCleared();case OrdersTrackRequested() when trackRequested != null:
+return trackRequested(_that.orderNumber,_that.contact);case OrdersTrackReset() when trackReset != null:
+return trackReset();case _:
   return null;
 
 }
@@ -271,5 +295,207 @@ as String,
 
 
 }
+
+/// @nodoc
+
+
+class OrdersFilterChanged implements OrdersEvent {
+  const OrdersFilterChanged(this.filter);
+  
+
+ final  OrderStatusFilter filter;
+
+/// Create a copy of OrdersEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$OrdersFilterChangedCopyWith<OrdersFilterChanged> get copyWith => _$OrdersFilterChangedCopyWithImpl<OrdersFilterChanged>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is OrdersFilterChanged&&(identical(other.filter, filter) || other.filter == filter));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,filter);
+}
+
+@override
+String toString() {
+    return 'OrdersEvent.filterChanged(filter: $filter)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $OrdersFilterChangedCopyWith<$Res> implements $OrdersEventCopyWith<$Res> {
+  factory $OrdersFilterChangedCopyWith(OrdersFilterChanged value, $Res Function(OrdersFilterChanged) _then) = _$OrdersFilterChangedCopyWithImpl;
+@useResult
+$Res call({
+ OrderStatusFilter filter
+});
+
+
+
+
+}
+/// @nodoc
+class _$OrdersFilterChangedCopyWithImpl<$Res>
+    implements $OrdersFilterChangedCopyWith<$Res> {
+  _$OrdersFilterChangedCopyWithImpl(this._self, this._then);
+
+  final OrdersFilterChanged _self;
+  final $Res Function(OrdersFilterChanged) _then;
+
+/// Create a copy of OrdersEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? filter = null,}) {
+  return _then(OrdersFilterChanged(
+null == filter ? _self.filter : filter // ignore: cast_nullable_to_non_nullable
+as OrderStatusFilter,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class OrdersFiltersCleared implements OrdersEvent {
+  const OrdersFiltersCleared();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is OrdersFiltersCleared);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'OrdersEvent.filtersCleared()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class OrdersTrackRequested implements OrdersEvent {
+  const OrdersTrackRequested({required this.orderNumber, this.contact});
+  
+
+ final  String orderNumber;
+ final  String? contact;
+
+/// Create a copy of OrdersEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$OrdersTrackRequestedCopyWith<OrdersTrackRequested> get copyWith => _$OrdersTrackRequestedCopyWithImpl<OrdersTrackRequested>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is OrdersTrackRequested&&(identical(other.orderNumber, orderNumber) || other.orderNumber == orderNumber)&&(identical(other.contact, contact) || other.contact == contact));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,orderNumber,contact);
+}
+
+@override
+String toString() {
+    return 'OrdersEvent.trackRequested(orderNumber: $orderNumber, contact: $contact)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $OrdersTrackRequestedCopyWith<$Res> implements $OrdersEventCopyWith<$Res> {
+  factory $OrdersTrackRequestedCopyWith(OrdersTrackRequested value, $Res Function(OrdersTrackRequested) _then) = _$OrdersTrackRequestedCopyWithImpl;
+@useResult
+$Res call({
+ String orderNumber, String? contact
+});
+
+
+
+
+}
+/// @nodoc
+class _$OrdersTrackRequestedCopyWithImpl<$Res>
+    implements $OrdersTrackRequestedCopyWith<$Res> {
+  _$OrdersTrackRequestedCopyWithImpl(this._self, this._then);
+
+  final OrdersTrackRequested _self;
+  final $Res Function(OrdersTrackRequested) _then;
+
+/// Create a copy of OrdersEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? orderNumber = null,Object? contact = freezed,}) {
+  return _then(OrdersTrackRequested(
+orderNumber: null == orderNumber ? _self.orderNumber : orderNumber // ignore: cast_nullable_to_non_nullable
+as String,contact: freezed == contact ? _self.contact : contact // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class OrdersTrackReset implements OrdersEvent {
+  const OrdersTrackReset();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is OrdersTrackReset);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'OrdersEvent.trackReset()';
+}
+
+
+}
+
+
+
 
 // dart format on

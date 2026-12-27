@@ -1,5 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:mousa_store/features/category_items/data/models/attribute_model.dart';
 import 'package:mousa_store/features/category_items/data/models/category_items_response/category_items_data.dart';
@@ -66,13 +67,20 @@ void main() {
             minPrice: any(named: 'minPrice'),
             maxPrice: any(named: 'maxPrice'),
             sort: any(named: 'sort'),
+            cancelToken: any(named: 'cancelToken'),
           ),
-        ).thenAnswer((_) async => sampleResponse);
-        when(() => mockGetGlobalAttributesUseCase()).thenAnswer(
-          (_) async => AttributeResponse(
-            success: true,
-            message: 'success',
-            data: AttributeResponseData.empty(),
+        ).thenAnswer((_) async => Right(sampleResponse));
+        when(
+          () => mockGetGlobalAttributesUseCase(
+            cancelToken: any(named: 'cancelToken'),
+          ),
+        ).thenAnswer(
+          (_) async => Right(
+            AttributeResponse(
+              success: true,
+              message: 'success',
+              data: AttributeResponseData.empty(),
+            ),
           ),
         );
         return CategoryItemsBloc(

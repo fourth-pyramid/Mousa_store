@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mousa_store/core/di/locator.dart';
 import 'package:mousa_store/core/utils/screen_utils.dart';
@@ -12,8 +13,13 @@ import 'package:mousa_store/features/auth/presentation/widgets/signup_form.dart'
 typedef AuthView = AuthPage;
 
 class AuthPage extends StatefulWidget {
-  const AuthPage({super.key, this.startWithLogin = true});
+  const AuthPage({
+    super.key,
+    this.startWithLogin = true,
+    this.returnOnSuccess = false,
+  });
   final bool startWithLogin;
+  final bool returnOnSuccess;
 
   @override
   State<AuthPage> createState() => _AuthPageState();
@@ -46,11 +52,29 @@ class _AuthPageState extends State<AuthPage> {
         valueListenable: _isLoginNotifier,
         builder: (context, isLogin, _) => Column(
           children: [
-            AuthHeader(
-              isLogin: isLogin,
-              onTabChanged: ({required isLogin}) {
-                _isLoginNotifier.value = isLogin;
-              },
+            Stack(
+              children: [
+                AuthHeader(
+                  isLogin: isLogin,
+                  onTabChanged: ({required isLogin}) {
+                    _isLoginNotifier.value = isLogin;
+                  },
+                ),
+                if (widget.returnOnSuccess || context.canPop())
+                  PositionedDirectional(
+                    top: MediaQuery.paddingOf(context).top + 6,
+                    start: 8,
+                    child: IconButton(
+                      icon: const Icon(
+                        Icons.arrow_back_ios_new_rounded,
+                        color: Colors.white,
+                      ),
+                      onPressed: () {
+                        if (context.canPop()) context.pop();
+                      },
+                    ),
+                  ),
+              ],
             ),
             MultiBlocProvider(
               providers: [
@@ -60,7 +84,9 @@ class _AuthPageState extends State<AuthPage> {
               child: Expanded(
                 child: ResponsiveConstrainedBox(
                   maxWidth: AppBreakpoints.maxFormWidth,
-                  child: isLogin ? const LoginForm() : const SignupForm(),
+                  child: isLogin
+                      ? LoginForm(returnOnSuccess: widget.returnOnSuccess)
+                      : SignupForm(returnOnSuccess: widget.returnOnSuccess),
                 ),
               ),
             ),

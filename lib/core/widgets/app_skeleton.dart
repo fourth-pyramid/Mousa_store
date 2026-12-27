@@ -56,30 +56,3 @@ class AppSkeletonCard extends StatelessWidget {
     ),
   );
 }
-
-class AppSkeletonGrid extends StatelessWidget {
-  const AppSkeletonGrid({super.key, this.itemCount = 6});
-
-  final int itemCount;
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) {
-      final crossAxisCount = (constraints.maxWidth / 160).floor().clamp(2, 4);
-
-      return GridView.builder(
-        padding: EdgeInsets.all(context.spacing.screenPadding),
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: crossAxisCount,
-          mainAxisSpacing: context.spacing.cardGap,
-          crossAxisSpacing: context.spacing.cardGap,
-          childAspectRatio: 0.74,
-        ),
-        itemCount: itemCount,
-        itemBuilder: (context, index) => const AppSkeletonCard(),
-      );
-    },
-  );
-}

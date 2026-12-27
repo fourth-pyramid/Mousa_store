@@ -155,7 +155,11 @@ class _AppCarouselSliderState extends State<AppCarouselSlider>
   bool _isAnimating = false;
   late int _currentPage;
 
-  static const int _infiniteMultiplier = 10000;
+  // Keep the virtual starting index small (~100) so `scrollOffset` stays well
+  // below ~1e5. Larger offsets (e.g. 10_000 * itemCount) push IEEE-754 double
+  // ULP past Flutter's `precisionErrorTolerance` (1e-10), triggering
+  // RenderSliverFixedExtentBoxAdaptor assertions during performLayout().
+  static const int _infiniteBaseOffset = 100;
 
   bool get _isInfinite => widget.enableInfiniteScroll && widget.itemCount > 1;
 
@@ -166,8 +170,10 @@ class _AppCarouselSliderState extends State<AppCarouselSlider>
         (widget.itemCount - 1).clamp(0, double.infinity).toInt(),
       );
     }
-    final middle = (_infiniteMultiplier * widget.itemCount) ~/ 2;
-    return middle - (middle % widget.itemCount) + widget.initialPage;
+    final base = _infiniteBaseOffset >= widget.itemCount
+        ? _infiniteBaseOffset - (_infiniteBaseOffset % widget.itemCount)
+        : widget.itemCount * 2;
+    return base + widget.initialPage;
   }
 
   int _toLogicalIndex(int virtualIndex) {
@@ -393,7 +399,9 @@ class _AppCarouselSliderState extends State<AppCarouselSlider>
 
             return Transform.scale(scale: scale, child: child);
           },
-          child: widget.itemBuilder(context, logicalIndex, virtualIndex),
+          child: RepaintBoundary(
+            child: widget.itemBuilder(context, logicalIndex, virtualIndex),
+          ),
         );
       },
     );

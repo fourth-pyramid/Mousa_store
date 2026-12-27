@@ -1,14 +1,17 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mousa_store/core/utils/event_transformers.dart';
+import 'package:mousa_store/features/notification/data/datasources/push_notification_service.dart';
 import 'package:mousa_store/features/notification/data/models/notification_model.dart';
 import 'package:mousa_store/features/notification/domain/usecases/get_notifications_use_case.dart';
 import 'package:mousa_store/features/notification/presentation/bloc/notification_event.dart';
 import 'package:mousa_store/features/notification/presentation/bloc/notification_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
+final class NotificationBloc
+    extends Bloc<NotificationEvent, NotificationState> {
   NotificationBloc({required GetNotificationsUseCase getNotificationsUseCase})
     : _getNotificationsUseCase = getNotificationsUseCase,
       super(const NotificationState()) {
@@ -19,11 +22,18 @@ class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
     );
     on<NotificationFilterChanged>(_onNotificationFilterChanged);
     on<NotificationMarkReadRequested>(_onNotificationMarkReadRequested);
+    on<NotificationForegroundReceived>(_onForegroundReceived);
+
+    _foregroundSub = PushNotificationService.onForegroundMessage.listen(
+      (notification) => add(NotificationForegroundReceived(notification)),
+    );
 
     unawaited(_loadReadNotifications());
   }
 
   final GetNotificationsUseCase _getNotificationsUseCase;
+  StreamSubscription<NotificationModel>? _foregroundSub;
+  CancelToken? _cancelToken;
   bool _isFetching = false;
   final Set<int> _readNotificationIds = {};
   static const String _readNotificationsKey = 'read_notifications';
@@ -55,26 +65,34 @@ class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
     if (_isFetching) return;
     _isFetching = true;
 
+    _cancelToken?.cancel('Cancelled by a newer notifications request');
+    final cancelToken = CancelToken();
+    _cancelToken = cancelToken;
+
     emit(state.copyWith(status: NotificationStatus.loading, currentPage: 1));
 
     try {
       final result = await _getNotificationsUseCase(
         ordersOnly: state.selectedIndex == 1,
+        cancelToken: cancelToken,
       );
-      emit(
-        _createSuccessState(
-          notifications: result.notifications,
-          index: state.selectedIndex,
-          currentPage: result.currentPage,
-          lastPage: result.lastPage,
-          total: result.total,
+      if (cancelToken.isCancelled || isClosed) return;
+
+      result.fold(
+        (failure) => emit(
+          state.copyWith(
+            status: NotificationStatus.failure,
+            errorMessage: failure.errorMessage,
+          ),
         ),
-      );
-    } on Object catch (e) {
-      emit(
-        state.copyWith(
-          status: NotificationStatus.failure,
-          errorMessage: e.toString(),
+        (pageData) => emit(
+          _createSuccessState(
+            notifications: pageData.notifications,
+            index: state.selectedIndex,
+            currentPage: pageData.currentPage,
+            lastPage: pageData.lastPage,
+            total: pageData.total,
+          ),
         ),
       );
     } finally {
@@ -96,23 +114,28 @@ class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
       final result = await _getNotificationsUseCase(
         page: nextPage,
         ordersOnly: state.selectedIndex == 1,
+        cancelToken: _cancelToken,
       );
+      if (isClosed) return;
 
-      final updatedNotifications = List<NotificationModel>.from(
-        state.notifications,
-      )..addAll(result.notifications);
+      result.fold(
+        (_) => emit(state.copyWith(isFetchingMore: false)),
+        (pageData) {
+          final updatedNotifications = List<NotificationModel>.from(
+            state.notifications,
+          )..addAll(pageData.notifications);
 
-      emit(
-        _createSuccessState(
-          notifications: updatedNotifications,
-          index: state.selectedIndex,
-          currentPage: result.currentPage,
-          lastPage: result.lastPage,
-          total: result.total,
-        ),
+          emit(
+            _createSuccessState(
+              notifications: updatedNotifications,
+              index: state.selectedIndex,
+              currentPage: pageData.currentPage,
+              lastPage: pageData.lastPage,
+              total: pageData.total,
+            ),
+          );
+        },
       );
-    } on Object catch (_) {
-      emit(state.copyWith(isFetchingMore: false));
     } finally {
       _isFetching = false;
     }
@@ -151,6 +174,35 @@ class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
         unreadCount: unreadCount,
       ),
     );
+  }
+
+  void _onForegroundReceived(
+    NotificationForegroundReceived event,
+    Emitter<NotificationState> emit,
+  ) {
+    final alreadyExists = state.notifications.any(
+      (n) => n.id == event.notification.id,
+    );
+    if (alreadyExists) return;
+
+    final updated = [event.notification, ...state.notifications];
+    final newTotal = state.total > 0 ? state.total + 1 : updated.length;
+    emit(
+      _createSuccessState(
+        notifications: updated,
+        index: state.selectedIndex,
+        currentPage: state.currentPage,
+        lastPage: state.lastPage,
+        total: newTotal,
+      ),
+    );
+  }
+
+  @override
+  Future<void> close() async {
+    _cancelToken?.cancel('NotificationBloc closed');
+    await _foregroundSub?.cancel();
+    return super.close();
   }
 
   NotificationState _createSuccessState({

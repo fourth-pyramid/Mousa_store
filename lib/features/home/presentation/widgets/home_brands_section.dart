@@ -1,18 +1,15 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mousa_store/core/di/service_locator.dart';
+import 'package:mousa_store/core/routing/app_routes.dart';
 import 'package:mousa_store/core/utils/context_extensions.dart';
-import 'package:mousa_store/core/utils/navigation_helper.dart';
 import 'package:mousa_store/core/widgets/app_image.dart';
 import 'package:mousa_store/core/widgets/app_section_header.dart';
 import 'package:mousa_store/core/widgets/app_shimmer.dart';
 import 'package:mousa_store/features/brands/domain/entities/brand.dart';
-import 'package:mousa_store/features/brands/presentation/bloc/brand_bloc.dart';
-import 'package:mousa_store/features/brands/presentation/pages/brands_view.dart';
 import 'package:mousa_store/features/category_items/domain/entities/item_fetch_type.dart';
-import 'package:mousa_store/features/category_items/presentation/pages/category_items_view.dart';
 import 'package:mousa_store/features/home/presentation/bloc/home_bloc.dart';
 import 'package:mousa_store/features/home/presentation/bloc/home_state.dart';
 
@@ -37,15 +34,7 @@ class HomeBrandsSection extends StatelessWidget {
             title: context.l10n.all_brands_text,
             actionLabel: context.l10n.view_all_text,
             onActionTap: () {
-              unawaited(
-                navigateWithTransition<void>(
-                  context,
-                  BlocProvider(
-                    create: (_) => getIt<BrandBloc>(),
-                    child: const BrandsView(),
-                  ),
-                ),
-              );
+              unawaited(context.push(AppRoutes.brands));
             },
           ),
           const SizedBox(height: 12),
@@ -57,6 +46,7 @@ class HomeBrandsSection extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     scrollDirection: Axis.horizontal,
                     itemCount: state.brands.length,
+                    addAutomaticKeepAlives: false,
                     separatorBuilder: (_, _) => const SizedBox(width: 12),
                     itemBuilder: (context, index) {
                       final brand = state.brands[index];
@@ -113,44 +103,47 @@ class _HomeBrandCard extends StatelessWidget {
   final Brand brand;
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
-    onTap: () {
-      unawaited(
-        navigateWithTransition<void>(
-          context,
-          CategoryItemsView(
-            fetchType: ItemFetchType.brand,
-            brandName: brand.name,
-            brandId: brand.id,
-          ),
-        ),
-      );
-    },
-    child: SizedBox(
-      width: 72,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              color: context.colors.surface,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(
-                color: context.colors.border.withValues(alpha: 0.8),
-                width: 1.2,
+  Widget build(BuildContext context) {
+    final isDark = context.theme.brightness == Brightness.dark;
+    return Semantics(
+      button: true,
+      label: brand.name,
+      child: GestureDetector(
+        onTap: () {
+          unawaited(
+            context.push(
+              AppRoutes.categoryItems,
+              extra: CategoryItemsArgs(
+                fetchType: ItemFetchType.brand,
+                brandName: brand.name,
+                brandId: brand.id,
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: context.colors.textPrimary.withValues(alpha: 0.04),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                ),
-              ],
             ),
+          );
+        },
+        child: SizedBox(
+          width: 72,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 64,
+                height: 64,
+                decoration: BoxDecoration(
+                  color: context.colors.surface,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(
+                    color: context.colors.border.withValues(alpha: 0.8),
+                    width: 1.2,
+                  ),
+                  boxShadow: isDark
+                      ? context.shadows.cardDark
+                      : context.shadows.subtle,
+                ),
             child: AppImage(
               image: brand.imagePath,
+              width: 64,
+              height: 64,
               borderRadius: BorderRadius.circular(16),
               placeholder: (_, _) =>
                   ColoredBox(color: context.colors.surfaceStrong),
@@ -179,5 +172,7 @@ class _HomeBrandCard extends StatelessWidget {
         ],
       ),
     ),
+  ),
   );
+  }
 }

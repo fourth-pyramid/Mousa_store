@@ -15,6 +15,7 @@ class AppGridCard extends StatelessWidget {
     this.priceLabel,
     this.discountLabel,
     this.favoriteButton,
+    this.quickAddButton,
     this.description,
     this.imageFit = BoxFit.cover,
     super.key,
@@ -29,6 +30,7 @@ class AppGridCard extends StatelessWidget {
   final String? priceLabel;
   final String? discountLabel;
   final Widget? favoriteButton;
+  final Widget? quickAddButton;
   final String? description;
   final BoxFit imageFit;
 
@@ -37,6 +39,9 @@ class AppGridCard extends StatelessWidget {
     final numPrice = price != null ? num.tryParse(price!) : null;
     final numOldPrice = oldPrice != null ? num.tryParse(oldPrice!) : null;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final approxCacheWidth = (MediaQuery.sizeOf(context).width / 2 * dpr)
+        .round();
 
     return GestureDetector(
       onTap: onTap,
@@ -64,6 +69,7 @@ class AppGridCard extends StatelessWidget {
                         child: AppImage(
                           image: image,
                           fit: imageFit,
+                          cacheWidth: approxCacheWidth,
                           errorWidget: (_, _, _) => Center(
                             child: Icon(
                               Icons.image_outlined,
@@ -141,16 +147,29 @@ class AppGridCard extends StatelessWidget {
                         fontWeight: FontWeight.w500,
                       ),
                     ),
-                    if (numPrice != null) ...[
+                    if (numPrice != null || quickAddButton != null) ...[
                       const SizedBox(height: 4),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: AlignmentDirectional.centerStart,
-                        child: AppPrice(
-                          price: numPrice,
-                          originalPrice: numOldPrice,
-                          currency: priceLabel ?? 'EGP',
-                        ),
+                      Row(
+                        children: [
+                          if (numPrice != null)
+                            Expanded(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: AlignmentDirectional.centerStart,
+                                child: AppPrice(
+                                  price: numPrice,
+                                  originalPrice: numOldPrice,
+                                  currency: priceLabel ?? 'EGP',
+                                ),
+                              ),
+                            )
+                          else
+                            const Spacer(),
+                          if (quickAddButton != null) ...[
+                            const SizedBox(width: 6),
+                            quickAddButton!,
+                          ],
+                        ],
                       ),
                     ],
                   ],

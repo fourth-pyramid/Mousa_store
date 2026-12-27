@@ -1,6 +1,8 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:mousa_store/core/errors/failures.dart';
 import 'package:mousa_store/features/orders/data/models/order_details_model.dart';
 import 'package:mousa_store/features/orders/domain/usecases/orders_use_cases.dart';
 import 'package:mousa_store/features/orders/presentation/bloc/order_details_bloc.dart';
@@ -46,8 +48,11 @@ void main() {
       'OrderDetailsFetchRequested emits [loading, success] with order details',
       build: () {
         when(
-          () => mockGetOrderDetailsUseCase(100),
-        ).thenAnswer((_) async => sampleDetails);
+          () => mockGetOrderDetailsUseCase(
+            100,
+            cancelToken: any(named: 'cancelToken'),
+          ),
+        ).thenAnswer((_) async => Right(sampleDetails));
         return OrderDetailsBloc(
           getOrderDetailsUseCase: mockGetOrderDetailsUseCase,
         );
@@ -66,8 +71,13 @@ void main() {
       'OrderDetailsFetchRequested emits [loading, failure] when error occurs',
       build: () {
         when(
-          () => mockGetOrderDetailsUseCase(100),
-        ).thenThrow(Exception('Order not found'));
+          () => mockGetOrderDetailsUseCase(
+            100,
+            cancelToken: any(named: 'cancelToken'),
+          ),
+        ).thenAnswer(
+          (_) async => const Left(Failure.server('Order not found')),
+        );
         return OrderDetailsBloc(
           getOrderDetailsUseCase: mockGetOrderDetailsUseCase,
         );
@@ -77,7 +87,7 @@ void main() {
         const OrderDetailsState(status: OrderDetailsStatus.loading),
         const OrderDetailsState(
           status: OrderDetailsStatus.failure,
-          errorMessage: 'Exception: Order not found',
+          errorMessage: 'Order not found',
         ),
       ],
     );

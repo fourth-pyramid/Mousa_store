@@ -5,6 +5,7 @@ import 'package:mousa_store/core/di/locator.dart';
 import 'package:mousa_store/core/main/app_initializer.dart';
 import 'package:mousa_store/core/service/cache_helper.dart';
 import 'package:mousa_store/core/service/dio_helper.dart';
+import 'package:mousa_store/core/service/internet_connection_service.dart';
 import 'package:mousa_store/features/setting_profile/presentation/bloc/language_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -63,6 +64,34 @@ void main() {
         expect(
           getIt<LanguageBloc>().state.locale,
           equals(const Locale('en')),
+        );
+      },
+    );
+
+    test(
+      'deferSecureStorage keeps InternetConnectionService lazy and hydrates token after init',
+      () async {
+        FlutterSecureStorage.setMockInitialValues({
+          'access_token': 'async-token',
+        });
+        SharedPreferences.setMockInitialValues({
+          'is_first_open': false,
+          'appLanguage': 'ar',
+        });
+        final prefs = await SharedPreferences.getInstance();
+
+        final result = await AppInitializer(
+          prefs,
+        ).initialize(deferSecureStorage: true);
+
+        expect(result.isFirstOpen, isFalse);
+        expect(getIt.isRegistered<InternetConnectionService>(), isTrue);
+
+        await CacheHelper.ensureSecureStorageLoaded();
+        expect(CacheHelper.getToken(), equals('async-token'));
+        expect(
+          DioHelper.dio.options.headers['Authorization'],
+          equals('Bearer async-token'),
         );
       },
     );

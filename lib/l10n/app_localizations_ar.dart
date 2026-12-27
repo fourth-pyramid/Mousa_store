@@ -423,7 +423,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get logout_confirmation_message_shure_text => 'هل أنت متأكد من تسجيل الخروج؟';
 
   @override
-  String get offers_discount_text => 'الخصومات و العروض';
+  String get offers_discount_text => 'خصم العروض';
 
   @override
   String get all_products_text => 'كل المنتجات';
@@ -941,4 +941,192 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get filters_applied_text => 'محدد';
+
+  @override
+  String get terms_and_conditions_text => 'الشروط والأحكام';
+
+  @override
+  String get and_separator_text => ' و ';
+
+  @override
+  String get currently_out_of_stock_text => 'غير متوفر حالياً';
+
+  @override
+  String get view_all_details_text => 'عرض كل التفاصيل';
+
+  @override
+  String get order_confirmation_text => 'تأكيد الطلب';
+
+  @override
+  String get copy_order_number_text => 'نسخ رقم الطلب';
+
+  @override
+  String get copy_code_text => 'نسخ الكود';
+
+  @override
+  String get create_account_text => 'إنشاء حساب';
+
+  @override
+  String get track_order_text => 'تتبع الطلب';
+
+  @override
+  String get track_your_order_text => 'تتبع طلبك';
+
+  @override
+  String get order_step_completed_text => 'مكتمل';
+
+  @override
+  String get order_step_current_text => 'الحالة الحالية';
+
+  @override
+  String get order_step_cancelled_text => 'تم الإلغاء';
+
+  @override
+  String get order_step_upcoming_text => 'لم يبدأ بعد';
+
+  @override
+  String get order_status_pending_text => 'قيد الانتظار';
+
+  @override
+  String get order_status_paid_text => 'مدفوع';
+
+  @override
+  String get order_status_unpaid_text => 'غير مدفوع';
+
+  @override
+  String get order_status_confirmed_text => 'تم التأكيد';
+
+  @override
+  String get order_status_processing_text => 'قيد التجهيز';
+
+  @override
+  String get order_status_shipped_text => 'تم الشحن';
+
+  @override
+  String get order_status_delivered_text => 'تم التوصيل';
+
+  @override
+  String get order_status_completed_text => 'مكتمل';
+
+  @override
+  String get order_status_cancelled_text => 'ملغي';
+
+  @override
+  String get order_status_failed_text => 'فشل الدفع';
+
+  @override
+  String get order_status_refunded_text => 'مسترجع';
+
+  @override
+  String get order_cancelled_banner_text => 'تم إلغاء هذا الطلب';
+
+  @override
+  String get order_items_text => 'المنتجات';
+
+  @override
+  String get order_number_copied_text => 'تم نسخ رقم الطلب';
+
+  @override
+  String items_count_label(int count) {
+    return '$count منتج';
+  }
+
+  @override
+  String get payment_status_text => 'حالة الدفع';
+
+  @override
+  String get payment_method_text => 'طريقة الدفع';
+
+  @override
+  String get coupon_code_text => 'كود الخصم';
+
+  @override
+  String get tax_text => 'الضريبة';
+
+  @override
+  String get failed_to_load_addresses_text => 'تعذر تحميل العناوين المحفوظة';
+
+  @override
+  String get email_optional_text => 'البريد الإلكتروني (اختياري)';
+
+  @override
+  String get promo_code_text => 'كود الخصم';
+
+  @override
+  String get enter_coupon_code_text => 'أدخل كود الخصم';
+
+  @override
+  String get remove_text => 'إزالة';
+
+  @override
+  String get coupon_discount_text => 'خصم الكوبون';
+
+  @override
+  String get return_policy_text => 'سياسة الاسترجاع';
+
+  @override
+  String get shipping_policy_text => 'سياسة الشحن';
+
+  @override
+  String get consumer_protection_text => 'حماية المستهلك';
+
+  @override
+  String get orders_from_this_device_text => 'طلباتك من هذا الجهاز';
+
+  @override
+  String get track_order_any_device_title => 'تتبّع طلبك من أي جهاز';
+
+  @override
+  String get track_order_any_device_subtitle => 'أدخل رقم الطلب، مع رقم الهاتف أو البريد الإلكتروني للطلبات من جهاز آخر.';
+
+  @override
+  String get enter_order_number_validation_text => 'يرجى إدخال رقم الطلب';
+
+  @override
+  String get track_contact_optional_label => 'رقم الهاتف أو البريد الإلكتروني (اختياري لنفس الجهاز)';
+
+  @override
+  String get track_contact_required_error => 'لتتبّع طلب من جهاز آخر، يرجى إدخال رقم الهاتف أو البريد الإلكتروني المستخدم عند الشراء.';
+
+  @override
+  String get orders_filter_active_text => 'جارية';
+
+  @override
+  String get orders_filter_completed_text => 'مكتملة';
+
+  @override
+  String get orders_filter_cancelled_text => 'ملغية';
+
+  @override
+  String get search_orders_hint_text => 'ابحث برقم الطلب...';
+
+  @override
+  String get no_matching_orders_title => 'لا توجد طلبات مطابقة';
+
+  @override
+  String get no_matching_orders_desc => 'جرّب رقم طلب مختلف أو امسح الفلاتر المفعّلة.';
+
+  @override
+  String get order_step_pending_subtitle => 'تم استلام طلبك وبانتظار التأكيد';
+
+  @override
+  String get order_step_paid_subtitle => 'تم تأكيد عملية الدفع بنجاح';
+
+  @override
+  String get order_step_processing_subtitle => 'جاري تجهيز وتغليف طلبك';
+
+  @override
+  String get order_step_completed_subtitle => 'تم تسليم الطلب بنجاح';
+
+  @override
+  String get order_step_cancelled_subtitle => 'تم إلغاء هذا الطلب';
+
+  @override
+  String get guest_profile_title_text => 'أهلاً بك في موسى ستور';
+
+  @override
+  String get guest_profile_subtitle_text => 'سجّل دخولك لمتابعة طلباتك وحفظ عناوينك ومفضلاتك.';
+
+  @override
+  String get help_and_legal_text => 'المساعدة والسياسات';
 }

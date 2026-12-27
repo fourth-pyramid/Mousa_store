@@ -12,8 +12,11 @@ class HomeServicesBannerSection extends StatelessWidget {
         ? context.l10n.services_banner_image_dark
         : context.l10n.services_banner_image_light;
 
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final w = MediaQuery.sizeOf(context).width;
+
     return Padding(
-      padding: const EdgeInsets.only(top: 20),
+      padding: EdgeInsets.only(top: context.spacing.lg),
       child: DecoratedBox(
         decoration: BoxDecoration(
           border: Border.all(
@@ -22,7 +25,11 @@ class HomeServicesBannerSection extends StatelessWidget {
         ),
         child: AspectRatio(
           aspectRatio: 16 / 9,
-          child: AppImage(image: bannerImage),
+          child: AppImage(
+            image: bannerImage,
+            cacheWidth: (w * dpr).round(),
+            cacheHeight: ((w * 9 / 16) * dpr).round(),
+          ),
         ),
       ),
     );

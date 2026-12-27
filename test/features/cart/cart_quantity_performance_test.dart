@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:mousa_store/core/enums/request_status.dart';
+import 'package:mousa_store/core/errors/failures.dart';
 import 'package:mousa_store/features/cart/data/models/cart_response.dart';
 import 'package:mousa_store/features/cart/domain/usecases/cart_use_cases.dart';
 import 'package:mousa_store/features/cart/presentation/bloc/cart_bloc.dart';
@@ -43,15 +45,18 @@ void main() {
   setUp(() async {
     get = _Get();
     update = _Update();
-    when(() => get())
-        .thenAnswer((_) async => const CartResponse(success: true, cart: cart));
+    when(
+      () => get(
+        governorateId: any(named: 'governorateId'),
+        cancelToken: any(named: 'cancelToken'),
+      ),
+    ).thenAnswer((_) async => const Right(CartResponse(success: true, cart: cart)));
     bloc = CartBloc(
       getCartUseCase: get,
       addToCartUseCase: _Add(),
       updateCartItemUseCase: update,
       removeFromCartUseCase: _Remove(),
-    )
-    ..add(const CartFetchRequested());
+    )..add(const CartFetchRequested());
     await bloc.stream.firstWhere((s) => s.status == RequestStatus.success);
     clearInteractions(get);
   });
@@ -67,47 +72,59 @@ void main() {
         items: [item.copyWith(quantity: 3, lineTotal: 35), second],
       );
       when(() => update(cartItemId: 1, quantity: 3)).thenAnswer(
-        (_) async => CartResponse(success: true, cart: authoritative),
+        (_) async => Right(CartResponse(success: true, cart: authoritative)),
       );
-      bloc..add(const CartQuantityUpdated(cartItemId: 1, quantity: 2))
-      ..add(const CartQuantityUpdated(cartItemId: 1, quantity: 3));
+      bloc
+        ..add(const CartQuantityUpdated(cartItemId: 1, quantity: 2))
+        ..add(const CartQuantityUpdated(cartItemId: 1, quantity: 3));
       await bloc.stream
           .firstWhere((s) => s.actionStatus == RequestStatus.success)
           .timeout(const Duration(seconds: 3));
       verify(() => update(cartItemId: 1, quantity: 3)).called(1);
       verifyNever(() => update(cartItemId: 1, quantity: 2));
-      verifyNever(() => get());
+      verifyNever(
+        () => get(
+          governorateId: any(named: 'governorateId'),
+          cancelToken: any(named: 'cancelToken'),
+        ),
+      );
       expect(bloc.state.cart!.total, 45);
     },
   );
   test('different items both update and requests do not overlap', () async {
-    final first = Completer<CartResponse>();
+    final first = Completer<Either<Failure, CartResponse>>();
     final secondStarted = Completer<void>();
-    when(() => update(cartItemId: 1, quantity: 2))
-        .thenAnswer((_) => first.future);
+    when(
+      () => update(cartItemId: 1, quantity: 2),
+    ).thenAnswer((_) => first.future);
     when(() => update(cartItemId: 2, quantity: 3)).thenAnswer((_) async {
       secondStarted.complete();
-      return CartResponse(
-        success: true,
-        cart: cart.copyWith(
-          total: 50,
-          items: [
-            item.copyWith(quantity: 2, lineTotal: 20),
-            second.copyWith(quantity: 3, lineTotal: 30),
-          ],
+      return Right(
+        CartResponse(
+          success: true,
+          cart: cart.copyWith(
+            total: 50,
+            items: [
+              item.copyWith(quantity: 2, lineTotal: 20),
+              second.copyWith(quantity: 3, lineTotal: 30),
+            ],
+          ),
         ),
       );
     });
-    bloc..add(const CartQuantityUpdated(cartItemId: 1, quantity: 2))
-    ..add(const CartQuantityUpdated(cartItemId: 2, quantity: 3));
+    bloc
+      ..add(const CartQuantityUpdated(cartItemId: 1, quantity: 2))
+      ..add(const CartQuantityUpdated(cartItemId: 2, quantity: 3));
     await Future<void>.delayed(const Duration(milliseconds: 600));
     expect(secondStarted.isCompleted, isFalse);
     first.complete(
-      CartResponse(
-        success: true,
-        cart: cart.copyWith(
-          total: 30,
-          items: [item.copyWith(quantity: 2, lineTotal: 20), second],
+      Right(
+        CartResponse(
+          success: true,
+          cart: cart.copyWith(
+            total: 30,
+            items: [item.copyWith(quantity: 2, lineTotal: 20), second],
+          ),
         ),
       ),
     );
@@ -115,16 +132,27 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     expect(bloc.state.cart!.items.map((i) => i.quantity), [2, 3]);
     expect(bloc.state.cart!.total, 50);
-    verifyNever(() => get());
+    verifyNever(
+      () => get(
+        governorateId: any(named: 'governorateId'),
+        cancelToken: any(named: 'cancelToken'),
+      ),
+    );
   });
   test('missing response cart falls back to one authoritative fetch', () async {
-    when(() => update(cartItemId: 1, quantity: 2))
-        .thenAnswer((_) async => const CartResponse(success: true));
+    when(
+      () => update(cartItemId: 1, quantity: 2),
+    ).thenAnswer((_) async => const Right(CartResponse(success: true)));
     bloc.add(const CartQuantityUpdated(cartItemId: 1, quantity: 2));
     await bloc.stream
         .firstWhere((s) => s.actionStatus == RequestStatus.success)
         .timeout(const Duration(seconds: 3));
-    verify(() => get()).called(1);
+    verify(
+      () => get(
+        governorateId: any(named: 'governorateId'),
+        cancelToken: any(named: 'cancelToken'),
+      ),
+    ).called(1);
   });
   test('reset cancels pending debounce and late emissions', () async {
     bloc.add(const CartQuantityUpdated(cartItemId: 1, quantity: 2));

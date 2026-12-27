@@ -121,6 +121,7 @@ class _AppOtpFieldState extends State<AppOtpField> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final text = _controller.text;
     final effectiveRadius = widget.borderRadius ?? context.radius.mdBorder;
     final effectiveBorderColor = widget.isError
@@ -186,7 +187,7 @@ class _AppOtpFieldState extends State<AppOtpField> {
                                     : effectiveBorderColor),
                           width: isCurrent ? 2.0 : 1.2,
                         ),
-                        boxShadow: isCurrent
+                        boxShadow: isCurrent && !isDark
                             ? [
                                 BoxShadow(
                                   color: effectiveFocusedBorderColor.withValues(

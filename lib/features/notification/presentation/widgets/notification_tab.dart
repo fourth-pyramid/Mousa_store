@@ -80,26 +80,43 @@ class _NotificationTabButton extends StatelessWidget {
     final displayText = count > 0 ? '$title ($count)' : title;
 
     return Expanded(
-      child: GestureDetector(
-        onTap: onTap,
+      child: Semantics(
+        button: true,
+        selected: isSelected,
+        label: displayText,
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: isSelected ? context.colors.primary : context.colors.surface,
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: context.radius.pillBorder,
             border: !isSelected
                 ? Border.all(color: context.colors.border)
                 : null,
           ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            child: Center(
-              child: Text(
-                displayText,
-                style: context.typography.labelMedium.copyWith(
-                  color: isSelected
-                      ? context.colors.onPrimary
-                      : context.colors.textSecondary,
-                  fontWeight: FontWeight.w600,
+          child: Material(
+            color: Colors.transparent,
+            borderRadius: context.radius.pillBorder,
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onTap,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: context.sizes.minTouchTarget,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: Center(
+                    child: Text(
+                      displayText,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.typography.labelMedium.copyWith(
+                        color: isSelected
+                            ? context.colors.onPrimary
+                            : context.colors.textSecondary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),

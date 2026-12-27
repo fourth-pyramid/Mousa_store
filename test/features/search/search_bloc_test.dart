@@ -1,5 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:mousa_store/features/product/data/models/product.dart';
 import 'package:mousa_store/features/product/data/models/product_list_response.dart';
@@ -53,7 +54,7 @@ void main() {
             perPage: any(named: 'perPage'),
             cancelToken: any(named: 'cancelToken'),
           ),
-        ).thenAnswer((_) async => sampleResponse);
+        ).thenAnswer((_) async => Right(sampleResponse));
         return SearchBloc(searchProductsUseCase: mockSearchProductsUseCase);
       },
       act: (bloc) => bloc.add(const SearchQueryChanged('tennis')),
@@ -77,7 +78,7 @@ void main() {
             perPage: any(named: 'perPage'),
             cancelToken: any(named: 'cancelToken'),
           ),
-        ).thenAnswer((_) async => emptyResponse);
+        ).thenAnswer((_) async => Right(emptyResponse));
         return SearchBloc(searchProductsUseCase: mockSearchProductsUseCase);
       },
       act: (bloc) => bloc.add(const SearchQueryChanged('unknown')),

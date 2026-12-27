@@ -1,6 +1,8 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:mousa_store/core/errors/failures.dart';
 import 'package:mousa_store/features/brands/domain/entities/brand.dart';
 import 'package:mousa_store/features/categories/domain/entities/category.dart';
 import 'package:mousa_store/features/home/data/models/banner_model.dart';
@@ -74,15 +76,17 @@ void main() {
     blocTest<HomeBloc, HomeState>(
       'HomeBannersRequested emits loading then success with banners',
       build: () {
-        when(() => mockUseCase.getBanners()).thenAnswer(
-          (_) async => [
-            const BannerModel(
+        when(
+          () => mockUseCase.getBanners(cancelToken: any(named: 'cancelToken')),
+        ).thenAnswer(
+          (_) async => const Right([
+            BannerModel(
               id: 1,
               title: 'Summer Sale',
               desc: 'Huge discounts',
               imagePath: 'https://example.com/banner.jpg',
             ),
-          ],
+          ]),
         );
         return HomeBloc(useCase: mockUseCase);
       },
@@ -102,8 +106,10 @@ void main() {
       'HomeBannersRequested emits failure on error',
       build: () {
         when(
-          () => mockUseCase.getBanners(),
-        ).thenThrow(Exception('Failed to load banners'));
+          () => mockUseCase.getBanners(cancelToken: any(named: 'cancelToken')),
+        ).thenAnswer(
+          (_) async => const Left(Failure.server('Failed to load banners')),
+        );
         return HomeBloc(useCase: mockUseCase);
       },
       act: (bloc) => bloc.add(const HomeBannersRequested()),
@@ -120,14 +126,16 @@ void main() {
     blocTest<HomeBloc, HomeState>(
       'HomeBrandsRequested emits loading then success with brands',
       build: () {
-        when(() => mockUseCase.getBrands()).thenAnswer(
-          (_) async => [
-            const Brand(
+        when(
+          () => mockUseCase.getBrands(cancelToken: any(named: 'cancelToken')),
+        ).thenAnswer(
+          (_) async => const Right([
+            Brand(
               id: 1,
               name: 'Nike',
               imagePath: 'https://example.com/nike.png',
             ),
-          ],
+          ]),
         );
         return HomeBloc(useCase: mockUseCase);
       },
@@ -146,14 +154,17 @@ void main() {
     blocTest<HomeBloc, HomeState>(
       'HomeCategoriesRequested emits loading then success',
       build: () {
-        when(() => mockUseCase.getCategories()).thenAnswer(
-          (_) async => [
-            const Category(
+        when(
+          () =>
+              mockUseCase.getCategories(cancelToken: any(named: 'cancelToken')),
+        ).thenAnswer(
+          (_) async => const Right([
+            Category(
               id: 1,
               name: 'Electronics',
               imagePath: 'https://example.com/electronics.png',
             ),
-          ],
+          ]),
         );
         return HomeBloc(useCase: mockUseCase);
       },
@@ -175,8 +186,11 @@ void main() {
       'HomeOfferItemsRequested emits loading then success with offers',
       build: () {
         when(
-          () => mockUseCase.getOfferItems(page: any(named: 'page')),
-        ).thenAnswer((_) async => _makeResponse(products: [_product1]));
+          () => mockUseCase.getOfferItems(
+            page: any(named: 'page'),
+            cancelToken: any(named: 'cancelToken'),
+          ),
+        ).thenAnswer((_) async => Right(_makeResponse(products: [_product1])));
         return HomeBloc(useCase: mockUseCase);
       },
       act: (bloc) => bloc.add(const HomeOfferItemsRequested()),
@@ -195,8 +209,11 @@ void main() {
       'HomeRecentlyItemsRequested emits loading then success',
       build: () {
         when(
-          () => mockUseCase.getRecentlyItems(page: any(named: 'page')),
-        ).thenAnswer((_) async => _makeResponse(products: [_product2]));
+          () => mockUseCase.getRecentlyItems(
+            page: any(named: 'page'),
+            cancelToken: any(named: 'cancelToken'),
+          ),
+        ).thenAnswer((_) async => Right(_makeResponse(products: [_product2])));
         return HomeBloc(useCase: mockUseCase);
       },
       act: (bloc) => bloc.add(const HomeRecentlyItemsRequested()),
@@ -214,8 +231,13 @@ void main() {
     blocTest<HomeBloc, HomeState>(
       'HomeProductsRequested page=1 emits loading then success',
       build: () {
-        when(() => mockUseCase.getProducts()).thenAnswer(
-          (_) async => _makeResponse(products: [_product3], lastPage: 2),
+        when(
+          () => mockUseCase.getProducts(
+            page: any(named: 'page'),
+            cancelToken: any(named: 'cancelToken'),
+          ),
+        ).thenAnswer(
+          (_) async => Right(_makeResponse(products: [_product3], lastPage: 2)),
         );
         return HomeBloc(useCase: mockUseCase);
       },

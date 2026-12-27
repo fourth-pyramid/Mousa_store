@@ -140,5 +140,40 @@ void main() {
         expect(find.text('Banner 1'), findsOneWidget);
       },
     );
+
+    testWidgets(
+      'infinite scroll with non-integer logical width (1080px @ 2.625 dpr) does not throw precision assertion',
+      (tester) async {
+        tester.view.physicalSize = const Size(1080, 2400);
+        tester.view.devicePixelRatio = 2.625;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        final controller = AppCarouselController();
+        await tester.pumpWidget(
+          _buildTestWidget(
+            AppCarouselSlider.items(
+              controller: controller,
+              height: 196,
+              viewportFraction: 0.88,
+              enlargeCenterPage: true,
+              items: const [
+                Text('Banner 1'),
+                Text('Banner 2'),
+                Text('Banner 3'),
+              ],
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Banner 1'), findsOneWidget);
+
+        unawaited(controller.nextPage());
+        await tester.pumpAndSettle();
+        expect(find.text('Banner 2'), findsOneWidget);
+      },
+    );
   });
 }

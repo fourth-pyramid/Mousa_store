@@ -20,6 +20,10 @@ class AppTextField extends StatelessWidget {
     this.maxLines = 1,
     this.minLines,
     this.inputFormatters,
+    this.textDirection,
+    this.autofillHints,
+    this.textInputAction,
+    this.onFieldSubmitted,
   });
 
   final TextEditingController? controller;
@@ -37,6 +41,10 @@ class AppTextField extends StatelessWidget {
   final int maxLines;
   final int? minLines;
   final List<TextInputFormatter>? inputFormatters;
+  final TextDirection? textDirection;
+  final Iterable<String>? autofillHints;
+  final TextInputAction? textInputAction;
+  final ValueChanged<String>? onFieldSubmitted;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -65,6 +73,10 @@ class AppTextField extends StatelessWidget {
         onTap: onTap,
         onChanged: onChanged,
         inputFormatters: inputFormatters,
+        textDirection: textDirection,
+        autofillHints: autofillHints,
+        textInputAction: textInputAction,
+        onFieldSubmitted: onFieldSubmitted,
         validator: validator,
         style: context.typography.body.copyWith(
           color: context.colors.textPrimary,
@@ -127,6 +139,10 @@ class CustomFormField extends StatelessWidget {
     this.maxLines = 1,
     this.minLines,
     this.inputFormatters,
+    this.textDirection,
+    this.autofillHints,
+    this.textInputAction,
+    this.onFieldSubmitted,
   });
 
   final TextEditingController? controller;
@@ -144,6 +160,10 @@ class CustomFormField extends StatelessWidget {
   final int maxLines;
   final int? minLines;
   final List<TextInputFormatter>? inputFormatters;
+  final TextDirection? textDirection;
+  final Iterable<String>? autofillHints;
+  final TextInputAction? textInputAction;
+  final ValueChanged<String>? onFieldSubmitted;
 
   @override
   Widget build(BuildContext context) => AppTextField(
@@ -169,5 +189,6 @@ class CustomFormField extends StatelessWidget {
     maxLines: maxLines,
     minLines: minLines,
     inputFormatters: inputFormatters,
+    textDirection: textDirection,
   );
 }

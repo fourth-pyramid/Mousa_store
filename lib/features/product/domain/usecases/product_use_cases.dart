@@ -1,3 +1,6 @@
+import 'package:dio/dio.dart';
+import 'package:fpdart/fpdart.dart';
+import 'package:mousa_store/core/errors/failures.dart';
 import 'package:mousa_store/features/product/data/models/product_details_response.dart';
 import 'package:mousa_store/features/product/domain/repositories/product_repository.dart';
 
@@ -6,8 +9,15 @@ class GetProductUseCase {
 
   final ProductRepository _repository;
 
-  Future<ProductDetailsResponse> call({required int productId}) =>
-      _repository.getProduct(productId: productId);
+  Future<Either<Failure, ProductDetailsResponse>> call({
+    required int productId,
+    bool forceRefresh = false,
+    CancelToken? cancelToken,
+  }) => _repository.getProduct(
+    productId: productId,
+    forceRefresh: forceRefresh,
+    cancelToken: cancelToken,
+  );
 }
 
 class AddReviewUseCase {
@@ -15,7 +25,7 @@ class AddReviewUseCase {
 
   final ReviewRepository _repository;
 
-  Future<void> call({
+  Future<Either<Failure, Unit>> call({
     required int productId,
     required double rate,
     required String comment,

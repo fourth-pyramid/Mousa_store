@@ -1,10 +1,15 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:mousa_store/core/enums/request_status.dart';
+import 'package:mousa_store/features/cart/data/models/cart_response.dart';
 import 'package:mousa_store/features/cart/data/models/checkout_models.dart';
+import 'package:mousa_store/features/cart/domain/usecases/cart_use_cases.dart';
 import 'package:mousa_store/features/cart/domain/usecases/checkout_use_cases.dart';
 import 'package:mousa_store/features/cart/presentation/bloc/checkout_bloc.dart';
+
+class MockGetCartUseCase extends Mock implements GetCartUseCase {}
 
 class MockCheckoutUseCase extends Mock implements CheckoutUseCase {}
 
@@ -64,19 +69,20 @@ void main() {
             marketingOptIn: any(named: 'marketingOptIn'),
           ),
         ).thenAnswer(
-          (_) async => const CheckoutResponseModel(
-            success: true,
-            message: 'Order placed successfully',
-            orderId: 99,
-            orderNumber: 'ORD-99',
+          (_) async => const Right(
+            CheckoutResponseModel(
+              success: true,
+              message: 'Order placed successfully',
+              orderId: 99,
+              orderNumber: 'ORD-99',
+            ),
           ),
         );
         when(
           () => mockPayOrderUseCase(orderId: 99, method: 'cash'),
         ).thenAnswer(
-          (_) async => const PayOrderResponseModel(
-            referenceCode: 'REF-99',
-            provider: 'cash',
+          (_) async => const Right(
+            PayOrderResponseModel(referenceCode: 'REF-99', provider: 'cash'),
           ),
         );
         return createBloc();
@@ -104,15 +110,19 @@ void main() {
     blocTest<CheckoutBloc, CheckoutState>(
       'governorateSelected emits [loading, success] with selected shipping rate',
       build: () {
-        when(() => mockGetShippingFeeUseCase()).thenAnswer(
-          (_) async => const [
+        when(
+          () => mockGetShippingFeeUseCase(
+            cancelToken: any(named: 'cancelToken'),
+          ),
+        ).thenAnswer(
+          (_) async => const Right([
             ShippingRateModel(
               governorateId: 1,
               shipping: 50,
               estimatedDays: '2',
               tax: 10,
             ),
-          ],
+          ]),
         );
         return createBloc();
       },
@@ -125,6 +135,59 @@ void main() {
               s.shippingFeeStatus == RequestStatus.success &&
               s.selectedShipping?.shipping == 50 &&
               s.taxAmount == 10,
+        ),
+      ],
+    );
+
+    blocTest<CheckoutBloc, CheckoutState>(
+      'governorateSelected refreshes cart tax even for guests',
+      build: () {
+        final mockGetCartUseCase = MockGetCartUseCase();
+        when(
+          () => mockGetShippingFeeUseCase(
+            cancelToken: any(named: 'cancelToken'),
+          ),
+        ).thenAnswer(
+          (_) async => const Right([
+            ShippingRateModel(
+              governorateId: 2,
+              shipping: 60,
+              estimatedDays: '2-5',
+              tax: 10,
+            ),
+          ]),
+        );
+        when(
+          () => mockGetCartUseCase(
+            governorateId: 2,
+            cancelToken: any(named: 'cancelToken'),
+          ),
+        ).thenAnswer(
+          (_) async => const Right(
+            CartResponse(success: true, taxRate: 14, taxAmount: 28),
+          ),
+        );
+        return CheckoutBloc(
+          checkoutUseCase: mockCheckoutUseCase,
+          getShippingFeeUseCase: mockGetShippingFeeUseCase,
+          applyCouponUseCase: mockApplyCouponUseCase,
+          getPaymentMethodsUseCase: mockGetPaymentMethodsUseCase,
+          payOrderUseCase: mockPayOrderUseCase,
+          getCartUseCase: mockGetCartUseCase,
+        );
+      },
+      act: (bloc) =>
+          bloc.add(const CheckoutGovernorateSelected(governorateId: 2)),
+      expect: () => [
+        const CheckoutState(shippingFeeStatus: RequestStatus.loading),
+        predicate<CheckoutState>(
+          (s) =>
+              s.shippingFeeStatus == RequestStatus.success &&
+              s.selectedShipping?.shipping == 60 &&
+              s.taxAmount == 10,
+        ),
+        predicate<CheckoutState>(
+          (s) => s.taxRate == 14 && s.taxAmount == 28,
         ),
       ],
     );

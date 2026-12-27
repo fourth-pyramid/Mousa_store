@@ -207,6 +207,7 @@ void main() {
       expect(top, 44);
       stateController.add(NetworkState.disconnected);
       await tester.pump();
+      await tester.pump();
       await tester.pump(const Duration(milliseconds: 1));
       expect(top, greaterThan(0));
       expect(top, lessThan(44));
@@ -274,6 +275,59 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(observedChildTopPadding, 44.0);
+      },
+    );
+
+    testWidgets(
+      'Does not rebuild child tree when only viewInsets (keyboard) changes while banner is hidden',
+      (tester) async {
+        when(() => mockService.currentState).thenReturn(NetworkState.connected);
+        when(() => mockService.lastIssue).thenReturn(NetworkIssue.none);
+
+        var childBuilds = 0;
+        final insetsNotifier = ValueNotifier<EdgeInsets>(EdgeInsets.zero);
+        addTearDown(insetsNotifier.dispose);
+
+        await tester.pumpWidget(
+          ValueListenableBuilder<EdgeInsets>(
+            valueListenable: insetsNotifier,
+            builder: (context, insets, child) => MediaQuery(
+              data: MediaQueryData(
+                padding: const EdgeInsets.only(top: 44),
+                viewInsets: insets,
+              ),
+              child: child!,
+            ),
+            child: MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              locale: const Locale('en'),
+              builder: (context, appChild) => InternetConnectionWrapper(
+                connectionService: mockService,
+                child: appChild!,
+              ),
+              home: Builder(
+                builder: (context) {
+                  MediaQuery.paddingOf(context);
+                  childBuilds++;
+                  return const Text('Static Screen');
+                },
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final initialBuilds = childBuilds;
+
+        // Simulate soft keyboard opening/closing across multiple frames
+        insetsNotifier.value = const EdgeInsets.only(bottom: 120);
+        await tester.pump();
+        insetsNotifier.value = const EdgeInsets.only(bottom: 280);
+        await tester.pump();
+        insetsNotifier.value = EdgeInsets.zero;
+        await tester.pump();
+
+        expect(childBuilds, initialBuilds);
       },
     );
   });

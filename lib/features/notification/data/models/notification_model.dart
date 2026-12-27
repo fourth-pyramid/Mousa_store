@@ -68,20 +68,23 @@ class NotificationModel {
         ? rawIsRead
         : (rawIsRead is int ? rawIsRead == 1 : null);
 
+    final rawTime = json['created_at'] ?? json['createdAt'] ?? json['sent_at'];
+    final parsedTime = rawTime != null
+        ? (DateTime.tryParse(rawTime.toString())?.toLocal() ?? DateTime.now())
+        : DateTime.now();
+
     return NotificationModel(
       id:
           JsonParsers.toIntOrNull(json['id']) ??
           (json['id']?.toString().hashCode ?? 0),
       title: json['title'] as String? ?? '',
       subtitle: json['body'] as String? ?? '',
-      time: json['created_at'] != null
-          ? (DateTime.tryParse(json['created_at'].toString()) ?? DateTime.now())
-          : DateTime.now(),
+      time: parsedTime,
       type: getNotificationType(json['type'] as String?),
       data: extraData,
       isReadFlag: parsedIsRead,
       readAt: json['read_at'] != null
-          ? DateTime.tryParse(json['read_at'].toString())
+          ? DateTime.tryParse(json['read_at'].toString())?.toLocal()
           : null,
     );
   }

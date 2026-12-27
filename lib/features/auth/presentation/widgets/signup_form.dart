@@ -1,19 +1,20 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mousa_store/core/routing/app_routes.dart';
 import 'package:mousa_store/core/utils/context_extensions.dart';
 import 'package:mousa_store/core/utils/custom_snack_bar.dart';
-import 'package:mousa_store/core/utils/navigation_helper.dart';
 import 'package:mousa_store/core/widgets/app_phone_field.dart';
 import 'package:mousa_store/core/widgets/custom_button.dart';
 import 'package:mousa_store/core/widgets/custom_form_field.dart';
 import 'package:mousa_store/features/auth/presentation/bloc/signup_bloc.dart';
-import 'package:mousa_store/features/auth/presentation/pages/otp_page.dart';
-import 'package:mousa_store/features/auth/presentation/widgets/sign_with_google.dart';
 
 class SignupForm extends StatefulWidget {
-  const SignupForm({super.key});
+  const SignupForm({super.key, this.returnOnSuccess = false});
+
+  final bool returnOnSuccess;
 
   @override
   State<SignupForm> createState() => _SignupFormState();
@@ -68,10 +69,12 @@ class _SignupFormState extends State<SignupForm> {
                 : context.l10n.success_text,
           );
           unawaited(
-            navigateWithTransition<void>(
-              type: TransitionType.fade,
-              context,
-              OtpPage(email: _emailController.text.trim()),
+            context.push(
+              AppRoutes.otp,
+              extra: OtpArgs(
+                email: _emailController.text.trim(),
+                returnOnSuccess: widget.returnOnSuccess,
+              ),
             ),
           );
         },
@@ -85,6 +88,7 @@ class _SignupFormState extends State<SignupForm> {
     },
     builder: (context, state) {
       final isLoading = state is SignupLoading;
+      final isAr = Localizations.localeOf(context).languageCode == 'ar';
 
       return Form(
         key: _formKey,
@@ -105,7 +109,9 @@ class _SignupFormState extends State<SignupForm> {
               ),
               const SizedBox(height: 4),
               Text(
-                'أنشئ حسابك واستمتع بتجربة تسوق فريدة',
+                isAr
+                    ? 'أنشئ حسابك واستمتع بتجربة تسوق فريدة'
+                    : 'Create your account and enjoy a seamless shopping experience',
                 style: context.typography.caption.copyWith(
                   color: context.colors.textSecondary,
                 ),
@@ -154,6 +160,7 @@ class _SignupFormState extends State<SignupForm> {
               CustomFormField(
                 controller: _emailController,
                 hint: context.l10n.email_text,
+                textDirection: TextDirection.ltr,
                 prefixIcon: Icon(
                   Icons.email_outlined,
                   size: 20,
@@ -280,7 +287,70 @@ class _SignupFormState extends State<SignupForm> {
                 },
               ),
               const SizedBox(height: 20),
-              const SignWithGoogle(),
+              Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    isAr
+                        ? 'بإنشاء الحساب فإنك توافق على '
+                        : 'By signing up, you agree to our ',
+                    style: context.typography.caption.copyWith(
+                      color: context.colors.textSecondary,
+                    ),
+                  ),
+                  InkWell(
+                    onTap: () {
+                      unawaited(
+                        context.push(
+                          AppRoutes.policyPath('terms-and-conditions'),
+                          extra: PolicyArgs(
+                            slug: 'terms-and-conditions',
+                            fallbackTitle: isAr
+                                ? 'الشروط والأحكام'
+                                : 'Terms & Conditions',
+                          ),
+                        ),
+                      );
+                    },
+                    child: Text(
+                      context.l10n.terms_and_conditions_text,
+                      style: context.typography.caption.copyWith(
+                        color: context.colors.primary,
+                        fontWeight: FontWeight.w600,
+                        decoration: TextDecoration.underline,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    context.l10n.and_separator_text,
+                    style: context.typography.caption.copyWith(
+                      color: context.colors.textSecondary,
+                    ),
+                  ),
+                  InkWell(
+                    onTap: () {
+                      unawaited(
+                        context.push(
+                          AppRoutes.policyPath('privacy-policy'),
+                          extra: PolicyArgs(
+                            slug: 'privacy-policy',
+                            fallbackTitle: context.l10n.privacy_policy_text,
+                          ),
+                        ),
+                      );
+                    },
+                    child: Text(
+                      context.l10n.privacy_policy_text,
+                      style: context.typography.caption.copyWith(
+                        color: context.colors.primary,
+                        fontWeight: FontWeight.w600,
+                        decoration: TextDecoration.underline,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ],
           ),
         ),

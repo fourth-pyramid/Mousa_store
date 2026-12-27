@@ -1,3 +1,5 @@
+import 'package:fpdart/fpdart.dart';
+import 'package:mousa_store/core/errors/failures.dart';
 import 'package:mousa_store/features/favorites/domain/repositories/favorite_repository.dart';
 
 class ToggleFavoriteUseCase {
@@ -5,7 +7,9 @@ class ToggleFavoriteUseCase {
 
   final FavoriteRepository repository;
 
-  Future<void> add(int productId) => repository.addFavorite(productId);
+  Future<Either<Failure, Unit>> add(int productId) =>
+      repository.addFavorite(productId);
 
-  Future<void> remove(int productId) => repository.removeFavorite(productId);
+  Future<Either<Failure, Unit>> remove(int productId) =>
+      repository.removeFavorite(productId);
 }

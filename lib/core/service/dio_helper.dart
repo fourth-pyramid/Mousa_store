@@ -10,6 +10,7 @@ import 'package:mousa_store/core/service/cache_helper.dart';
 import 'package:mousa_store/core/service/pretty_dio_logger.dart';
 import 'package:mousa_store/core/service/stability_interceptor.dart';
 import 'package:mousa_store/core/utils/app_logger.dart';
+import 'package:mousa_store/core/utils/error_sanitizer.dart';
 
 class DioHelper {
   static Dio? _dio;
@@ -32,14 +33,28 @@ class DioHelper {
     'Accept': 'application/json',
   };
 
+  static String get currentLanguage =>
+      (_initialHeaders['Accept-Language'] as String?) ?? 'ar';
+
+  static void setDeviceId(String deviceId) {
+    if (deviceId.trim().isEmpty) return;
+    _initialHeaders['X-Device-Id'] = deviceId;
+    _dio?.options.headers['X-Device-Id'] = deviceId;
+  }
+
   static Dio _createDio() {
+    final headers = Map<String, dynamic>.from(_initialHeaders);
+    headers['Accept'] = 'application/json';
+    headers['X-Device-Id'] ??= CacheHelper.getDeviceId();
+    headers['Accept-Language'] ??= currentLanguage;
+
     final client = Dio(
       BaseOptions(
         baseUrl: AppEnv.baseUrl,
         connectTimeout: Duration(milliseconds: AppEnv.apiTimeout),
         receiveTimeout: Duration(milliseconds: AppEnv.apiTimeout),
         receiveDataWhenStatusError: true,
-        headers: Map<String, dynamic>.from(_initialHeaders),
+        headers: headers,
       ),
     );
 
@@ -50,10 +65,40 @@ class DioHelper {
     client.interceptors.add(DuplicateRequestInterceptor());
     client.interceptors.add(
       InterceptorsWrapper(
+        onRequest: (options, handler) async {
+          if (!CacheHelper.isSecureStorageHydrated) {
+            await CacheHelper.ensureSecureStorageLoaded();
+          }
+
+          options.headers['Accept'] = 'application/json';
+          options.headers['X-Device-Id'] =
+              (_initialHeaders['X-Device-Id'] as String?) ??
+              CacheHelper.getDeviceId();
+          options.headers['Accept-Language'] ??= currentLanguage;
+
+          final authHeader = options.headers['Authorization']?.toString();
+          if (authHeader == null || authHeader.trim().isEmpty) {
+            final token = CacheHelper.getToken();
+            if (token != null && token.isNotEmpty) {
+              options.headers['Authorization'] = 'Bearer $token';
+            } else {
+              options.headers.remove('Authorization');
+            }
+          }
+          handler.next(options);
+        },
         onError: (e, handler) async {
           if (e.response?.statusCode == 401 &&
               !e.requestOptions.path.contains('refresh') &&
               e.requestOptions.extra['_retriedAfterRefresh'] != true) {
+            final hasAccessToken = CacheHelper.getToken()?.isNotEmpty ?? false;
+            final hasRefreshToken =
+                CacheHelper.getRefreshToken()?.isNotEmpty ?? false;
+            if (!hasAccessToken && !hasRefreshToken) {
+              // Guest user: never attempt refresh or redirect to Login on 401.
+              return handler.next(e);
+            }
+
             AppLogger.debug(
               '🔄 401 Unauthorized: Attempting to refresh token...',
             );
@@ -97,6 +142,14 @@ class DioHelper {
     _refreshInFlight = null;
     _isHandlingSessionExpiry = false;
     _dio = _createDio();
+  }
+
+  /// Clears the cached [Dio] instance so it is created lazily on the first
+  /// HTTP request instead of blocking app startup.
+  static void reset() {
+    _refreshInFlight = null;
+    _isHandlingSessionExpiry = false;
+    _dio = null;
   }
 
   /// Ensures StabilityInterceptor is attached at the front of the interceptor pipeline.
@@ -294,17 +347,22 @@ class DioHelper {
       return CustomDioError(message: 'Request cancelled', originalException: e);
     }
 
-    var errorMessage = 'حدث خطأ، حاول مرة أخرى';
+    final lang = currentLanguage;
+    final isAr = lang.toLowerCase().startsWith('ar');
+    final fallbackMessage = isAr
+        ? 'حدث خطأ، حاول مرة أخرى'
+        : 'Something went wrong, please try again';
+    var errorMessage = fallbackMessage;
 
     if (e.type == DioExceptionType.connectionTimeout ||
         e.type == DioExceptionType.sendTimeout ||
         e.type == DioExceptionType.receiveTimeout ||
         e.type == DioExceptionType.connectionError) {
-      errorMessage = 'No Internet Connection';
+      errorMessage = isAr ? 'لا يوجد اتصال بالإنترنت' : 'No Internet Connection';
     } else if (e.type == DioExceptionType.unknown &&
         e.message != null &&
         e.message!.contains('SocketException')) {
-      errorMessage = 'No Internet Connection';
+      errorMessage = isAr ? 'لا يوجد اتصال بالإنترنت' : 'No Internet Connection';
     }
 
     if (e.response != null && e.response?.data is Map) {
@@ -312,21 +370,34 @@ class DioHelper {
 
       if (data['message'] != null) {
         errorMessage = data['message'].toString();
-      } else if (data['errors'] != null) {
+      } else if (data['errors'] != null && data['errors'] is Map) {
         final errors = data['errors'] as Map;
-        final firstKey = errors.keys.first;
-        final firstErrorList = errors[firstKey] as List;
-        if (firstErrorList.isNotEmpty) {
-          errorMessage = firstErrorList.first.toString();
+        if (errors.isNotEmpty) {
+          final firstKey = errors.keys.first;
+          final firstErrorList = errors[firstKey];
+          if (firstErrorList is List && firstErrorList.isNotEmpty) {
+            errorMessage = firstErrorList.first.toString();
+          } else if (firstErrorList != null) {
+            errorMessage = firstErrorList.toString();
+          }
         }
       }
     }
 
-    AppLogger.debug('🔴 Dio Error (${e.response?.statusCode}): $errorMessage');
+    final statusCode = e.response?.statusCode;
+    final sanitized =
+        (statusCode != null &&
+            statusCode >= 500 &&
+            (errorMessage.trim().isEmpty ||
+                isTechnicalErrorMessage(errorMessage)))
+        ? sanitizeErrorMessage('', languageCode: lang)
+        : sanitizeErrorMessage(errorMessage, languageCode: lang);
+
+    AppLogger.debug('🔴 Dio Error ($statusCode): $errorMessage');
 
     return CustomDioError(
-      message: errorMessage,
-      statusCode: e.response?.statusCode,
+      message: sanitized,
+      statusCode: statusCode,
       originalException: e,
     );
   }

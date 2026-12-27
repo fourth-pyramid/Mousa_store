@@ -31,11 +31,33 @@ class ProductDetail {
     required this.stock,
     required this.name,
     required this.desc,
+    this.imagePath = '',
+    this.topImagesPath = const [],
+    this.images = const [],
     this.properties,
     this.brand,
     this.variants,
     this.reviews,
   });
+
+  static List<String> _parseImageList(dynamic raw) {
+    if (raw is! List) return const [];
+    final result = <String>[];
+    for (final item in raw) {
+      if (item is String && item.trim().isNotEmpty) {
+        result.add(item.trim());
+      } else if (item is Map) {
+        final url =
+            (item['url'] ?? item['image_path'] ?? item['path'] ?? '')
+                .toString()
+                .trim();
+        if (url.isNotEmpty) {
+          result.add(url);
+        }
+      }
+    }
+    return result;
+  }
 
   factory ProductDetail.fromJson(Map<String, dynamic> json) {
     final variantsJson = json['variants'] as List<dynamic>?;
@@ -77,6 +99,9 @@ class ProductDetail {
       stock: JsonParsers.toInt(json['stock']),
       name: json['name'] as String? ?? json['title'] as String? ?? '',
       desc: (json['description'] as String?) ?? (json['desc'] as String?) ?? '',
+      imagePath: (json['image_path']?.toString() ?? '').trim(),
+      topImagesPath: _parseImageList(json['images_path']),
+      images: _parseImageList(json['images']),
       properties: properties,
       brand: json['brand'] != null
           ? Brand.fromJson(json['brand'] as Map<String, dynamic>)
@@ -112,6 +137,7 @@ class ProductDetail {
   }
 
   String get displayImage {
+    if (imagePath.isNotEmpty) return imagePath;
     if (variants != null && variants!.isNotEmpty) {
       return variants!.first.imagePath;
     }
@@ -119,10 +145,33 @@ class ProductDetail {
   }
 
   List<String> get imagesPath {
+    if (topImagesPath.isNotEmpty) return topImagesPath;
     if (variants != null && variants!.isNotEmpty) {
       return variants!.first.imagesPath;
     }
     return [];
+  }
+
+  /// Aggregates product images and all variant images without duplicates,
+  /// preserving insertion order.
+  List<String> get allGalleryImages {
+    final unique = <String>{};
+    void addIfValid(String url) {
+      final trimmed = url.trim();
+      if (trimmed.isNotEmpty) unique.add(trimmed);
+    }
+
+    addIfValid(imagePath);
+    topImagesPath.forEach(addIfValid);
+    images.forEach(addIfValid);
+
+    for (final variant in variants ?? const <ProductVariant>[]) {
+      addIfValid(variant.imagePath);
+      variant.imagesPath.forEach(addIfValid);
+      variant.images.forEach(addIfValid);
+    }
+
+    return unique.toList(growable: false);
   }
 
   int get displayStock =>
@@ -132,6 +181,9 @@ class ProductDetail {
   final int stock;
   final String name;
   final String desc;
+  final String imagePath;
+  final List<String> topImagesPath;
+  final List<String> images;
   final ProductAttributes? properties;
   final Brand? brand;
   final List<ProductVariant>? variants;
@@ -142,6 +194,9 @@ class ProductDetail {
     'stock': stock,
     'name': name,
     'desc': desc,
+    'image_path': imagePath,
+    'images_path': topImagesPath,
+    'images': images,
     'properties': properties?.toJson(),
     'brand': brand?.toJson(),
     'variants': variants?.map((e) => e.toJson()).toList(),
@@ -346,6 +401,7 @@ class ProductVariant {
     required this.stock,
     required this.imagePath,
     required this.imagesPath,
+    this.images = const [],
     this.attributes,
     this.offers,
   });
@@ -354,10 +410,9 @@ class ProductVariant {
     id: JsonParsers.toInt(json['id']),
     price: json['price']?.toString() ?? '0',
     stock: JsonParsers.toInt(json['stock']),
-    imagePath: json['image_path'] as String? ?? '',
-    imagesPath: List<String>.from(
-      (json['images_path'] ?? const <dynamic>[]) as List<dynamic>,
-    ),
+    imagePath: (json['image_path']?.toString() ?? '').trim(),
+    imagesPath: ProductDetail._parseImageList(json['images_path']),
+    images: ProductDetail._parseImageList(json['images']),
     attributes: json['attributes'] is Map<String, dynamic>
         ? (json['attributes'] as Map<String, dynamic>).map(
             (k, v) => MapEntry(ProductDetail._normalizeKey(k), v.toString()),
@@ -373,6 +428,7 @@ class ProductVariant {
   final int stock;
   final String imagePath;
   final List<String> imagesPath;
+  final List<String> images;
   final Map<String, String>? attributes;
   final List<ProductOffer>? offers;
 
@@ -382,6 +438,7 @@ class ProductVariant {
     'stock': stock,
     'image_path': imagePath,
     'images_path': imagesPath,
+    'images': images,
     'attributes': attributes,
     'offers': offers?.map((e) => e.toJson()).toList(),
   };

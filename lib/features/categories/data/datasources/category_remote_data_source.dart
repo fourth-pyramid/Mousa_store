@@ -1,18 +1,22 @@
+import 'package:dio/dio.dart';
 import 'package:mousa_store/core/service/dio_helper.dart';
 import 'package:mousa_store/core/utils/app_logger.dart';
 import 'package:mousa_store/features/categories/data/models/category_model.dart';
 
-abstract class CategoryRemoteDataSource {
-  Future<List<CategoryModel>> getCategories();
+abstract interface class CategoryRemoteDataSource {
+  Future<List<CategoryModel>> getCategories({CancelToken? cancelToken});
 }
 
-class CategoryRemoteDataSourceImpl implements CategoryRemoteDataSource {
+final class CategoryRemoteDataSourceImpl implements CategoryRemoteDataSource {
   const CategoryRemoteDataSourceImpl();
 
   @override
-  Future<List<CategoryModel>> getCategories() async {
+  Future<List<CategoryModel>> getCategories({CancelToken? cancelToken}) async {
     try {
-      final response = await DioHelper.getData(url: 'categories');
+      final response = await DioHelper.getData(
+        url: 'categories',
+        cancelToken: cancelToken,
+      );
 
       if (response.data is Map<String, dynamic>) {
         final dataMap = response.data as Map<String, dynamic>;
@@ -29,7 +33,7 @@ class CategoryRemoteDataSourceImpl implements CategoryRemoteDataSource {
       }
 
       return [];
-    } catch (e) {
+    } on Object catch (e) {
       AppLogger.debug('CategoryRemoteDataSource Error: $e');
       rethrow;
     }

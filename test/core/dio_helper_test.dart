@@ -135,5 +135,129 @@ void main() {
         expect(sessionExpiredCalls, equals(1));
       },
     );
+
+    test(
+      'guest 401 does NOT refresh token or trigger onSessionExpired',
+      () async {
+        var refreshCalls = 0;
+        var sessionExpiredCalls = 0;
+        DioHelper.onSessionExpired = () {
+          sessionExpiredCalls++;
+        };
+
+        DioHelper.dio.httpClientAdapter = _StubAdapter((options) async {
+          if (options.path.contains('refresh')) {
+            refreshCalls++;
+          }
+          return ResponseBody.fromString(
+            jsonEncode({'message': 'Unauthenticated'}),
+            401,
+            headers: {
+              Headers.contentTypeHeader: [Headers.jsonContentType],
+            },
+          );
+        });
+
+        await expectLater(
+          () => DioHelper.getData(url: 'carts'),
+          throwsA(isA<CustomDioError>()),
+        );
+
+        expect(refreshCalls, equals(0));
+        expect(sessionExpiredCalls, equals(0));
+      },
+    );
+
+    test(
+      'attaches X-Device-Id, Accept, Accept-Language and omits Authorization for guest',
+      () async {
+        RequestOptions? captured;
+        DioHelper.setLanguage('en');
+        DioHelper.setDeviceId(CacheHelper.getDeviceId());
+
+        DioHelper.dio.httpClientAdapter = _StubAdapter((options) async {
+          captured = options;
+          return ResponseBody.fromString(
+            jsonEncode({'success': true}),
+            200,
+            headers: {
+              Headers.contentTypeHeader: [Headers.jsonContentType],
+            },
+          );
+        });
+
+        await DioHelper.getData(url: 'carts');
+
+        expect(captured, isNotNull);
+        expect(
+          captured!.headers['X-Device-Id'],
+          equals(CacheHelper.getDeviceId()),
+        );
+        expect(captured!.headers['Accept'], equals('application/json'));
+        expect(captured!.headers['Accept-Language'], equals('en'));
+        expect(captured!.headers.containsKey('Authorization'), isFalse);
+      },
+    );
+
+    test('sanitizes SQLSTATE and MySQL technical error messages', () async {
+      DioHelper.setLanguage('ar');
+      DioHelper.dio.httpClientAdapter = _StubAdapter(
+        (_) async => ResponseBody.fromString(
+          jsonEncode({
+            'message':
+                'SQLSTATE[42S02]: Base table or view not found: 1146 Table mysql.orders',
+          }),
+          500,
+          headers: {
+            Headers.contentTypeHeader: [Headers.jsonContentType],
+          },
+        ),
+      );
+
+      await expectLater(
+        () => DioHelper.getData(url: 'orders'),
+        throwsA(
+          isA<CustomDioError>().having(
+            (e) => e.message,
+            'message',
+            equals('حدث خطأ غير متوقع، يرجى المحاولة مرة أخرى'),
+          ),
+        ),
+      );
+    });
+
+    test(
+      'onRequest waits for deferred secure storage hydration before attaching token',
+      () async {
+        SharedPreferences.setMockInitialValues({});
+        FlutterSecureStorage.setMockInitialValues({
+          'access_token': 'hydrated-bearer',
+        });
+        final prefs = await SharedPreferences.getInstance();
+        await CacheHelper.init(prefs: prefs, deferSecureStorage: true);
+        DioHelper.reset();
+
+        RequestOptions? captured;
+        DioHelper.dio.httpClientAdapter = _StubAdapter((options) async {
+          captured = options;
+          return ResponseBody.fromString(
+            jsonEncode({'ok': true}),
+            200,
+            headers: {
+              Headers.contentTypeHeader: [Headers.jsonContentType],
+            },
+          );
+        });
+
+        await DioHelper.getData(url: 'profile');
+
+        expect(CacheHelper.isSecureStorageHydrated, isTrue);
+        expect(captured, isNotNull);
+        expect(
+          captured!.headers['Authorization'],
+          equals('Bearer hydrated-bearer'),
+        );
+      },
+    );
   });
 }

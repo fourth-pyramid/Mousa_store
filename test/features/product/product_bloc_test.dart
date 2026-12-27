@@ -1,6 +1,8 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:mousa_store/core/errors/failures.dart';
 import 'package:mousa_store/features/product/data/models/product_details_response.dart';
 import 'package:mousa_store/features/product/domain/usecases/product_use_cases.dart';
 import 'package:mousa_store/features/product/presentation/bloc/product_bloc.dart';
@@ -38,8 +40,11 @@ void main() {
       'fetchProduct emits [loading, success] on successful fetch',
       build: () {
         when(
-          () => mockGetProductUseCase(productId: 10),
-        ).thenAnswer((_) async => sampleResponse);
+          () => mockGetProductUseCase(
+            productId: 10,
+            cancelToken: any(named: 'cancelToken'),
+          ),
+        ).thenAnswer((_) async => Right(sampleResponse));
         return ProductBloc(getProductUseCase: mockGetProductUseCase);
       },
       act: (bloc) => bloc.add(const ProductFetchRequested(productId: 10)),
@@ -58,8 +63,13 @@ void main() {
       'fetchProduct emits [loading, failure] when error occurs',
       build: () {
         when(
-          () => mockGetProductUseCase(productId: 10),
-        ).thenThrow(Exception('Product not found'));
+          () => mockGetProductUseCase(
+            productId: 10,
+            cancelToken: any(named: 'cancelToken'),
+          ),
+        ).thenAnswer(
+          (_) async => const Left(Failure.server('Product not found')),
+        );
         return ProductBloc(getProductUseCase: mockGetProductUseCase);
       },
       act: (bloc) => bloc.add(const ProductFetchRequested(productId: 10)),

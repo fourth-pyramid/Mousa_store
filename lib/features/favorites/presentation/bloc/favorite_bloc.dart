@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mousa_store/features/favorites/domain/usecases/get_favorites_use_case.dart';
 import 'package:mousa_store/features/favorites/domain/usecases/toggle_favorite_use_case.dart';
@@ -8,7 +9,7 @@ import 'package:mousa_store/features/product/data/models/product.dart';
 export 'favorite_event.dart';
 export 'favorite_state.dart';
 
-class FavoriteBloc extends Bloc<FavoriteEvent, FavoriteState> {
+final class FavoriteBloc extends Bloc<FavoriteEvent, FavoriteState> {
   FavoriteBloc({
     required this.getFavoritesUseCase,
     required this.toggleFavoriteUseCase,
@@ -18,15 +19,17 @@ class FavoriteBloc extends Bloc<FavoriteEvent, FavoriteState> {
     on<FavoriteResetRequested>(_onFavoriteResetRequested);
   }
 
+  final GetFavoritesUseCase getFavoritesUseCase;
+  final ToggleFavoriteUseCase toggleFavoriteUseCase;
+  CancelToken? _cancelToken;
+
   void _onFavoriteResetRequested(
     FavoriteResetRequested event,
     Emitter<FavoriteState> emit,
   ) {
+    _cancelToken?.cancel('Favorites reset');
     emit(const FavoriteState());
   }
-
-  final GetFavoritesUseCase getFavoritesUseCase;
-  final ToggleFavoriteUseCase toggleFavoriteUseCase;
 
   bool isFavorite(int productId) => state.isFavorite(productId);
   Set<int> get favoriteIds => state.favoriteIds;
@@ -45,25 +48,32 @@ class FavoriteBloc extends Bloc<FavoriteEvent, FavoriteState> {
     FavoritesFetchRequested event,
     Emitter<FavoriteState> emit,
   ) async {
+    _cancelToken?.cancel('Cancelled by a newer favorites request');
+    final cancelToken = CancelToken();
+    _cancelToken = cancelToken;
+
     emit(state.copyWith(status: FavoriteStatus.loading));
-    try {
-      final products = await getFavoritesUseCase();
-      final ids = products.map((p) => p.id).toSet();
-      emit(
-        state.copyWith(
-          status: FavoriteStatus.success,
-          favoriteProducts: products,
-          favoriteIds: ids,
-        ),
-      );
-    } on Object catch (e) {
-      emit(
+    final result = await getFavoritesUseCase(cancelToken: cancelToken);
+    if (cancelToken.isCancelled || isClosed) return;
+
+    result.fold(
+      (failure) => emit(
         state.copyWith(
           status: FavoriteStatus.failure,
-          errorMessage: e.toString(),
+          errorMessage: failure.errorMessage,
         ),
-      );
-    }
+      ),
+      (products) {
+        final ids = products.map((p) => p.id).toSet();
+        emit(
+          state.copyWith(
+            status: FavoriteStatus.success,
+            favoriteProducts: products,
+            favoriteIds: ids,
+          ),
+        );
+      },
+    );
   }
 
   Future<void> _onFavoriteToggled(
@@ -89,18 +99,18 @@ class FavoriteBloc extends Bloc<FavoriteEvent, FavoriteState> {
         ),
       );
 
-      try {
-        await toggleFavoriteUseCase.remove(event.productId);
-      } on Object catch (e) {
-        emit(
+      final result = await toggleFavoriteUseCase.remove(event.productId);
+      result.fold(
+        (failure) => emit(
           state.copyWith(
             status: FavoriteStatus.failure,
             favoriteIds: previousIds,
             favoriteProducts: previousProducts,
-            errorMessage: e.toString(),
+            errorMessage: failure.errorMessage,
           ),
-        );
-      }
+        ),
+        (_) {},
+      );
     } else {
       updatedIds.add(event.productId);
       if (event.product != null) {
@@ -115,18 +125,24 @@ class FavoriteBloc extends Bloc<FavoriteEvent, FavoriteState> {
         ),
       );
 
-      try {
-        await toggleFavoriteUseCase.add(event.productId);
-      } on Object catch (e) {
-        emit(
+      final result = await toggleFavoriteUseCase.add(event.productId);
+      result.fold(
+        (failure) => emit(
           state.copyWith(
             status: FavoriteStatus.failure,
             favoriteIds: previousIds,
             favoriteProducts: previousProducts,
-            errorMessage: e.toString(),
+            errorMessage: failure.errorMessage,
           ),
-        );
-      }
+        ),
+        (_) {},
+      );
     }
+  }
+
+  @override
+  Future<void> close() {
+    _cancelToken?.cancel('FavoriteBloc closed');
+    return super.close();
   }
 }

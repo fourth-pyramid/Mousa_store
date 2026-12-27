@@ -750,5 +750,38 @@ void main() {
         expect(failSummary.issue, NetworkIssue.captivePortal);
       },
     );
+
+    test(
+      'deferInitialCheck delays monitoring and deduplicates redundant initial connectivity event',
+      () {
+        fakeAsync((async) {
+          final service = InternetConnectionService(
+            connectivity: fakeConnectivity,
+            probe: fakeProbe,
+            registerObserver: false,
+            deferInitialCheck: true,
+          );
+          addTearDown(service.dispose);
+
+          // Has not triggered any probe before the post-frame + 500ms timer.
+          expect(fakeProbe.runAllCalls, 0);
+          expect(service.currentState, NetworkState.checking);
+
+          // Flush post-frame callback and deferred timer.
+          async.flushMicrotasks();
+          WidgetsBinding.instance.handleBeginFrame(Duration.zero);
+          WidgetsBinding.instance.handleDrawFrame();
+          async.elapse(const Duration(milliseconds: 500));
+
+          expect(fakeProbe.runAllCalls, 1);
+
+          // Emit identical initial connectivity event — must not trigger a 2nd probe.
+          fakeConnectivity.emit(const [ConnectivityResult.wifi]);
+          async.flushMicrotasks();
+          expect(fakeProbe.runAllCalls, 1);
+          expect(service.currentState, NetworkState.connected);
+        });
+      },
+    );
   });
 }

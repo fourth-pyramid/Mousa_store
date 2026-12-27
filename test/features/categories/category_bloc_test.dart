@@ -1,6 +1,8 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:mousa_store/core/errors/failures.dart';
 import 'package:mousa_store/features/categories/domain/entities/category.dart';
 import 'package:mousa_store/features/categories/domain/repositories/category_repository.dart';
 import 'package:mousa_store/features/categories/domain/usecases/get_categories_use_case.dart';
@@ -37,8 +39,10 @@ void main() {
       'emits [loading, success] when CategoryFetchStarted succeeds',
       build: () {
         when(
-          () => mockCategoryRepository.getCategories(),
-        ).thenAnswer((_) async => [sampleCategory]);
+          () => mockCategoryRepository.getCategories(
+            cancelToken: any(named: 'cancelToken'),
+          ),
+        ).thenAnswer((_) async => const Right([sampleCategory]));
         return CategoryBloc(getCategoriesUseCase: getCategoriesUseCase);
       },
       act: (bloc) => bloc.add(const CategoryFetchStarted()),
@@ -55,18 +59,21 @@ void main() {
       'emits [loading, failure] when CategoryFetchStarted fails',
       build: () {
         when(
-          () => mockCategoryRepository.getCategories(),
-        ).thenThrow(Exception('Failed to fetch categories'));
+          () => mockCategoryRepository.getCategories(
+            cancelToken: any(named: 'cancelToken'),
+          ),
+        ).thenAnswer(
+          (_) async =>
+              const Left(Failure.server('Failed to fetch categories')),
+        );
         return CategoryBloc(getCategoriesUseCase: getCategoriesUseCase);
       },
       act: (bloc) => bloc.add(const CategoryFetchStarted()),
       expect: () => [
         const CategoryState(status: CategoryStatus.loading),
-        predicate<CategoryState>(
-          (s) =>
-              s.status == CategoryStatus.failure &&
-              s.errorMessage != null &&
-              s.errorMessage!.contains('Failed to fetch categories'),
+        const CategoryState(
+          status: CategoryStatus.failure,
+          errorMessage: 'Failed to fetch categories',
         ),
       ],
     );
@@ -75,8 +82,10 @@ void main() {
       'emits [loading, success] when CategoryRefreshRequested succeeds',
       build: () {
         when(
-          () => mockCategoryRepository.getCategories(),
-        ).thenAnswer((_) async => [sampleCategory]);
+          () => mockCategoryRepository.getCategories(
+            cancelToken: any(named: 'cancelToken'),
+          ),
+        ).thenAnswer((_) async => const Right([sampleCategory]));
         return CategoryBloc(getCategoriesUseCase: getCategoriesUseCase);
       },
       act: (bloc) => bloc.add(const CategoryRefreshRequested()),

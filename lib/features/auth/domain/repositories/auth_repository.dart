@@ -1,14 +1,16 @@
+import 'package:fpdart/fpdart.dart';
+import 'package:mousa_store/core/errors/failures.dart';
 import 'package:mousa_store/features/auth/data/models/login_response.dart';
 import 'package:mousa_store/features/auth/data/models/otp_response.dart';
 import 'package:mousa_store/features/auth/data/models/signup_response.dart';
 
-abstract class AuthRepository {
-  Future<LoginResponse> login({
+abstract interface class AuthRepository {
+  Future<Either<Failure, LoginResponse>> login({
     required String email,
     required String password,
   });
 
-  Future<SignupResponse> signup({
+  Future<Either<Failure, SignupResponse>> signup({
     required String firstName,
     required String lastName,
     required String email,
@@ -17,20 +19,27 @@ abstract class AuthRepository {
     required String passwordConfirmation,
   });
 
-  Future<OtpResponse> verifyOtp({required String email, required String otp});
-
-  Future<OtpResponse> resendOtp({required String email});
-
-  Future<OtpResponse> sendEmailForForgotPassword({required String email});
-
-  Future<OtpResponse> verifyForgotPasswordOtp({
+  Future<Either<Failure, OtpResponse>> verifyOtp({
     required String email,
     required String otp,
   });
 
-  Future<OtpResponse> resendForgotPasswordOtp({required String email});
+  Future<Either<Failure, OtpResponse>> resendOtp({required String email});
 
-  Future<OtpResponse> resetPassword({
+  Future<Either<Failure, OtpResponse>> sendEmailForForgotPassword({
+    required String email,
+  });
+
+  Future<Either<Failure, OtpResponse>> verifyForgotPasswordOtp({
+    required String email,
+    required String otp,
+  });
+
+  Future<Either<Failure, OtpResponse>> resendForgotPasswordOtp({
+    required String email,
+  });
+
+  Future<Either<Failure, OtpResponse>> resetPassword({
     required String email,
     required String newPassword,
     required String passwordConfirm,

@@ -60,7 +60,10 @@ class _CategoryItemsGridState extends State<CategoryItemsGrid> {
   }
 
   void _onScroll() {
-    if (_isBottom) {
+    if (_isBottom &&
+        !widget.state.hasReachedMax &&
+        !widget.state.isLoadingMore &&
+        widget.state.status != CategoryItemsStatus.loading) {
       context.read<CategoryItemsBloc>().add(
         const CategoryItemsLoadMoreRequested(),
       );

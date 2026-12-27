@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:mousa_store/core/service/dio_helper.dart';
 
-abstract class CheckoutRemoteDataSource {
+abstract interface class CheckoutRemoteDataSource {
   Future<Response<dynamic>> postCheckout({
     required String userAddress,
     required String userName,
@@ -13,7 +13,7 @@ abstract class CheckoutRemoteDataSource {
     bool? marketingOptIn,
   });
 
-  Future<Response<dynamic>> getShippingFee();
+  Future<Response<dynamic>> getShippingFee({CancelToken? cancelToken});
 
   Future<Response<dynamic>> applyCoupon({
     required String code,
@@ -21,7 +21,7 @@ abstract class CheckoutRemoteDataSource {
     double? subtotal,
   });
 
-  Future<Response<dynamic>> getPaymentMethods();
+  Future<Response<dynamic>> getPaymentMethods({CancelToken? cancelToken});
 
   Future<Response<dynamic>> payOrder({
     required int orderId,
@@ -29,7 +29,7 @@ abstract class CheckoutRemoteDataSource {
   });
 }
 
-class CheckoutRemoteDataSourceImpl implements CheckoutRemoteDataSource {
+final class CheckoutRemoteDataSourceImpl implements CheckoutRemoteDataSource {
   const CheckoutRemoteDataSourceImpl();
 
   @override
@@ -58,8 +58,8 @@ class CheckoutRemoteDataSourceImpl implements CheckoutRemoteDataSource {
   );
 
   @override
-  Future<Response<dynamic>> getShippingFee() =>
-      DioHelper.getData(url: 'shippings');
+  Future<Response<dynamic>> getShippingFee({CancelToken? cancelToken}) =>
+      DioHelper.getData(url: 'shippings', cancelToken: cancelToken);
 
   @override
   Future<Response<dynamic>> applyCoupon({
@@ -76,8 +76,8 @@ class CheckoutRemoteDataSourceImpl implements CheckoutRemoteDataSource {
   );
 
   @override
-  Future<Response<dynamic>> getPaymentMethods() =>
-      DioHelper.getData(url: 'payment-methods');
+  Future<Response<dynamic>> getPaymentMethods({CancelToken? cancelToken}) =>
+      DioHelper.getData(url: 'payment-methods', cancelToken: cancelToken);
 
   @override
   Future<Response<dynamic>> payOrder({

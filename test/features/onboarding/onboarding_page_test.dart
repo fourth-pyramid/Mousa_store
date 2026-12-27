@@ -2,10 +2,10 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mousa_store/core/di/locator.dart';
+import 'package:mousa_store/core/routing/app_router.dart';
 import 'package:mousa_store/core/service/cache_helper.dart';
 import 'package:mousa_store/core/theme/app_theme.dart';
 import 'package:mousa_store/features/auth/presentation/pages/auth_page.dart';
-import 'package:mousa_store/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:mousa_store/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -24,14 +24,20 @@ void main() {
     await getIt.reset();
   });
 
-  Widget buildSubject({Locale locale = const Locale('ar')}) => MaterialApp(
-    locale: locale,
-    theme: AppThemeFactory().lightTheme,
-    darkTheme: AppThemeFactory().darkTheme,
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    home: const OnboardingPage(),
-  );
+  Widget buildSubject({Locale locale = const Locale('ar')}) {
+    final router = createAppRouter(
+      navigatorKey: GlobalKey<NavigatorState>(),
+      isFirstOpen: true,
+    );
+    return MaterialApp.router(
+      routerConfig: router,
+      locale: locale,
+      theme: AppThemeFactory().lightTheme,
+      darkTheme: AppThemeFactory().darkTheme,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+    );
+  }
 
   group('OnboardingPage Widget Tests', () {
     testWidgets('respects Arabic RTL directionality and advances slides', (

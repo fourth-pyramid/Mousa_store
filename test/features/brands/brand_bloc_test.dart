@@ -1,6 +1,8 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:mousa_store/core/errors/failures.dart';
 import 'package:mousa_store/features/brands/domain/entities/brand.dart';
 import 'package:mousa_store/features/brands/domain/repositories/brand_repository.dart';
 import 'package:mousa_store/features/brands/domain/usecases/get_brands_use_case.dart';
@@ -37,8 +39,10 @@ void main() {
       'emits [loading, success] when BrandFetchStarted succeeds',
       build: () {
         when(
-          () => mockBrandRepository.getBrands(),
-        ).thenAnswer((_) async => [sampleBrand]);
+          () => mockBrandRepository.getBrands(
+            cancelToken: any(named: 'cancelToken'),
+          ),
+        ).thenAnswer((_) async => const Right([sampleBrand]));
         return BrandBloc(getBrandsUseCase: getBrandsUseCase);
       },
       act: (bloc) => bloc.add(const BrandFetchStarted()),
@@ -52,18 +56,20 @@ void main() {
       'emits [loading, failure] when BrandFetchStarted fails',
       build: () {
         when(
-          () => mockBrandRepository.getBrands(),
-        ).thenThrow(Exception('Failed to fetch brands'));
+          () => mockBrandRepository.getBrands(
+            cancelToken: any(named: 'cancelToken'),
+          ),
+        ).thenAnswer(
+          (_) async => const Left(Failure.server('Failed to fetch brands')),
+        );
         return BrandBloc(getBrandsUseCase: getBrandsUseCase);
       },
       act: (bloc) => bloc.add(const BrandFetchStarted()),
       expect: () => [
         const BrandState(status: BrandStatus.loading),
-        predicate<BrandState>(
-          (s) =>
-              s.status == BrandStatus.failure &&
-              s.errorMessage != null &&
-              s.errorMessage!.contains('Failed to fetch brands'),
+        const BrandState(
+          status: BrandStatus.failure,
+          errorMessage: 'Failed to fetch brands',
         ),
       ],
     );
@@ -72,8 +78,10 @@ void main() {
       'emits [loading, success] when BrandRefreshRequested succeeds',
       build: () {
         when(
-          () => mockBrandRepository.getBrands(),
-        ).thenAnswer((_) async => [sampleBrand]);
+          () => mockBrandRepository.getBrands(
+            cancelToken: any(named: 'cancelToken'),
+          ),
+        ).thenAnswer((_) async => const Right([sampleBrand]));
         return BrandBloc(getBrandsUseCase: getBrandsUseCase);
       },
       act: (bloc) => bloc.add(const BrandRefreshRequested()),

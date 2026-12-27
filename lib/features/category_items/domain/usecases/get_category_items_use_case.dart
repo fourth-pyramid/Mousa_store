@@ -1,3 +1,6 @@
+import 'package:dio/dio.dart';
+import 'package:fpdart/fpdart.dart';
+import 'package:mousa_store/core/errors/failures.dart';
 import 'package:mousa_store/features/category_items/data/models/attribute_model.dart';
 import 'package:mousa_store/features/category_items/data/models/category_items_response/category_items_response.dart';
 import 'package:mousa_store/features/category_items/domain/entities/item_fetch_type.dart';
@@ -8,7 +11,7 @@ class GetCategoryItemsUseCase {
 
   final CategoryItemsRepository _repository;
 
-  Future<CategoryItemsResponse> call({
+  Future<Either<Failure, CategoryItemsResponse>> call({
     required ItemFetchType fetchType,
     int? categoryId,
     int page = 1,
@@ -18,6 +21,7 @@ class GetCategoryItemsUseCase {
     String? sort,
     double? minPrice,
     double? maxPrice,
+    CancelToken? cancelToken,
   }) => _repository.getItems(
     fetchType: fetchType,
     categoryId: categoryId,
@@ -28,6 +32,7 @@ class GetCategoryItemsUseCase {
     sort: sort,
     minPrice: minPrice,
     maxPrice: maxPrice,
+    cancelToken: cancelToken,
   );
 }
 
@@ -36,5 +41,6 @@ class GetGlobalAttributesUseCase {
 
   final CategoryItemsRepository _repository;
 
-  Future<AttributeResponse> call() => _repository.getGlobalAttributes();
+  Future<Either<Failure, AttributeResponse>> call({CancelToken? cancelToken}) =>
+      _repository.getGlobalAttributes(cancelToken: cancelToken);
 }

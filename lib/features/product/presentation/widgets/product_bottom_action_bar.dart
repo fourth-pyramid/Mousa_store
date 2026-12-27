@@ -1,10 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mousa_store/core/di/locator.dart';
 import 'package:mousa_store/core/enums/request_status.dart';
 import 'package:mousa_store/core/models/offer.dart';
+import 'package:mousa_store/core/routing/app_routes.dart';
 import 'package:mousa_store/core/utils/context_extensions.dart';
 import 'package:mousa_store/core/widgets/custom_button.dart';
 import 'package:mousa_store/features/cart/data/models/cart_response.dart';
@@ -200,72 +201,92 @@ class _AddToCartButton extends StatelessWidget {
   final int effectiveQuantity;
 
   @override
-  Widget build(BuildContext context) => BlocBuilder<CartBloc, CartState>(
-    bloc: getIt<CartBloc>(),
-    builder: (context, cartState) {
-      final isLoading = cartState.actionStatus == RequestStatus.loading;
-      final cart = cartState.cart;
-      final targetPropertyId = selectedVariant?.id ?? product.id;
-      final isInCart =
-          cart?.items.any(
-            (item) => (item.propertyId ?? item.id) == targetPropertyId,
-          ) ??
-          false;
+  Widget build(BuildContext context) {
+    final isAr = Localizations.localeOf(context).languageCode == 'ar';
+    return BlocBuilder<CartBloc, CartState>(
+      builder: (context, cartState) {
+        final isLoading = cartState.actionStatus == RequestStatus.loading;
+        final targetPropertyId = selectedVariant?.id ?? product.id;
+        final variantQty = cartState.quantityForProperty(targetPropertyId);
+        final isInCart = variantQty > 0;
 
-      return AppButton(
-        isLoading: isLoading,
-        height: 52,
-        icon: Icon(
-          isInCart
-              ? Icons.check_circle_outline_rounded
-              : Icons.shopping_bag_outlined,
-          color: isInCart ? context.colors.accent : context.colors.onPrimary,
-          size: 20,
-        ),
-        text: isInCart
-            ? context.l10n.product_added_text
-            : context.l10n.add_to_cart_text,
-        variant: isInCart
-            ? AppButtonVariant.secondary
-            : AppButtonVariant.primary,
-        onPressed: isInCart
-            ? null
-            : () {
-                final guestItem = CartItem(
-                  id: targetPropertyId,
-                  productId: product.id,
-                  propertyId: targetPropertyId,
-                  name: product.name,
-                  desc: product.desc,
-                  price: selectedVariant?.price ?? product.displayPrice,
-                  imagePath: selectedVariant?.imagePath ?? product.displayImage,
-                  imagesPath: selectedVariant?.imagesPath ?? product.imagesPath,
-                  quantity: effectiveQuantity,
-                  stock: selectedVariant?.stock ?? product.displayStock,
-                  itemAttributes: selectedVariant?.attributes,
-                  offers: (selectedVariant?.offers ?? const [])
-                      .map(
-                        (o) => Offer(
-                          id: o.id,
-                          productId: o.productId ?? product.id,
-                          start: o.start,
-                          end: o.end,
-                          createdAt: o.createdAt,
-                          updatedAt: o.updatedAt,
-                          discountPrice: o.disscountPrice,
+        return AnimatedSwitcher(
+          duration: const Duration(milliseconds: 280),
+          switchInCurve: Curves.easeOutCubic,
+          switchOutCurve: Curves.easeInCubic,
+          transitionBuilder: (child, animation) => FadeTransition(
+            opacity: animation,
+            child: ScaleTransition(
+              scale: Tween<double>(begin: 0.96, end: 1.0).animate(animation),
+              child: child,
+            ),
+          ),
+          child: KeyedSubtree(
+            key: ValueKey('cart_btn_$isInCart'),
+            child: AppButton(
+              isLoading: isLoading,
+              height: 52,
+              icon: Icon(
+                isInCart
+                    ? Icons.check_circle_rounded
+                    : Icons.shopping_bag_outlined,
+                color: isInCart
+                    ? context.colors.onSuccess
+                    : context.colors.onPrimary,
+                size: 20,
+              ),
+              text: isInCart
+                  ? (isAr
+                        ? 'في السلة ($variantQty) • عرض السلة'
+                        : 'In Cart ($variantQty) • View Cart')
+                  : context.l10n.add_to_cart_text,
+              backgroundColor: isInCart ? context.colors.success : null,
+              textColor: isInCart ? context.colors.onSuccess : null,
+              onPressed: isInCart
+                  ? () {
+                      unawaited(context.push(AppRoutes.cartPage));
+                    }
+                  : () {
+                      final guestItem = CartItem(
+                        id: targetPropertyId,
+                        productId: product.id,
+                        propertyId: targetPropertyId,
+                        name: product.name,
+                        desc: product.desc,
+                        price: selectedVariant?.price ?? product.displayPrice,
+                        imagePath:
+                            selectedVariant?.imagePath ?? product.displayImage,
+                        imagesPath:
+                            selectedVariant?.imagesPath ?? product.imagesPath,
+                        quantity: effectiveQuantity,
+                        stock: selectedVariant?.stock ?? product.displayStock,
+                        itemAttributes: selectedVariant?.attributes,
+                        offers: (selectedVariant?.offers ?? const [])
+                            .map(
+                              (o) => Offer(
+                                id: o.id,
+                                productId: o.productId ?? product.id,
+                                start: o.start,
+                                end: o.end,
+                                createdAt: o.createdAt,
+                                updatedAt: o.updatedAt,
+                                discountPrice: o.disscountPrice,
+                              ),
+                            )
+                            .toList(),
+                      );
+                      unawaited(
+                        context.read<CartBloc>().addToCart(
+                          propertyId: targetPropertyId,
+                          quantity: effectiveQuantity,
+                          guestItem: guestItem,
                         ),
-                      )
-                      .toList(),
-                );
-                unawaited(
-                  getIt<CartBloc>().addToCart(
-                    propertyId: targetPropertyId,
-                    quantity: effectiveQuantity,
-                    guestItem: guestItem,
-                  ),
-                );
-              },
-      );
-    },
-  );
+                      );
+                    },
+            ),
+          ),
+        );
+      },
+    );
+  }
 }

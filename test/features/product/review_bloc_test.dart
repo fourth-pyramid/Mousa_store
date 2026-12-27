@@ -1,6 +1,8 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:mousa_store/core/errors/failures.dart';
 import 'package:mousa_store/features/product/domain/usecases/product_use_cases.dart';
 import 'package:mousa_store/features/product/presentation/bloc/review_bloc.dart';
 
@@ -31,7 +33,7 @@ void main() {
             rate: 5.0,
             comment: 'Great product!',
           ),
-        ).thenAnswer((_) async {});
+        ).thenAnswer((_) async => const Right(unit));
         return ReviewBloc(addReviewUseCase: mockAddReviewUseCase);
       },
       act: (bloc) => bloc.add(
@@ -56,7 +58,9 @@ void main() {
             rate: 5.0,
             comment: 'Great product!',
           ),
-        ).thenThrow(Exception('Server error'));
+        ).thenAnswer(
+          (_) async => const Left(Failure.server('Server error')),
+        );
         return ReviewBloc(addReviewUseCase: mockAddReviewUseCase);
       },
       act: (bloc) => bloc.add(

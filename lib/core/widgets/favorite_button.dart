@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mousa_store/core/di/locator.dart';
@@ -32,41 +30,8 @@ class FavoriteButton extends StatefulWidget {
   State<FavoriteButton> createState() => _FavoriteButtonState();
 }
 
-class _FavoriteButtonState extends State<FavoriteButton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _animController;
-  late final Animation<double> _scaleAnimation;
-
-  @override
-  void initState() {
-    super.initState();
-    _animController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 300),
-    );
-    _scaleAnimation = TweenSequence<double>([
-      TweenSequenceItem(
-        tween: Tween<double>(
-          begin: 1.0,
-          end: 1.25,
-        ).chain(CurveTween(curve: Curves.easeOutCubic)),
-        weight: 45,
-      ),
-      TweenSequenceItem(
-        tween: Tween<double>(
-          begin: 1.25,
-          end: 1.0,
-        ).chain(CurveTween(curve: Curves.easeInCubic)),
-        weight: 55,
-      ),
-    ]).animate(_animController);
-  }
-
-  @override
-  void dispose() {
-    _animController.dispose();
-    super.dispose();
-  }
+class _FavoriteButtonState extends State<FavoriteButton> {
+  bool _isPulsing = false;
 
   @override
   Widget build(BuildContext context) =>
@@ -75,8 +40,8 @@ class _FavoriteButtonState extends State<FavoriteButton>
         selector: (state) => state.isFavorite(widget.productId),
         builder: (context, isFavorite) {
           final heartColor = isFavorite
-              ? (widget.activeColor ?? AppColorTokens.accent)
-              : (widget.inactiveColor ?? const Color(0xFF374151));
+              ? (widget.activeColor ?? context.colors.accent)
+              : (widget.inactiveColor ?? context.colors.textSecondary);
 
           final buttonSize = widget.size ?? 32;
           final iconSize = (buttonSize * 0.54).clamp(14.0, 22.0);
@@ -85,7 +50,7 @@ class _FavoriteButtonState extends State<FavoriteButton>
             behavior: HitTestBehavior.opaque,
             onTap: () {
               if (getIt<AuthService>().isLoggedIn) {
-                unawaited(_animController.forward(from: 0.0));
+                setState(() => _isPulsing = true);
                 getIt<FavoriteBloc>().add(
                   FavoriteToggled(
                     productId: widget.productId,
@@ -103,12 +68,15 @@ class _FavoriteButtonState extends State<FavoriteButton>
                 showLoginDialog(context);
               }
             },
-            child: AnimatedBuilder(
-              animation: _scaleAnimation,
-              builder: (context, animChild) => Transform.scale(
-                scale: _scaleAnimation.value,
-                child: animChild,
-              ),
+            child: AnimatedScale(
+              scale: _isPulsing ? 1.25 : 1.0,
+              duration: const Duration(milliseconds: 140),
+              curve: Curves.easeOutCubic,
+              onEnd: () {
+                if (_isPulsing && mounted) {
+                  setState(() => _isPulsing = false);
+                }
+              },
               child: Container(
                 width: buttonSize,
                 height: buttonSize,

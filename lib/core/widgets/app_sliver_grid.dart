@@ -36,31 +36,28 @@ class AppSliverGrid<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final textScale = MediaQuery.textScalerOf(context).scale(1.0);
     final effectiveAspectRatio = childAspectRatio / textScale.clamp(1.0, 1.45);
+    final columns = AppScreenUtils.adaptiveGridColumns(
+      MediaQuery.sizeOf(context).width,
+      phoneColumns: crossAxisCount,
+      tabletColumns: crossAxisCount + 1,
+      expandedColumns: crossAxisCount + 2,
+    );
 
     if (isLoading) {
-      return SliverLayoutBuilder(
-        builder: (context, constraints) {
-          final columns = AppScreenUtils.adaptiveGridColumns(
-            constraints.crossAxisExtent,
-            phoneColumns: crossAxisCount,
-            tabletColumns: crossAxisCount + 1,
-            expandedColumns: crossAxisCount + 2,
-          );
-          return SliverGrid(
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: columns,
-              mainAxisSpacing: mainAxisSpacing,
-              crossAxisSpacing: crossAxisSpacing,
-              childAspectRatio: effectiveAspectRatio,
-            ),
-            delegate: SliverChildBuilderDelegate(
-              (context, index) => loadingBuilder != null
-                  ? loadingBuilder!(context, index)
-                  : const AppSkeletonCard(),
-              childCount: loadingItemCount,
-            ),
-          );
-        },
+      return SliverGrid(
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: columns,
+          mainAxisSpacing: mainAxisSpacing,
+          crossAxisSpacing: crossAxisSpacing,
+          childAspectRatio: effectiveAspectRatio,
+        ),
+        delegate: SliverChildBuilderDelegate(
+          (context, index) => loadingBuilder != null
+              ? loadingBuilder!(context, index)
+              : const AppSkeletonCard(),
+          childCount: loadingItemCount,
+          addAutomaticKeepAlives: false,
+        ),
       );
     }
 
@@ -90,27 +87,18 @@ class AppSliverGrid<T> extends StatelessWidget {
       );
     }
 
-    return SliverLayoutBuilder(
-      builder: (context, constraints) {
-        final columns = AppScreenUtils.adaptiveGridColumns(
-          constraints.crossAxisExtent,
-          phoneColumns: crossAxisCount,
-          tabletColumns: crossAxisCount + 1,
-          expandedColumns: crossAxisCount + 2,
-        );
-        return SliverGrid(
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: columns,
-            mainAxisSpacing: mainAxisSpacing,
-            crossAxisSpacing: crossAxisSpacing,
-            childAspectRatio: effectiveAspectRatio,
-          ),
-          delegate: SliverChildBuilderDelegate(
-            (context, index) => itemBuilder(context, items[index], index),
-            childCount: items.length,
-          ),
-        );
-      },
+    return SliverGrid(
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: columns,
+        mainAxisSpacing: mainAxisSpacing,
+        crossAxisSpacing: crossAxisSpacing,
+        childAspectRatio: effectiveAspectRatio,
+      ),
+      delegate: SliverChildBuilderDelegate(
+        (context, index) => itemBuilder(context, items[index], index),
+        childCount: items.length,
+        addAutomaticKeepAlives: false,
+      ),
     );
   }
 }

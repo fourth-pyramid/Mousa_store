@@ -1,15 +1,16 @@
 import 'dart:async';
 
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mousa_store/core/routing/app_routes.dart';
 import 'package:mousa_store/core/service/dio_helper.dart';
 import 'package:mousa_store/core/utils/context_extensions.dart';
 import 'package:mousa_store/core/utils/governorates_data.dart';
-import 'package:mousa_store/core/utils/navigation_helper.dart';
 import 'package:mousa_store/core/widgets/app_empty_state.dart';
+import 'package:mousa_store/core/widgets/app_skeletonizer.dart';
 import 'package:mousa_store/core/widgets/auto_refresh_on_reconnect.dart';
-import 'package:mousa_store/core/widgets/custom_loading_indicator.dart';
+import 'package:mousa_store/core/widgets/custom_button.dart';
 import 'package:mousa_store/features/setting_profile/data/models/address_model.dart';
-import 'package:mousa_store/features/setting_profile/presentation/widgets/add_new_address.dart';
 
 final List<String> egyptGovernorates = egyptGovernoratesList
     .map((e) => e.name)
@@ -127,17 +128,22 @@ class _ChangeAddressState extends State<ChangeAddress>
             '${context.l10n.delete_confirmation_message_text} "${address.nameAddress}"?',
           ),
           actions: [
-            TextButton(
+            AppButton(
+              text: context.l10n.cancel_text,
+              variant: AppButtonVariant.ghost,
+              isFullWidth: false,
               onPressed: () => Navigator.pop(context),
-              child: Text(context.l10n.cancel_text),
             ),
-            ElevatedButton(
+            AppButton(
+              text: context.l10n.delete_text,
+              isFullWidth: false,
+              backgroundColor: context.colors.error,
+              textColor: context.colors.onError,
               onPressed: () async {
                 Navigator.pop(context);
                 final success = await deleteAddress(address.id);
                 if (success) _refreshAddresses();
               },
-              child: Text(context.l10n.delete_text),
             ),
           ],
         ),
@@ -149,11 +155,7 @@ class _ChangeAddressState extends State<ChangeAddress>
   Widget build(BuildContext context) => Scaffold(
     floatingActionButton: FloatingActionButton(
       onPressed: () async {
-        final result = await navigateWithTransition<bool>(
-          context,
-          const AddNewAddress(),
-          type: TransitionType.fade,
-        );
+        final result = await context.push<bool>(AppRoutes.addressForm);
         if (result ?? false) {
           _refreshAddresses();
         }
@@ -167,7 +169,41 @@ class _ChangeAddressState extends State<ChangeAddress>
         future: future,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CustomLoadingIndicator());
+            return AppSkeletonizer(
+              child: CustomScrollView(
+                physics: const NeverScrollableScrollPhysics(),
+                slivers: [
+                  SliverList.builder(
+                    itemCount: 4,
+                    itemBuilder: (context, index) => Card(
+                      color: context.colors.surface,
+                      margin: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 6,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        child: ListTile(
+                          leading: Icon(
+                            Icons.location_on,
+                            size: 30,
+                            color: context.colors.primary,
+                          ),
+                          title: Text(
+                            'Home Address',
+                            style: context.typography.titleMedium,
+                          ),
+                          subtitle: Text(
+                            'Cairo, Nasr City, Street Name',
+                            style: context.typography.body,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
           }
 
           if (!snapshot.hasData || snapshot.data!.isEmpty) {
@@ -178,75 +214,78 @@ class _ChangeAddressState extends State<ChangeAddress>
           }
 
           final addresses = snapshot.data!;
-          return ListView.builder(
-            itemCount: addresses.length,
-            itemBuilder: (context, index) {
-              final address = addresses[index];
-              return Dismissible(
-                key: Key(address.id.toString()),
-                direction: DismissDirection.endToStart,
-                background: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 6,
-                  ),
-                  child: ColoredBox(
-                    color: context.colors.error,
-                    child: Align(
-                      alignment: AlignmentDirectional.centerEnd,
+          return CustomScrollView(
+            slivers: [
+              SliverList.builder(
+                itemCount: addresses.length,
+                itemBuilder: (context, index) {
+                  final address = addresses[index];
+                  return Dismissible(
+                    key: Key(address.id.toString()),
+                    direction: DismissDirection.endToStart,
+                    background: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 6,
+                      ),
+                      child: ColoredBox(
+                        color: context.colors.error,
+                        child: Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: Padding(
+                            padding: const EdgeInsetsDirectional.symmetric(
+                              horizontal: 20,
+                            ),
+                            child: Icon(
+                              Icons.delete,
+                              color: context.colors.onError,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    confirmDismiss: (_) async {
+                      _confirmDeleteAddress(address);
+                      return false;
+                    },
+                    child: Card(
+                      color: context.colors.surface,
+                      margin: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 6,
+                      ),
                       child: Padding(
-                        padding: const EdgeInsetsDirectional.symmetric(
-                          horizontal: 20,
-                        ),
-                        child: Icon(
-                          Icons.delete,
-                          color: context.colors.onError,
+                        padding: const EdgeInsets.symmetric(vertical: 10.0),
+                        child: ListTile(
+                          leading: Icon(
+                            Icons.location_on,
+                            size: 30,
+                            color: context.colors.primary,
+                          ),
+                          title: Text(
+                            address.nameAddress,
+                            style: context.typography.titleMedium,
+                          ),
+                          subtitle: Text(
+                            address.address,
+                            style: context.typography.body,
+                          ),
+                          onTap: () async {
+                            final result = await context.push<bool>(
+                              AppRoutes.addressForm,
+                              extra: address,
+                            );
+                            if (result ?? false) {
+                              _refreshAddresses();
+                            }
+                          },
                         ),
                       ),
                     ),
-                  ),
-                ),
-                confirmDismiss: (_) async {
-                  _confirmDeleteAddress(address);
-                  return false;
+                  );
                 },
-                child: Card(
-                  color: context.colors.surface,
-                  margin: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 6,
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 10.0),
-                    child: ListTile(
-                      leading: Icon(
-                        Icons.location_on,
-                        size: 30,
-                        color: context.colors.primary,
-                      ),
-                      title: Text(
-                        address.nameAddress,
-                        style: context.typography.titleMedium,
-                      ),
-                      subtitle: Text(
-                        address.address,
-                        style: context.typography.body,
-                      ),
-                      onTap: () async {
-                        final result = await navigateWithTransition<bool>(
-                          context,
-                          AddNewAddress(address: address),
-                          type: TransitionType.fade,
-                        );
-                        if (result ?? false) {
-                          _refreshAddresses();
-                        }
-                      },
-                    ),
-                  ),
-                ),
-              );
-            },
+              ),
+            ],
           );
         },
       ),

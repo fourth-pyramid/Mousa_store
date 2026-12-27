@@ -132,6 +132,9 @@ class _AppButtonState extends State<AppButton>
             ? context.radius.smBorder
             : context.radius.smBorder);
 
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final displayText = isRtl ? widget.text : widget.text.toUpperCase();
+
     final child = widget.isLoading
         ? SizedBox(
             width: 20,
@@ -152,13 +155,13 @@ class _AppButtonState extends State<AppButton>
                   if (widget.text.isNotEmpty)
                     Flexible(
                       child: Text(
-                        widget.text.toUpperCase(),
+                        displayText,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: context.typography.labelLarge.copyWith(
                           color: fg,
                           fontWeight: FontWeight.w700,
-                          letterSpacing: 0.8,
+                          letterSpacing: isRtl ? 0 : 0.8,
                         ),
                       ),
                     ),

@@ -1,6 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mousa_store/core/di/locator.dart';
+import 'package:mousa_store/core/routing/app_routes.dart';
 import 'package:mousa_store/core/utils/context_extensions.dart';
 import 'package:mousa_store/core/utils/custom_snack_bar.dart';
 import 'package:mousa_store/core/widgets/custom_button.dart';
@@ -15,6 +17,7 @@ class ResetPasswordPage extends StatefulWidget {
     required this.email,
     super.key,
   });
+
   final String email;
   final String resetToken;
 
@@ -39,132 +42,175 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
     super.dispose();
   }
 
+  void _submit(BuildContext context) {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    context.read<ResetPasswordBloc>().add(
+      ResetPasswordEvent.submitted(
+        email: widget.email,
+        newPassword: _newPasswordController.text,
+        passwordConfirm: _confirmPasswordController.text,
+        resetToken: widget.resetToken,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => getIt<ResetPasswordBloc>(),
-    child: BlocConsumer<ResetPasswordBloc, ResetPasswordState>(
+    child: BlocListener<ResetPasswordBloc, ResetPasswordState>(
       listener: (context, state) {
         state.whenOrNull(
           success: (response) {
-            CustomSnackBar.show(context, response.message);
-            Navigator.of(context).popUntil((route) => route.isFirst);
+            CustomSnackBar.show(
+              context,
+              response.message,
+              type: CustomSnackBarType.success,
+            );
+            context.go(AppRoutes.auth);
           },
           failure: (message) {
-            CustomSnackBar.show(context, message);
+            CustomSnackBar.show(
+              context,
+              message,
+              type: CustomSnackBarType.error,
+            );
           },
         );
       },
-      builder: (context, state) {
-        final isLoading = state is ResetPasswordLoading;
-
-        return Scaffold(
-          appBar: AppBar(title: Text(context.l10n.edit_password_text)),
-          body: SafeArea(
-            child: Column(
-              children: [
-                SingleChildScrollView(
-                  padding: const EdgeInsetsDirectional.symmetric(
-                    horizontal: 16,
-                    vertical: 16,
-                  ),
-                  child: Form(
-                    key: _formKey,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        ValueListenableBuilder<bool>(
-                          valueListenable: _obscureNewNotifier,
-                          builder: (context, obscureNew, _) => CustomFormField(
-                            controller: _newPasswordController,
-                            hint: context.l10n.password_new_text,
-                            suffixIcon: IconButton(
-                              icon: Icon(
-                                obscureNew
-                                    ? Icons.visibility_off
-                                    : Icons.visibility,
-                                color: context.colors.textSecondary,
+      child: Scaffold(
+        appBar: AppBar(title: Text(context.l10n.edit_password_text)),
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: AppBreakpoints.maxFormWidth,
+              ),
+              child: CustomScrollView(
+                slivers: [
+                  SliverPadding(
+                    padding: EdgeInsets.all(context.spacing.md),
+                    sliver: SliverToBoxAdapter(
+                      child: Form(
+                        key: _formKey,
+                        autovalidateMode: AutovalidateMode.onUserInteraction,
+                        child: AutofillGroup(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              ValueListenableBuilder<bool>(
+                                valueListenable: _obscureNewNotifier,
+                                builder: (context, obscureNew, _) =>
+                                    AppTextField(
+                                      controller: _newPasswordController,
+                                      label: context.l10n.password_new_text,
+                                      hint: context.l10n.password_new_text,
+                                      textInputAction: TextInputAction.next,
+                                      autofillHints: const [
+                                        AutofillHints.newPassword,
+                                      ],
+                                      obscureText: obscureNew,
+                                      suffixIcon: IconButton(
+                                        tooltip:
+                                            context.l10n.password_new_text,
+                                        icon: Icon(
+                                          obscureNew
+                                              ? Icons.visibility_off
+                                              : Icons.visibility,
+                                          color: context.colors.textSecondary,
+                                        ),
+                                        onPressed: () {
+                                          _obscureNewNotifier.value =
+                                              !obscureNew;
+                                        },
+                                      ),
+                                      validator: (value) {
+                                        if (value == null || value.isEmpty) {
+                                          return context
+                                              .l10n
+                                              .required_field_text;
+                                        }
+                                        if (value.length < 8) {
+                                          return context
+                                              .l10n
+                                              .password_min_8_chars_text;
+                                        }
+                                        return null;
+                                      },
+                                    ),
                               ),
-                              onPressed: () {
-                                _obscureNewNotifier.value = !obscureNew;
-                              },
-                            ),
-                            obscureText: obscureNew,
-                            validator: (value) {
-                              if (value == null || value.isEmpty) {
-                                return context.l10n.password_new_text;
-                              }
-                              if (value.length < 8) {
-                                return context.l10n.password_min_8_chars_text;
-                              }
-                              return null;
-                            },
+                              SizedBox(height: context.spacing.md),
+                              ValueListenableBuilder<bool>(
+                                valueListenable: _obscureConfirmNotifier,
+                                builder: (context, obscureConfirm, _) =>
+                                    AppTextField(
+                                      controller: _confirmPasswordController,
+                                      label: context.l10n.password_confirm_text,
+                                      hint: context.l10n.password_confirm_text,
+                                      textInputAction: TextInputAction.done,
+                                      autofillHints: const [
+                                        AutofillHints.newPassword,
+                                      ],
+                                      obscureText: obscureConfirm,
+                                      suffixIcon: IconButton(
+                                        tooltip:
+                                            context.l10n.password_confirm_text,
+                                        icon: Icon(
+                                          obscureConfirm
+                                              ? Icons.visibility_off
+                                              : Icons.visibility,
+                                          color: context.colors.textSecondary,
+                                        ),
+                                        onPressed: () {
+                                          _obscureConfirmNotifier.value =
+                                              !obscureConfirm;
+                                        },
+                                      ),
+                                      validator: (value) {
+                                        if (value == null || value.isEmpty) {
+                                          return context
+                                              .l10n
+                                              .required_field_text;
+                                        }
+                                        if (value !=
+                                            _newPasswordController.text) {
+                                          return context
+                                              .l10n
+                                              .passwords_do_not_match_text;
+                                        }
+                                        return null;
+                                      },
+                                      onFieldSubmitted: (_) => _submit(context),
+                                    ),
+                              ),
+                              SizedBox(height: context.spacing.xl),
+                              BlocSelector<
+                                ResetPasswordBloc,
+                                ResetPasswordState,
+                                bool
+                              >(
+                                selector: (state) =>
+                                    state is ResetPasswordLoading,
+                                builder: (context, isLoading) => AppButton(
+                                  text: context.l10n.save_text,
+                                  variant: AppButtonVariant.accent,
+                                  isLoading: isLoading,
+                                  onPressed: isLoading
+                                      ? null
+                                      : () => _submit(context),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        const SizedBox(height: 16),
-                        ValueListenableBuilder<bool>(
-                          valueListenable: _obscureConfirmNotifier,
-                          builder: (context, obscureConfirm, _) =>
-                              CustomFormField(
-                                controller: _confirmPasswordController,
-                                hint: context.l10n.password_confirm_text,
-                                suffixIcon: IconButton(
-                                  icon: Icon(
-                                    obscureConfirm
-                                        ? Icons.visibility_off
-                                        : Icons.visibility,
-                                    color: context.colors.textSecondary,
-                                  ),
-                                  onPressed: () {
-                                    _obscureConfirmNotifier.value =
-                                        !obscureConfirm;
-                                  },
-                                ),
-                                obscureText: obscureConfirm,
-                                validator: (value) {
-                                  if (value != _newPasswordController.text) {
-                                    return context
-                                        .l10n
-                                        .passwords_do_not_match_text;
-                                  }
-                                  return null;
-                                },
-                              ),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
-                ),
-                const Spacer(),
-                SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      start: 16,
-                      end: 16,
-                      bottom: 16,
-                    ),
-                    child: CustomButton(
-                      isLoading: isLoading,
-                      text: Text(context.l10n.save_text),
-                      onPressed: () {
-                        if (_formKey.currentState!.validate()) {
-                          context.read<ResetPasswordBloc>().add(
-                            ResetPasswordEvent.submitted(
-                              email: widget.email,
-                              newPassword: _newPasswordController.text,
-                              passwordConfirm: _confirmPasswordController.text,
-                              resetToken: widget.resetToken,
-                            ),
-                          );
-                        }
-                      },
-                    ),
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
-        );
-      },
+        ),
+      ),
     ),
   );
 }

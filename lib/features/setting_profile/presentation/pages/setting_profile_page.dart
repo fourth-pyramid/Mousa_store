@@ -1,19 +1,16 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mousa_store/core/di/service_locator.dart';
+import 'package:mousa_store/core/routing/app_routes.dart';
 import 'package:mousa_store/core/utils/context_extensions.dart';
 import 'package:mousa_store/core/utils/custom_snack_bar.dart';
-import 'package:mousa_store/core/utils/navigation_helper.dart';
+import 'package:mousa_store/core/widgets/app_skeletonizer.dart';
 import 'package:mousa_store/core/widgets/auto_refresh_on_reconnect.dart';
-import 'package:mousa_store/core/widgets/custom_loading_indicator.dart';
+import 'package:mousa_store/features/profile/presentation/widgets/profile_menu_section.dart';
 import 'package:mousa_store/features/setting_profile/presentation/bloc/profile_bloc.dart';
-import 'package:mousa_store/features/setting_profile/presentation/widgets/change_address.dart';
-import 'package:mousa_store/features/setting_profile/presentation/widgets/change_name.dart';
-import 'package:mousa_store/features/setting_profile/presentation/widgets/change_password.dart';
-import 'package:mousa_store/features/setting_profile/presentation/widgets/change_phone_number.dart';
-import 'package:mousa_store/features/setting_profile/presentation/widgets/setting_item.dart';
 
 class SettingProfilePage extends StatelessWidget {
   const SettingProfilePage({super.key});
@@ -44,96 +41,100 @@ class _SettingProfilePageBodyState extends State<_SettingProfilePageBody>
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(context.l10n.edit_profile_text.toUpperCase())),
-    body: BlocConsumer<ProfileBloc, ProfileState>(
-      listener: (context, state) {
-        if (state is ProfileUpdated) {
-          CustomSnackBar.show(context, state.message);
-        } else if (state is ProfileError) {
-          CustomSnackBar.show(context, state.message);
-        }
-      },
-      builder: (context, state) {
-        if (state is ProfileLoading) {
-          return const Center(child: CustomLoadingIndicator());
-        }
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
 
-        return SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SettingItem(
-                  title: context.l10n.chang_text,
-                  subtitle: context.l10n.change_name_text,
-                  icon: Icons.person_outline_rounded,
-                  onTap: () {
-                    if (state is ProfileLoaded) {
-                      unawaited(
-                        navigateWithTransition<void>(
-                          context,
-                          ChangeName(
-                            firstName: state.user.firstName,
-                            lastName: state.user.lastName,
-                          ),
-                          type: TransitionType.fade,
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.edit_profile_text)),
+      body: BlocConsumer<ProfileBloc, ProfileState>(
+        listener: (context, state) {
+          if (state is ProfileUpdated) {
+            CustomSnackBar.show(
+              context,
+              state.message,
+              type: CustomSnackBarType.success,
+            );
+          } else if (state is ProfileError) {
+            CustomSnackBar.show(
+              context,
+              state.message,
+              type: CustomSnackBarType.error,
+            );
+          }
+        },
+        builder: (context, state) => AppSkeletonizer(
+          enabled: state is ProfileLoading,
+          child: SafeArea(
+            child: CustomScrollView(
+              slivers: [
+                SliverPadding(
+                  padding: EdgeInsets.all(context.spacing.md),
+                  sliver: SliverToBoxAdapter(
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 720),
+                        child: ProfileMenuSection(
+                          title: l10n.account_text,
+                          items: [
+                            ProfileMenuItem(
+                              itemKey: const Key('setting_change_name'),
+                              title: l10n.chang_text,
+                              subtitle: l10n.change_name_text,
+                              icon: Icons.person_outline_rounded,
+                              onTap: () {
+                                if (state is ProfileLoaded) {
+                                  unawaited(
+                                    context.push(
+                                      AppRoutes.changeName,
+                                      extra: ChangeNameArgs(
+                                        firstName: state.user.firstName,
+                                        lastName: state.user.lastName,
+                                      ),
+                                    ),
+                                  );
+                                }
+                              },
+                            ),
+                            ProfileMenuItem(
+                              itemKey: const Key('setting_change_phone'),
+                              title: l10n.change_phone_number_text,
+                              subtitle: l10n.change_phone_persnol_text,
+                              icon: Icons.phone_outlined,
+                              onTap: () {
+                                unawaited(context.push(AppRoutes.changePhone));
+                              },
+                            ),
+                            ProfileMenuItem(
+                              itemKey: const Key('setting_change_password'),
+                              title: l10n.change_password_text,
+                              subtitle: l10n.change_your_password_text,
+                              icon: Icons.lock_outline_rounded,
+                              onTap: () {
+                                unawaited(
+                                  context.push(AppRoutes.changePassword),
+                                );
+                              },
+                            ),
+                            ProfileMenuItem(
+                              itemKey: const Key('setting_addresses'),
+                              title: l10n.addresses_text,
+                              subtitle: l10n.edit_address_text,
+                              icon: Icons.location_on_outlined,
+                              onTap: () {
+                                unawaited(context.push(AppRoutes.addresses));
+                              },
+                            ),
+                          ],
                         ),
-                      );
-                    }
-                  },
-                ),
-                const SizedBox(height: 12),
-                SettingItem(
-                  title: context.l10n.change_phone_number_text,
-                  subtitle: context.l10n.change_phone_persnol_text,
-                  icon: Icons.phone_outlined,
-                  onTap: () {
-                    unawaited(
-                      navigateWithTransition<void>(
-                        context,
-                        const ChangePhoneNumber(),
-                        type: TransitionType.fade,
                       ),
-                    );
-                  },
-                ),
-                const SizedBox(height: 12),
-                SettingItem(
-                  title: context.l10n.change_password_text,
-                  subtitle: context.l10n.change_your_password_text,
-                  icon: Icons.lock_outline_rounded,
-                  onTap: () {
-                    unawaited(
-                      navigateWithTransition<void>(
-                        context,
-                        const ChangePasswordSetting(),
-                        type: TransitionType.fade,
-                      ),
-                    );
-                  },
-                ),
-                const SizedBox(height: 12),
-                SettingItem(
-                  title: context.l10n.addresses_text,
-                  subtitle: context.l10n.edit_address_text,
-                  icon: Icons.location_on_outlined,
-                  onTap: () {
-                    unawaited(
-                      navigateWithTransition<void>(
-                        context,
-                        const ChangeAddress(),
-                        type: TransitionType.fade,
-                      ),
-                    );
-                  },
+                    ),
+                  ),
                 ),
               ],
             ),
           ),
-        );
-      },
-    ),
-  );
+        ),
+      ),
+    );
+  }
 }

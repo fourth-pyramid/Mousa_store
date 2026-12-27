@@ -6,6 +6,8 @@ class ShippingRateModel {
     required this.shipping,
     this.estimatedDays,
     this.tax = 0.0,
+    this.governorateNameAr,
+    this.governorateNameEn,
   });
 
   factory ShippingRateModel.fromJson(Map<String, dynamic> json) =>
@@ -14,12 +16,20 @@ class ShippingRateModel {
         shipping: JsonParsers.toDouble(json['shipping']),
         estimatedDays: json['estimated_days']?.toString(),
         tax: JsonParsers.toDouble(json['tax']),
+        governorateNameAr:
+            json['governorate_name_ar']?.toString() ??
+            json['name_ar']?.toString(),
+        governorateNameEn:
+            json['governorate_name_en']?.toString() ??
+            json['name_en']?.toString(),
       );
 
   final int governorateId;
   final double shipping;
   final String? estimatedDays;
   final double tax;
+  final String? governorateNameAr;
+  final String? governorateNameEn;
 }
 
 class CouponApplyResult {
@@ -59,6 +69,10 @@ class PaymentMethodModel {
     required this.code,
     required this.nameAr,
     required this.nameEn,
+    this.description,
+    this.descriptionAr,
+    this.descriptionEn,
+    this.sortOrder = 0,
     this.isActive = true,
   });
 
@@ -68,6 +82,10 @@ class PaymentMethodModel {
             .toString(),
         nameAr: json['name_ar']?.toString() ?? json['name']?.toString() ?? '',
         nameEn: json['name_en']?.toString() ?? json['name']?.toString() ?? '',
+        description: json['description']?.toString(),
+        descriptionAr: json['description_ar']?.toString(),
+        descriptionEn: json['description_en']?.toString(),
+        sortOrder: JsonParsers.toInt(json['sort_order']),
         isActive:
             json['is_active'] == null ||
             json['is_active'] == true ||
@@ -77,11 +95,27 @@ class PaymentMethodModel {
   final String code;
   final String nameAr;
   final String nameEn;
+  final String? description;
+  final String? descriptionAr;
+  final String? descriptionEn;
+  final int sortOrder;
   final bool isActive;
 
   String localizedName(String languageCode) => languageCode == 'ar'
       ? (nameAr.isNotEmpty ? nameAr : nameEn)
       : (nameEn.isNotEmpty ? nameEn : nameAr);
+
+  String? localizedDescription(String languageCode) {
+    final preferred = languageCode == 'ar' ? descriptionAr : descriptionEn;
+    final fallback = languageCode == 'ar' ? descriptionEn : descriptionAr;
+    final value = (preferred != null && preferred.trim().isNotEmpty)
+        ? preferred
+        : ((description != null && description!.trim().isNotEmpty)
+              ? description
+              : fallback);
+    if (value == null || value.trim().isEmpty) return null;
+    return value.trim();
+  }
 }
 
 class CheckoutResponseModel {

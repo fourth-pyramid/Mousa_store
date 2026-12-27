@@ -19,6 +19,9 @@ class PrettyDioLogger extends Interceptor {
   static String _requestKey(RequestOptions o) =>
       '${o.method}::${o.uri}::${o.hashCode}';
 
+  static String _pathWithQuery(Uri uri) =>
+      uri.hasQuery ? '${uri.path}?${uri.query}' : uri.path;
+
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     final id = ++_requestCounter;
@@ -26,7 +29,7 @@ class PrettyDioLogger extends Interceptor {
     _startTimes[_requestKey(options)] = DateTime.now();
 
     _print('┌── ☁️  REQUEST #$id [${_timestamp()}]');
-    _print('│ ${options.method} ${options.uri.path}');
+    _print('│ ${options.method} ${_pathWithQuery(options.uri)}');
     _print('└────────────────────────────────────────');
     super.onRequest(options, handler);
   }
@@ -42,8 +45,8 @@ class PrettyDioLogger extends Interceptor {
     final icon = code < 300 ? '✅' : (code < 500 ? '⚠️' : '🔴');
 
     _print('┌── $icon RESPONSE #$id [$code] +${elapsed}ms [${_timestamp()}]');
-    _print('│ ${response.requestOptions.uri.path}');
-    _print('│ Size: ${_bodySize(response.data)}');
+    _print('│ ${_pathWithQuery(response.requestOptions.uri)}');
+    _print('│ Size: ${_responseSize(response)}');
     _print('└────────────────────────────────────────');
     super.onResponse(response, handler);
   }
@@ -56,13 +59,15 @@ class PrettyDioLogger extends Interceptor {
 
     // Don't log cancelled requests as errors — they're intentional
     if (err.type == DioExceptionType.cancel) {
-      _print('🚫 CANCELLED #$id +${elapsed}ms — ${err.requestOptions.uri.path}');
+      _print(
+        '🚫 CANCELLED #$id +${elapsed}ms — ${_pathWithQuery(err.requestOptions.uri)}',
+      );
       super.onError(err, handler);
       return;
     }
 
     _print('┌── 🔴 ERROR #$id [$code] +${elapsed}ms [${_timestamp()}]');
-    _print('│ ${err.requestOptions.uri.path}');
+    _print('│ ${_pathWithQuery(err.requestOptions.uri)}');
     _print('│ ${err.type.name}');
     _print('└────────────────────────────────────────');
     super.onError(err, handler);
@@ -76,12 +81,23 @@ class PrettyDioLogger extends Interceptor {
     return DateTime.now().difference(start).inMilliseconds;
   }
 
-  static String _bodySize(Object? data) {
+  static String _formatBytes(int bytes) {
+    final kb = bytes / 1024;
+    return kb < 1 ? '$bytes B' : '${kb.toStringAsFixed(1)} KB';
+  }
+
+  static String _responseSize(Response<dynamic> response) {
+    final contentLength = int.tryParse(
+      response.headers.value(Headers.contentLengthHeader) ?? '',
+    );
+    if (contentLength != null && contentLength >= 0) {
+      return _formatBytes(contentLength);
+    }
+    final data = response.data;
     if (data == null) return '0 B';
     try {
       final bytes = utf8.encode(data is String ? data : jsonEncode(data));
-      final kb = bytes.length / 1024;
-      return kb < 1 ? '${bytes.length} B' : '${kb.toStringAsFixed(1)} KB';
+      return _formatBytes(bytes.length);
     } on Object catch (_) {
       return '? B';
     }

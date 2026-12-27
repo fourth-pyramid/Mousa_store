@@ -1,5 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:mousa_store/core/service/auth_service.dart';
 import 'package:mousa_store/features/auth/data/models/user.dart';
@@ -48,7 +49,9 @@ void main() {
     blocTest<ProfileBloc, ProfileState>(
       'emits [ProfileLoading, ProfileLoaded] when fetchRequested succeeds',
       build: () {
-        when(() => mockGetProfileUseCase()).thenAnswer((_) async => sampleUser);
+        when(
+          () => mockGetProfileUseCase(),
+        ).thenAnswer((_) async => Right(sampleUser));
         return ProfileBloc(
           getProfileUseCase: mockGetProfileUseCase,
           updateProfileUseCase: mockUpdateProfileUseCase,
@@ -62,7 +65,9 @@ void main() {
     blocTest<ProfileBloc, ProfileState>(
       'emits [ProfileLoading, ProfileError] when fetchRequested returns null',
       build: () {
-        when(() => mockGetProfileUseCase()).thenAnswer((_) async => null);
+        when(
+          () => mockGetProfileUseCase(),
+        ).thenAnswer((_) async => const Right(null));
         return ProfileBloc(
           getProfileUseCase: mockGetProfileUseCase,
           updateProfileUseCase: mockUpdateProfileUseCase,

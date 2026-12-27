@@ -56,14 +56,15 @@ extension NotificationEventPatterns on NotificationEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( NotificationFetchRequested value)?  fetchRequested,TResult Function( NotificationLoadMoreRequested value)?  loadMoreRequested,TResult Function( NotificationFilterChanged value)?  filterChanged,TResult Function( NotificationMarkReadRequested value)?  markReadRequested,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( NotificationFetchRequested value)?  fetchRequested,TResult Function( NotificationLoadMoreRequested value)?  loadMoreRequested,TResult Function( NotificationFilterChanged value)?  filterChanged,TResult Function( NotificationMarkReadRequested value)?  markReadRequested,TResult Function( NotificationForegroundReceived value)?  foregroundReceived,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case NotificationFetchRequested() when fetchRequested != null:
 return fetchRequested(_that);case NotificationLoadMoreRequested() when loadMoreRequested != null:
 return loadMoreRequested(_that);case NotificationFilterChanged() when filterChanged != null:
 return filterChanged(_that);case NotificationMarkReadRequested() when markReadRequested != null:
-return markReadRequested(_that);case _:
+return markReadRequested(_that);case NotificationForegroundReceived() when foregroundReceived != null:
+return foregroundReceived(_that);case _:
   return orElse();
 
 }
@@ -81,14 +82,15 @@ return markReadRequested(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( NotificationFetchRequested value)  fetchRequested,required TResult Function( NotificationLoadMoreRequested value)  loadMoreRequested,required TResult Function( NotificationFilterChanged value)  filterChanged,required TResult Function( NotificationMarkReadRequested value)  markReadRequested,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( NotificationFetchRequested value)  fetchRequested,required TResult Function( NotificationLoadMoreRequested value)  loadMoreRequested,required TResult Function( NotificationFilterChanged value)  filterChanged,required TResult Function( NotificationMarkReadRequested value)  markReadRequested,required TResult Function( NotificationForegroundReceived value)  foregroundReceived,}){
 final _that = this;
 switch (_that) {
 case NotificationFetchRequested():
 return fetchRequested(_that);case NotificationLoadMoreRequested():
 return loadMoreRequested(_that);case NotificationFilterChanged():
 return filterChanged(_that);case NotificationMarkReadRequested():
-return markReadRequested(_that);}
+return markReadRequested(_that);case NotificationForegroundReceived():
+return foregroundReceived(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -102,14 +104,15 @@ return markReadRequested(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( NotificationFetchRequested value)?  fetchRequested,TResult? Function( NotificationLoadMoreRequested value)?  loadMoreRequested,TResult? Function( NotificationFilterChanged value)?  filterChanged,TResult? Function( NotificationMarkReadRequested value)?  markReadRequested,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( NotificationFetchRequested value)?  fetchRequested,TResult? Function( NotificationLoadMoreRequested value)?  loadMoreRequested,TResult? Function( NotificationFilterChanged value)?  filterChanged,TResult? Function( NotificationMarkReadRequested value)?  markReadRequested,TResult? Function( NotificationForegroundReceived value)?  foregroundReceived,}){
 final _that = this;
 switch (_that) {
 case NotificationFetchRequested() when fetchRequested != null:
 return fetchRequested(_that);case NotificationLoadMoreRequested() when loadMoreRequested != null:
 return loadMoreRequested(_that);case NotificationFilterChanged() when filterChanged != null:
 return filterChanged(_that);case NotificationMarkReadRequested() when markReadRequested != null:
-return markReadRequested(_that);case _:
+return markReadRequested(_that);case NotificationForegroundReceived() when foregroundReceived != null:
+return foregroundReceived(_that);case _:
   return null;
 
 }
@@ -126,13 +129,14 @@ return markReadRequested(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  fetchRequested,TResult Function()?  loadMoreRequested,TResult Function( int index)?  filterChanged,TResult Function( int notificationId)?  markReadRequested,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  fetchRequested,TResult Function()?  loadMoreRequested,TResult Function( int index)?  filterChanged,TResult Function( int notificationId)?  markReadRequested,TResult Function( NotificationModel notification)?  foregroundReceived,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case NotificationFetchRequested() when fetchRequested != null:
 return fetchRequested();case NotificationLoadMoreRequested() when loadMoreRequested != null:
 return loadMoreRequested();case NotificationFilterChanged() when filterChanged != null:
 return filterChanged(_that.index);case NotificationMarkReadRequested() when markReadRequested != null:
-return markReadRequested(_that.notificationId);case _:
+return markReadRequested(_that.notificationId);case NotificationForegroundReceived() when foregroundReceived != null:
+return foregroundReceived(_that.notification);case _:
   return orElse();
 
 }
@@ -150,13 +154,14 @@ return markReadRequested(_that.notificationId);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  fetchRequested,required TResult Function()  loadMoreRequested,required TResult Function( int index)  filterChanged,required TResult Function( int notificationId)  markReadRequested,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  fetchRequested,required TResult Function()  loadMoreRequested,required TResult Function( int index)  filterChanged,required TResult Function( int notificationId)  markReadRequested,required TResult Function( NotificationModel notification)  foregroundReceived,}) {final _that = this;
 switch (_that) {
 case NotificationFetchRequested():
 return fetchRequested();case NotificationLoadMoreRequested():
 return loadMoreRequested();case NotificationFilterChanged():
 return filterChanged(_that.index);case NotificationMarkReadRequested():
-return markReadRequested(_that.notificationId);}
+return markReadRequested(_that.notificationId);case NotificationForegroundReceived():
+return foregroundReceived(_that.notification);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -170,13 +175,14 @@ return markReadRequested(_that.notificationId);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  fetchRequested,TResult? Function()?  loadMoreRequested,TResult? Function( int index)?  filterChanged,TResult? Function( int notificationId)?  markReadRequested,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  fetchRequested,TResult? Function()?  loadMoreRequested,TResult? Function( int index)?  filterChanged,TResult? Function( int notificationId)?  markReadRequested,TResult? Function( NotificationModel notification)?  foregroundReceived,}) {final _that = this;
 switch (_that) {
 case NotificationFetchRequested() when fetchRequested != null:
 return fetchRequested();case NotificationLoadMoreRequested() when loadMoreRequested != null:
 return loadMoreRequested();case NotificationFilterChanged() when filterChanged != null:
 return filterChanged(_that.index);case NotificationMarkReadRequested() when markReadRequested != null:
-return markReadRequested(_that.notificationId);case _:
+return markReadRequested(_that.notificationId);case NotificationForegroundReceived() when foregroundReceived != null:
+return foregroundReceived(_that.notification);case _:
   return null;
 
 }
@@ -378,6 +384,74 @@ class _$NotificationMarkReadRequestedCopyWithImpl<$Res>
   return _then(NotificationMarkReadRequested(
 null == notificationId ? _self.notificationId : notificationId // ignore: cast_nullable_to_non_nullable
 as int,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class NotificationForegroundReceived implements NotificationEvent {
+  const NotificationForegroundReceived(this.notification);
+  
+
+ final  NotificationModel notification;
+
+/// Create a copy of NotificationEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$NotificationForegroundReceivedCopyWith<NotificationForegroundReceived> get copyWith => _$NotificationForegroundReceivedCopyWithImpl<NotificationForegroundReceived>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is NotificationForegroundReceived&&(identical(other.notification, notification) || other.notification == notification));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,notification);
+}
+
+@override
+String toString() {
+    return 'NotificationEvent.foregroundReceived(notification: $notification)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $NotificationForegroundReceivedCopyWith<$Res> implements $NotificationEventCopyWith<$Res> {
+  factory $NotificationForegroundReceivedCopyWith(NotificationForegroundReceived value, $Res Function(NotificationForegroundReceived) _then) = _$NotificationForegroundReceivedCopyWithImpl;
+@useResult
+$Res call({
+ NotificationModel notification
+});
+
+
+
+
+}
+/// @nodoc
+class _$NotificationForegroundReceivedCopyWithImpl<$Res>
+    implements $NotificationForegroundReceivedCopyWith<$Res> {
+  _$NotificationForegroundReceivedCopyWithImpl(this._self, this._then);
+
+  final NotificationForegroundReceived _self;
+  final $Res Function(NotificationForegroundReceived) _then;
+
+/// Create a copy of NotificationEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? notification = null,}) {
+  return _then(NotificationForegroundReceived(
+null == notification ? _self.notification : notification // ignore: cast_nullable_to_non_nullable
+as NotificationModel,
   ));
 }
 

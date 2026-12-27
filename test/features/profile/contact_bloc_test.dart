@@ -1,6 +1,8 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:mousa_store/core/errors/failures.dart';
 import 'package:mousa_store/features/profile/data/models/contact_model.dart';
 import 'package:mousa_store/features/profile/domain/usecases/get_contact_info_use_case.dart';
 import 'package:mousa_store/features/profile/presentation/bloc/contact_bloc.dart';
@@ -38,8 +40,10 @@ void main() {
       'ContactFetchRequested emits [ContactLoading, ContactLoaded] when succeeds',
       build: () {
         when(
-          () => mockGetContactInfoUseCase(),
-        ).thenAnswer((_) async => (data: sampleContact, error: null));
+          () => mockGetContactInfoUseCase(
+            cancelToken: any(named: 'cancelToken'),
+          ),
+        ).thenAnswer((_) async => Right(sampleContact));
         return ContactBloc(getContactInfoUseCase: mockGetContactInfoUseCase);
       },
       act: (bloc) => bloc.add(const ContactFetchRequested()),
@@ -50,8 +54,12 @@ void main() {
       'ContactFetchRequested emits [ContactLoading, ContactError] when fails',
       build: () {
         when(
-          () => mockGetContactInfoUseCase(),
-        ).thenAnswer((_) async => (data: null, error: 'Network error'));
+          () => mockGetContactInfoUseCase(
+            cancelToken: any(named: 'cancelToken'),
+          ),
+        ).thenAnswer(
+          (_) async => const Left(Failure.network('Network error')),
+        );
         return ContactBloc(getContactInfoUseCase: mockGetContactInfoUseCase);
       },
       act: (bloc) => bloc.add(const ContactFetchRequested()),

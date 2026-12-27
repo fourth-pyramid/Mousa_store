@@ -16,6 +16,7 @@ class SortWidget extends StatelessWidget {
   Widget build(
     BuildContext context,
   ) => BlocBuilder<CategoryItemsBloc, CategoryItemsState>(
+    buildWhen: (previous, current) => previous.activeSort != current.activeSort,
     builder: (context, state) {
       final isNotDefaultSort = state.activeSort != ProductSort.nameAZ;
 
@@ -30,73 +31,9 @@ class SortWidget extends StatelessWidget {
                 unawaited(
                   AppBottomSheet.show<void>(
                     context: context,
-                    child: Builder(
-                      builder: (context) {
-                        final activeSort = bloc.state.activeSort;
-                        final selectedOptionNotifier = ValueNotifier<int>(
-                          activeSort?.index ?? 1,
-                        );
-                        final options = <String>[
-                          context.l10n.most_popular_text,
-                          context.l10n.a_to_z_text,
-                          context.l10n.z_to_a_text,
-                          context.l10n.low_to_high_text,
-                          context.l10n.high_to_low_text,
-                          context.l10n.latest_text,
-                          context.l10n.featured_discounts_text,
-                        ];
-
-                        return ValueListenableBuilder<int>(
-                          valueListenable: selectedOptionNotifier,
-                          builder: (context, selectedOption, _) => Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Padding(
-                                padding: const EdgeInsetsDirectional.symmetric(
-                                  horizontal: 12,
-                                ),
-                                child: Text(
-                                  context.l10n.sort_by_text,
-                                  style: context.typography.titleLarge,
-                                ),
-                              ),
-                              RadioGroup<int>(
-                                groupValue: selectedOption,
-                                onChanged: (value) =>
-                                    selectedOptionNotifier.value = value!,
-                                child: Column(
-                                  children: List.generate(
-                                    options.length,
-                                    (index) => RadioListTile<int>(
-                                      value: index,
-                                      title: Text(
-                                        options[index],
-                                        style: context.typography.body,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              Padding(
-                                padding: const EdgeInsetsDirectional.symmetric(
-                                  horizontal: 16,
-                                  vertical: 16,
-                                ),
-                                child: CustomButton(
-                                  text: Text(context.l10n.apply_text),
-                                  onPressed: () {
-                                    final sort =
-                                        ProductSort.values[selectedOption];
-                                    bloc.applySort(sort);
-                                    Navigator.pop(context);
-                                  },
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
+                    child: _SortOptionsSheet(
+                      bloc: bloc,
+                      initialSort: bloc.state.activeSort ?? ProductSort.nameAZ,
                     ),
                   ),
                 );
@@ -123,9 +60,10 @@ class SortWidget extends StatelessWidget {
             ),
             if (isNotDefaultSort)
               PositionedDirectional(
-                top: -4,
-                end: 0,
+                top: -8,
+                end: -4,
                 child: IconButton(
+                  tooltip: context.l10n.clear_all_text,
                   onPressed: () => context.read<CategoryItemsBloc>().applySort(
                     ProductSort.nameAZ,
                   ),
@@ -134,8 +72,6 @@ class SortWidget extends StatelessWidget {
                     color: context.colors.error,
                     size: 18,
                   ),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
                 ),
               ),
           ],
@@ -143,4 +79,85 @@ class SortWidget extends StatelessWidget {
       );
     },
   );
+}
+
+class _SortOptionsSheet extends StatefulWidget {
+  const _SortOptionsSheet({
+    required this.bloc,
+    required this.initialSort,
+  });
+
+  final CategoryItemsBloc bloc;
+  final ProductSort initialSort;
+
+  @override
+  State<_SortOptionsSheet> createState() => _SortOptionsSheetState();
+}
+
+class _SortOptionsSheetState extends State<_SortOptionsSheet> {
+  late int _selectedOption;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedOption = widget.initialSort.index;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final options = <String>[
+      context.l10n.most_popular_text,
+      context.l10n.a_to_z_text,
+      context.l10n.z_to_a_text,
+      context.l10n.low_to_high_text,
+      context.l10n.high_to_low_text,
+      context.l10n.latest_text,
+      context.l10n.featured_discounts_text,
+    ];
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsetsDirectional.symmetric(horizontal: 12),
+          child: Text(
+            context.l10n.sort_by_text,
+            style: context.typography.titleLarge,
+          ),
+        ),
+        RadioGroup<int>(
+          groupValue: _selectedOption,
+          onChanged: (value) {
+            if (value == null) return;
+            setState(() => _selectedOption = value);
+          },
+          child: Column(
+            children: List.generate(
+              options.length,
+              (index) => RadioListTile<int>(
+                value: index,
+                title: Text(options[index], style: context.typography.body),
+              ),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsetsDirectional.symmetric(
+            horizontal: 16,
+            vertical: 16,
+          ),
+          child: AppButton(
+            text: context.l10n.apply_text,
+            height: 50,
+            onPressed: () {
+              final sort = ProductSort.values[_selectedOption];
+              widget.bloc.applySort(sort);
+              Navigator.pop(context);
+            },
+          ),
+        ),
+      ],
+    );
+  }
 }

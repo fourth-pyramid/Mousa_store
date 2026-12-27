@@ -1,3 +1,6 @@
+import 'package:dio/dio.dart';
+import 'package:fpdart/fpdart.dart';
+import 'package:mousa_store/core/errors/failures.dart';
 import 'package:mousa_store/features/cart/data/models/checkout_models.dart';
 import 'package:mousa_store/features/cart/domain/repositories/checkout_repository.dart';
 
@@ -6,7 +9,7 @@ class CheckoutUseCase {
 
   final CheckoutRepository _repository;
 
-  Future<CheckoutResponseModel> call({
+  Future<Either<Failure, CheckoutResponseModel>> call({
     required String userAddress,
     required String userName,
     required String userPhone,
@@ -32,7 +35,9 @@ class GetShippingFeeUseCase {
 
   final CheckoutRepository _repository;
 
-  Future<List<ShippingRateModel>> call() => _repository.getShippingRates();
+  Future<Either<Failure, List<ShippingRateModel>>> call({
+    CancelToken? cancelToken,
+  }) => _repository.getShippingRates(cancelToken: cancelToken);
 }
 
 class ApplyCouponUseCase {
@@ -40,7 +45,7 @@ class ApplyCouponUseCase {
 
   final CheckoutRepository _repository;
 
-  Future<CouponApplyResult> call({
+  Future<Either<Failure, CouponApplyResult>> call({
     required String code,
     List<Map<String, dynamic>>? items,
     double? subtotal,
@@ -52,7 +57,9 @@ class GetPaymentMethodsUseCase {
 
   final CheckoutRepository _repository;
 
-  Future<List<PaymentMethodModel>> call() => _repository.getPaymentMethods();
+  Future<Either<Failure, List<PaymentMethodModel>>> call({
+    CancelToken? cancelToken,
+  }) => _repository.getPaymentMethods(cancelToken: cancelToken);
 }
 
 class PayOrderUseCase {
@@ -60,7 +67,7 @@ class PayOrderUseCase {
 
   final CheckoutRepository _repository;
 
-  Future<PayOrderResponseModel> call({
+  Future<Either<Failure, PayOrderResponseModel>> call({
     required int orderId,
     required String method,
   }) => _repository.payOrder(orderId: orderId, method: method);

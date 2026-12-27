@@ -18,13 +18,13 @@ class LanguageSelectionSheet extends StatelessWidget {
                 title: context.l10n.english_text,
                 value: const Locale('en'),
                 groupValue: currentLocale,
-                flagText: '🇺🇸',
+                codeBadge: 'EN',
               ),
               _LanguageOptionTile(
                 title: context.l10n.arabic_text,
                 value: const Locale('ar'),
                 groupValue: currentLocale,
-                flagText: '🇪🇬',
+                codeBadge: 'ع',
               ),
             ],
           );
@@ -37,13 +37,13 @@ class _LanguageOptionTile extends StatelessWidget {
     required this.title,
     required this.value,
     required this.groupValue,
-    required this.flagText,
+    required this.codeBadge,
   });
 
   final String title;
   final Locale value;
   final Locale groupValue;
-  final String flagText;
+  final String codeBadge;
 
   @override
   Widget build(BuildContext context) {
@@ -52,34 +52,71 @@ class _LanguageOptionTile extends StatelessWidget {
     final inactiveColor = context.colors.textSecondary;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Material(
-        color: isSelected
-            ? context.colors.surfaceStrong
-            : context.colors.transparent,
-        borderRadius: context.radius.smBorder,
-        clipBehavior: Clip.antiAlias,
-        child: ListTile(
-          onTap: () {
-            if (isSelected) {
-              Navigator.pop(context);
-              return;
-            }
-
-            context.read<LanguageBloc>().add(LanguageEvent.changed(value));
-            Navigator.pop(context);
-          },
-          leading: Text(flagText, style: const TextStyle(fontSize: 24)),
-          title: Text(
-            title,
-            style: context.typography.bodyLarge.copyWith(
-              color: isSelected ? activeColor : inactiveColor,
-              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+      padding: EdgeInsets.symmetric(vertical: context.spacing.xxs),
+      child: Semantics(
+        selected: isSelected,
+        button: true,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: isSelected
+                ? context.colors.surfaceStrong
+                : context.colors.transparent,
+            borderRadius: context.radius.smBorder,
+            border: Border.all(
+              color: isSelected
+                  ? context.colors.primary
+                  : context.colors.border,
             ),
           ),
-          trailing: isSelected
-              ? Icon(Icons.check_circle, color: activeColor)
-              : null,
+          child: Material(
+            color: Colors.transparent,
+            borderRadius: context.radius.smBorder,
+            clipBehavior: Clip.antiAlias,
+            child: ListTile(
+              onTap: () {
+                if (isSelected) {
+                  Navigator.pop(context);
+                  return;
+                }
+
+                context.read<LanguageBloc>().add(LanguageEvent.changed(value));
+                Navigator.pop(context);
+              },
+              leading: SizedBox(
+                width: 36,
+                height: 36,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: isSelected
+                        ? context.colors.primary
+                        : context.colors.surfaceStrong,
+                  ),
+                  child: Center(
+                    child: Text(
+                      codeBadge,
+                      style: context.typography.labelLarge.copyWith(
+                        color: isSelected
+                            ? context.colors.onPrimary
+                            : context.colors.textPrimary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              title: Text(
+                title,
+                style: context.typography.bodyLarge.copyWith(
+                  color: isSelected ? activeColor : inactiveColor,
+                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                ),
+              ),
+              trailing: isSelected
+                  ? Icon(Icons.check_circle, color: activeColor)
+                  : null,
+            ),
+          ),
         ),
       ),
     );

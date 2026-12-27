@@ -1,3 +1,6 @@
+import 'package:dio/dio.dart';
+import 'package:fpdart/fpdart.dart';
+import 'package:mousa_store/core/errors/failures.dart';
 import 'package:mousa_store/features/cart/data/models/cart_response.dart';
 import 'package:mousa_store/features/cart/domain/repositories/cart_repository.dart';
 
@@ -6,8 +9,13 @@ class GetCartUseCase {
 
   final CartRepository _repository;
 
-  Future<CartResponse> call({int? governorateId}) =>
-      _repository.getCart(governorateId: governorateId);
+  Future<Either<Failure, CartResponse>> call({
+    int? governorateId,
+    CancelToken? cancelToken,
+  }) => _repository.getCart(
+    governorateId: governorateId,
+    cancelToken: cancelToken,
+  );
 }
 
 class AddToCartUseCase {
@@ -15,7 +23,7 @@ class AddToCartUseCase {
 
   final CartRepository _repository;
 
-  Future<CartResponse> call({
+  Future<Either<Failure, CartResponse>> call({
     required int propertyId,
     required int quantity,
     CartItem? guestItem,
@@ -31,7 +39,10 @@ class UpdateCartItemUseCase {
 
   final CartRepository _repository;
 
-  Future<CartResponse> call({required int cartItemId, required int quantity}) =>
+  Future<Either<Failure, CartResponse>> call({
+    required int cartItemId,
+    required int quantity,
+  }) =>
       _repository.updateCartItem(cartItemId: cartItemId, quantity: quantity);
 }
 
@@ -40,7 +51,7 @@ class RemoveFromCartUseCase {
 
   final CartRepository _repository;
 
-  Future<void> call({required int cartItemId}) =>
+  Future<Either<Failure, Unit>> call({required int cartItemId}) =>
       _repository.removeFromCart(cartItemId: cartItemId);
 }
 
@@ -49,5 +60,5 @@ class ClearGuestCartUseCase {
 
   final CartRepository _repository;
 
-  Future<void> call() => _repository.clearGuestCart();
+  Future<Either<Failure, Unit>> call() => _repository.clearGuestCart();
 }

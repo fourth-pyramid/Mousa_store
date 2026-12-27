@@ -20,6 +20,7 @@ class AppBottomSheet extends StatelessWidget {
     bool isScrollControlled = true,
   }) => showModalBottomSheet<T>(
     context: context,
+    useRootNavigator: true,
     isScrollControlled: isScrollControlled,
     constraints: const BoxConstraints(maxWidth: AppBreakpoints.maxSheetWidth),
     backgroundColor: context.colors.transparent,
@@ -36,6 +37,7 @@ class AppBottomSheet extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         child: SafeArea(
+          top: false,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,

@@ -1,9 +1,11 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mousa_store/features/orders/domain/usecases/orders_use_cases.dart';
 import 'package:mousa_store/features/orders/presentation/bloc/order_details_event.dart';
 import 'package:mousa_store/features/orders/presentation/bloc/order_details_state.dart';
 
-class OrderDetailsBloc extends Bloc<OrderDetailsEvent, OrderDetailsState> {
+final class OrderDetailsBloc
+    extends Bloc<OrderDetailsEvent, OrderDetailsState> {
   OrderDetailsBloc({required GetOrderDetailsUseCase getOrderDetailsUseCase})
     : _getOrderDetailsUseCase = getOrderDetailsUseCase,
       super(const OrderDetailsState()) {
@@ -11,32 +13,47 @@ class OrderDetailsBloc extends Bloc<OrderDetailsEvent, OrderDetailsState> {
   }
 
   final GetOrderDetailsUseCase _getOrderDetailsUseCase;
+  CancelToken? _cancelToken;
 
   Future<void> _onOrderDetailsFetchRequested(
     OrderDetailsFetchRequested event,
     Emitter<OrderDetailsState> emit,
   ) async {
+    _cancelToken?.cancel('Cancelled by a newer order details request');
+    final cancelToken = CancelToken();
+    _cancelToken = cancelToken;
+
     emit(state.copyWith(status: OrderDetailsStatus.loading));
-    try {
-      final orderDetails = await _getOrderDetailsUseCase(event.orderId);
-      emit(
+    final result = await _getOrderDetailsUseCase(
+      event.orderId,
+      cancelToken: cancelToken,
+    );
+    if (cancelToken.isCancelled || isClosed) return;
+
+    result.fold(
+      (failure) => emit(
+        state.copyWith(
+          status: OrderDetailsStatus.failure,
+          errorMessage: failure.errorMessage,
+        ),
+      ),
+      (orderDetails) => emit(
         state.copyWith(
           status: OrderDetailsStatus.success,
           orderDetails: orderDetails,
         ),
-      );
-    } on Object catch (e) {
-      emit(
-        state.copyWith(
-          status: OrderDetailsStatus.failure,
-          errorMessage: e.toString(),
-        ),
-      );
-    }
+      ),
+    );
   }
 
   // Compatibility helper
   Future<void> getOrderDetails(int orderId) async {
     add(OrderDetailsFetchRequested(orderId));
+  }
+
+  @override
+  Future<void> close() {
+    _cancelToken?.cancel('OrderDetailsBloc closed');
+    return super.close();
   }
 }

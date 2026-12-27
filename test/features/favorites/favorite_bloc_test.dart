@@ -1,5 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:mousa_store/features/favorites/domain/repositories/favorite_repository.dart';
 import 'package:mousa_store/features/favorites/domain/usecases/get_favorites_use_case.dart';
@@ -49,8 +50,10 @@ void main() {
       'FavoritesFetchRequested emits [loading, success] with products',
       build: () {
         when(
-          () => mockFavoriteRepository.getFavorites(),
-        ).thenAnswer((_) async => [sampleProduct]);
+          () => mockFavoriteRepository.getFavorites(
+            cancelToken: any(named: 'cancelToken'),
+          ),
+        ).thenAnswer((_) async => const Right([sampleProduct]));
         return FavoriteBloc(
           getFavoritesUseCase: getFavoritesUseCase,
           toggleFavoriteUseCase: toggleFavoriteUseCase,
@@ -72,7 +75,7 @@ void main() {
       build: () {
         when(
           () => mockFavoriteRepository.addFavorite(10),
-        ).thenAnswer((_) async {});
+        ).thenAnswer((_) async => const Right(unit));
         return FavoriteBloc(
           getFavoritesUseCase: getFavoritesUseCase,
           toggleFavoriteUseCase: toggleFavoriteUseCase,

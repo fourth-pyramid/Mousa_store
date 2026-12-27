@@ -3,7 +3,7 @@ import 'package:mousa_store/core/service/dio_helper.dart';
 import 'package:mousa_store/features/auth/data/models/user.dart';
 import 'package:mousa_store/features/setting_profile/data/models/profile_update_response.dart';
 
-abstract class ProfileRemoteDataSource {
+abstract interface class ProfileRemoteDataSource {
   Future<ProfileUpdateResponse> updateProfile({
     String? firstName,
     String? lastName,
@@ -17,7 +17,7 @@ abstract class ProfileRemoteDataSource {
   Future<User?> getProfile();
 }
 
-class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
+final class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
   @override
   Future<ProfileUpdateResponse> updateProfile({
     String? firstName,
@@ -41,17 +41,13 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
       data['password_confirmation'] = confirmPassword;
     }
 
-    try {
-      final response = await DioHelper.postData(
-        url: 'update-profile',
-        data: data,
-      );
-      return ProfileUpdateResponse.fromJson(
-        response.data as Map<String, dynamic>,
-      );
-    } on Exception catch (e) {
-      return ProfileUpdateResponse(success: false, message: e.toString());
-    }
+    final response = await DioHelper.postData(
+      url: 'update-profile',
+      data: data,
+    );
+    return ProfileUpdateResponse.fromJson(
+      response.data as Map<String, dynamic>,
+    );
   }
 
   @override

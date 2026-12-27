@@ -1,19 +1,16 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mousa_store/core/di/service_locator.dart';
+import 'package:mousa_store/core/routing/app_routes.dart';
 import 'package:mousa_store/core/utils/context_extensions.dart';
 import 'package:mousa_store/core/utils/custom_snack_bar.dart';
-import 'package:mousa_store/features/cart/data/models/cart_response.dart';
-import 'package:mousa_store/features/cart/domain/repositories/cart_repository.dart';
-import 'package:mousa_store/features/favorites/domain/repositories/favorite_repository.dart';
+import 'package:mousa_store/features/cart/presentation/bloc/cart_bloc.dart';
+import 'package:mousa_store/features/favorites/presentation/bloc/favorite_bloc.dart';
 import 'package:mousa_store/features/notification/data/models/notification_model.dart';
 import 'package:mousa_store/features/notification/presentation/bloc/notification_bloc.dart';
-import 'package:mousa_store/features/orders/presentation/pages/order_details_view.dart';
-import 'package:mousa_store/features/product/data/models/product.dart';
-import 'package:mousa_store/features/product/presentation/pages/product_details_page.dart';
 
 class NotificationItem extends StatelessWidget {
   static final _dateFormats = <String, DateFormat>{};
@@ -49,67 +46,40 @@ class NotificationItem extends StatelessWidget {
           : (orderIdRaw is String ? int.tryParse(orderIdRaw) : null);
 
       if (productId != null && _shouldNavigateToProduct(notification.type)) {
-        try {
-          final results = await Future.wait<dynamic>([
-            getIt<CartRepository>().getCart(),
-            getIt<FavoriteRepository>().getFavorites(),
-          ]);
+        final cartState = context.read<CartBloc>().state;
+        final favoriteState = context.read<FavoriteBloc>().state;
+        final isInCart =
+            cartState.cart?.items.any((item) => item.productId == productId) ??
+            false;
+        final isInFavorites = favoriteState.isFavorite(productId);
 
-          final cartResponse = results[0];
-          final favorites = results[1] as List<dynamic>?;
+        if ((notification.type == NotificationType.cartOffer ||
+                notification.type == NotificationType.lowStock) &&
+            !isInCart) {
+          _showErrorMessage(
+            context,
+            customMessage: context.l10n.item_not_in_cart,
+          );
+          return;
+        }
 
-          var isInCart = false;
-          if (cartResponse != null && cartResponse is CartResponse) {
-            final cart = cartResponse.cart;
-            if (cart != null) {
-              isInCart = cart.items.any((item) => item.productId == productId);
-            }
-          }
+        if ((notification.type == NotificationType.favoriteOffer ||
+                notification.type == NotificationType.lowStockFavorite) &&
+            !isInFavorites) {
+          _showErrorMessage(
+            context,
+            customMessage: context.l10n.item_not_in_favorites,
+          );
+          return;
+        }
 
-          var isInFavorites = false;
-          if (favorites != null) {
-            isInFavorites = favorites.any(
-              (p) => p is Product && p.id == productId,
-            );
-          }
-
-          if ((notification.type == NotificationType.cartOffer ||
-                  notification.type == NotificationType.lowStock) &&
-              !isInCart) {
-            if (context.mounted) {
-              _showErrorMessage(
-                context,
-                customMessage: context.l10n.item_not_in_cart,
-              );
-            }
-            return;
-          }
-
-          if ((notification.type == NotificationType.favoriteOffer ||
-                  notification.type == NotificationType.lowStockFavorite) &&
-              !isInFavorites) {
-            if (context.mounted) {
-              _showErrorMessage(
-                context,
-                customMessage: context.l10n.item_not_in_favorites,
-              );
-            }
-            return;
-          }
-
-          if (notification.type == NotificationType.limitedStock &&
-              !isInCart &&
-              !isInFavorites) {
-            if (context.mounted) {
-              _showErrorMessage(
-                context,
-                customMessage: context.l10n.item_not_in_cart_or_favorites,
-              );
-            }
-            return;
-          }
-        } on Exception {
-          if (context.mounted) _showErrorMessage(context);
+        if (notification.type == NotificationType.limitedStock &&
+            !isInCart &&
+            !isInFavorites) {
+          _showErrorMessage(
+            context,
+            customMessage: context.l10n.item_not_in_cart_or_favorites,
+          );
           return;
         }
       }
@@ -117,25 +87,11 @@ class NotificationItem extends StatelessWidget {
       if (!context.mounted) return;
 
       if (productId != null && _shouldNavigateToProduct(notification.type)) {
-        unawaited(
-          Navigator.push<void>(
-            context,
-            MaterialPageRoute<void>(
-              builder: (context) => ProductDetailsView(productId: productId),
-            ),
-          ),
-        );
+        unawaited(context.push(AppRoutes.productPath(productId)));
       } else if (orderId != null &&
           (notification.type == NotificationType.orderStatus ||
               notification.type == NotificationType.order)) {
-        unawaited(
-          Navigator.push<void>(
-            context,
-            MaterialPageRoute<void>(
-              builder: (context) => OrderDetailsView(orderId: orderId),
-            ),
-          ),
-        );
+        unawaited(context.push(AppRoutes.orderDetailsPath(orderId)));
       } else {
         _showErrorMessage(context);
       }
@@ -234,6 +190,8 @@ class _NotificationIconWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final tintAlpha = isDark ? 0.18 : 0.12;
     final (icon, bg, color) = switch (notification.type) {
       NotificationType.orderConfirmed ||
       NotificationType.orderShipped ||
@@ -243,12 +201,12 @@ class _NotificationIconWidget extends StatelessWidget {
         _isOrderCancelled()
             ? (
                 Icons.cancel_outlined,
-                const Color(0xFFFFEBEE),
+                context.colors.error.withValues(alpha: tintAlpha),
                 context.colors.error,
               )
             : (
                 Icons.local_shipping_outlined,
-                const Color(0xFFE3F2FD),
+                context.colors.info.withValues(alpha: tintAlpha),
                 context.colors.info,
               ),
       NotificationType.product ||
@@ -256,24 +214,24 @@ class _NotificationIconWidget extends StatelessWidget {
       NotificationType.cartOffer ||
       NotificationType.favoriteOffer => (
         Icons.local_offer_outlined,
-        const Color(0xFFFFECB3),
+        context.colors.pending.withValues(alpha: tintAlpha),
         context.colors.pending,
       ),
       NotificationType.reward => (
         Icons.card_giftcard,
-        const Color(0xFFFFE0B2),
+        context.colors.pending.withValues(alpha: tintAlpha),
         context.colors.pending,
       ),
       NotificationType.limitedStock ||
       NotificationType.lowStock ||
       NotificationType.lowStockFavorite => (
         Icons.warning_amber_rounded,
-        const Color(0xFFFFF3E0),
+        context.colors.warning.withValues(alpha: tintAlpha),
         context.colors.warning,
       ),
       NotificationType.broadcast => (
         Icons.campaign_outlined,
-        const Color(0xFFF3E5F5),
+        context.colors.primary.withValues(alpha: tintAlpha),
         context.colors.primary,
       ),
     };

@@ -50,10 +50,12 @@ abstract class Product with _$Product {
             .toList() ??
         const [],
     brand: json['brand'] is Map<String, dynamic>
-        ? BrandModel.fromJson(json['brand'] as Map<String, dynamic>)
+        ? BrandModel.fromJson(json['brand'] as Map<String, dynamic>).toEntity()
         : null,
     categories: (json['categories'] as List<dynamic>?)
-        ?.map((e) => CategoryModel.fromJson(e as Map<String, dynamic>))
+        ?.map(
+          (e) => CategoryModel.fromJson(e as Map<String, dynamic>).toEntity(),
+        )
         .toList(),
     properties: json['properties'] is Map<String, dynamic>
         ? Properties.fromJson(json['properties'] as Map<String, dynamic>)
@@ -87,8 +89,10 @@ abstract class Product with _$Product {
     'price': price,
     'image_path': imagePath,
     'images_path': imagesPath,
-    'brand': brand?.toJson(),
-    'categories': categories?.map((e) => e.toJson()).toList(),
+    'brand': brand == null ? null : BrandModel.fromEntity(brand!).toJson(),
+    'categories': categories
+        ?.map((e) => CategoryModel.fromEntity(e).toJson())
+        .toList(),
     'offers': offers?.map((e) => e.toJson()).toList(),
     'properties': properties?.toJson(),
     'variants': variants?.map((e) => e.toJson()).toList(),

@@ -1,9 +1,10 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:mousa_store/core/errors/failures.dart';
 import 'package:mousa_store/features/auth/data/models/login_response.dart';
 import 'package:mousa_store/features/auth/data/models/user.dart';
-import 'package:mousa_store/features/auth/domain/entities/auth_exceptions.dart';
 import 'package:mousa_store/features/auth/domain/usecases/login_use_case.dart';
 import 'package:mousa_store/features/auth/presentation/bloc/login_bloc.dart';
 
@@ -50,7 +51,7 @@ void main() {
             email: 'test@example.com',
             password: 'password123',
           ),
-        ).thenAnswer((_) async => sampleResponse);
+        ).thenAnswer((_) async => Right(sampleResponse));
         return LoginBloc(loginUseCase: mockLoginUseCase);
       },
       act: (bloc) => bloc.add(
@@ -73,7 +74,9 @@ void main() {
             email: 'test@example.com',
             password: 'password123',
           ),
-        ).thenThrow(const EmailNotVerifiedException('Please verify email'));
+        ).thenAnswer(
+          (_) async => const Left(Failure.auth('Please verify email')),
+        );
         return LoginBloc(loginUseCase: mockLoginUseCase);
       },
       act: (bloc) => bloc.add(
@@ -96,7 +99,9 @@ void main() {
             email: 'test@example.com',
             password: 'wrong_password',
           ),
-        ).thenThrow(Exception('Invalid credentials'));
+        ).thenAnswer(
+          (_) async => const Left(Failure.unknown('Invalid credentials')),
+        );
         return LoginBloc(loginUseCase: mockLoginUseCase);
       },
       act: (bloc) => bloc.add(

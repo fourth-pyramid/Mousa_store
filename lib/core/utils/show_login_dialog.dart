@@ -1,53 +1,47 @@
 import 'dart:async';
 
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mousa_store/core/routing/app_routes.dart';
 import 'package:mousa_store/core/utils/context_extensions.dart';
-import 'package:mousa_store/core/utils/navigation_helper.dart';
-import 'package:mousa_store/features/auth/presentation/pages/auth_page.dart';
+import 'package:mousa_store/core/widgets/custom_button.dart';
 
 void showLoginDialog(BuildContext context) {
+  final router = GoRouter.of(context);
   unawaited(
     showDialog<void>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         title: Text(
-          context.l10n.login_alert_title,
-          style: context.typography.titleMedium.copyWith(
+          dialogContext.l10n.login_alert_title,
+          style: dialogContext.typography.titleMedium.copyWith(
             fontWeight: FontWeight.bold,
-            color: context.colors.primary,
+            color: dialogContext.colors.primary,
           ),
         ),
         content: Text(
-          context.l10n.login_alert_message,
-          style: context.typography.body,
+          dialogContext.l10n.login_alert_message,
+          style: dialogContext.typography.body,
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(
-              context.l10n.cancel_text,
-              style: context.typography.body.copyWith(
-                color: context.colors.textSecondary,
-              ),
-            ),
+          AppButton(
+            text: dialogContext.l10n.cancel_text,
+            variant: AppButtonVariant.ghost,
+            isFullWidth: false,
+            onPressed: () => Navigator.pop(dialogContext),
           ),
-          TextButton(
+          AppButton(
+            text: dialogContext.l10n.login_button,
+            isFullWidth: false,
             onPressed: () {
-              Navigator.pop(context);
-              unawaited(
-                navigateWithTransition<void>(context, const AuthView()),
-              );
+              Navigator.pop(dialogContext);
+              unawaited(router.push(AppRoutes.auth));
             },
-            child: Text(
-              context.l10n.login_button,
-              style: context.typography.body.copyWith(
-                color: context.colors.primary,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
           ),
         ],
-        shape: RoundedRectangleBorder(borderRadius: context.radius.mdBorder),
+        shape: RoundedRectangleBorder(
+          borderRadius: dialogContext.radius.mdBorder,
+        ),
       ),
     ),
   );

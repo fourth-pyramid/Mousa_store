@@ -1,5 +1,10 @@
+import 'package:dio/dio.dart';
+import 'package:fpdart/fpdart.dart';
+import 'package:mousa_store/core/errors/failures.dart';
 import 'package:mousa_store/features/profile/data/models/contact_model.dart';
 
 abstract interface class ContactRepository {
-  Future<({String? error, ContactModel? data})> getContactInfo();
+  Future<Either<Failure, ContactModel>> getContactInfo({
+    CancelToken? cancelToken,
+  });
 }

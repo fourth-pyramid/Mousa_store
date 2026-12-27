@@ -1,7 +1,9 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:mousa_store/core/models/offer.dart';
 import 'package:mousa_store/core/utils/json_parsers.dart';
+import 'package:mousa_store/features/brands/data/models/brand_model.dart';
 import 'package:mousa_store/features/brands/domain/entities/brand.dart';
+import 'package:mousa_store/features/categories/data/models/category_model.dart';
 import 'package:mousa_store/features/categories/domain/entities/category.dart';
 import 'package:mousa_store/features/product/data/models/product.dart';
 
@@ -151,10 +153,28 @@ abstract class CartItem with _$CartItem {
     'created_at': createdAt?.toIso8601String(),
     'updated_at': updatedAt?.toIso8601String(),
     'brand_id': brandId,
-    'brand': brand?.toJson(),
-    'categories': categories?.map((e) => e.toJson()).toList(),
+    'brand': brand == null ? null : BrandModel.fromEntity(brand!).toJson(),
+    'categories': categories
+        ?.map((e) => CategoryModel.fromEntity(e).toJson())
+        .toList(),
     'offers': offers?.map((e) => e.toJson()).toList(),
     'properties': properties?.toJson(),
     'attributes': itemAttributes,
   };
+
+  double get baseUnitPrice => double.tryParse(price) ?? 0.0;
+
+  double get discountPercent =>
+      (offers?.isNotEmpty ?? false) ? offers!.first.discountPrice : 0.0;
+
+  double get discountedUnitPrice => discountPercent > 0
+      ? baseUnitPrice * (1 - discountPercent / 100)
+      : baseUnitPrice;
+
+  double get subtotalBeforeDiscount => baseUnitPrice * quantity;
+
+  double get effectiveLineTotal => lineTotal ?? (discountedUnitPrice * quantity);
+
+  double get offerDiscountAmount =>
+      (subtotalBeforeDiscount - effectiveLineTotal).clamp(0.0, double.infinity);
 }

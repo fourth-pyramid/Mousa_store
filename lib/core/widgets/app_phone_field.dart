@@ -413,6 +413,7 @@ class _AppPhoneFieldState extends State<AppPhoneField> {
   Future<void> _openCountryPicker() async {
     final selected = await showModalBottomSheet<Country>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) => _CountryPickerSheet(
@@ -533,8 +534,10 @@ class _CountryPickerSheetState extends State<_CountryPickerSheet> {
     color: context.colors.surface,
     borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
     clipBehavior: Clip.antiAlias,
-    child: SizedBox(
-      height: MediaQuery.of(context).size.height * 0.72,
+    child: SafeArea(
+      top: false,
+      child: SizedBox(
+        height: MediaQuery.sizeOf(context).height * 0.72,
       child: Column(
         children: [
           // Handle bar
@@ -571,48 +574,58 @@ class _CountryPickerSheetState extends State<_CountryPickerSheet> {
 
           // List of countries
           Expanded(
-            child: ListView.separated(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              itemCount: _filteredCountries.length,
-              separatorBuilder: (_, _) => Divider(
-                color: context.colors.border.withValues(alpha: 0.5),
-                height: 1,
-              ),
-              itemBuilder: (context, index) {
-                final country = _filteredCountries[index];
-                return ListTile(
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 2,
+            child: CustomScrollView(
+              slivers: [
+                SliverPadding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
                   ),
-                  leading: Text(
-                    country.flag,
-                    style: const TextStyle(fontSize: 24),
-                  ),
-                  title: Text(
-                    country.localizedName(context),
-                    style: context.typography.body.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: context.colors.textPrimary,
+                  sliver: SliverList.separated(
+                    itemCount: _filteredCountries.length,
+                    separatorBuilder: (_, _) => Divider(
+                      color: context.colors.border.withValues(alpha: 0.5),
+                      height: 1,
                     ),
+                    itemBuilder: (context, index) {
+                      final country = _filteredCountries[index];
+                      return ListTile(
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
+                        leading: Text(
+                          country.flag,
+                          style: const TextStyle(fontSize: 24),
+                        ),
+                        title: Text(
+                          country.localizedName(context),
+                          style: context.typography.body.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: context.colors.textPrimary,
+                          ),
+                        ),
+                        trailing: Directionality(
+                          textDirection: TextDirection.ltr,
+                          child: Text(
+                            '+${country.dialCode}',
+                            style: context.typography.bodySmall.copyWith(
+                              color: context.colors.textSecondary,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        onTap: () => Navigator.of(context).pop(country),
+                      );
+                    },
                   ),
-                  trailing: Directionality(
-                    textDirection: TextDirection.ltr,
-                    child: Text(
-                      '+${country.dialCode}',
-                      style: context.typography.bodySmall.copyWith(
-                        color: context.colors.textSecondary,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                  onTap: () => Navigator.of(context).pop(country),
-                );
-              },
+                ),
+              ],
             ),
           ),
         ],
       ),
+    ),
     ),
   );
 }

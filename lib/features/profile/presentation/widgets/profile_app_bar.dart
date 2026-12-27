@@ -1,12 +1,10 @@
-import 'dart:async';
-
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mousa_store/core/di/service_locator.dart';
+import 'package:mousa_store/core/routing/app_routes.dart';
 import 'package:mousa_store/core/service/auth_service.dart';
 import 'package:mousa_store/core/utils/context_extensions.dart';
-import 'package:mousa_store/core/utils/navigation_helper.dart';
 import 'package:mousa_store/core/widgets/app_image.dart';
-import 'package:mousa_store/features/auth/presentation/pages/auth_page.dart';
 
 class ProfileAppbar extends StatelessWidget {
   const ProfileAppbar({super.key});
@@ -59,14 +57,7 @@ class ProfileAppbar extends StatelessWidget {
             else
               GestureDetector(
                 onTap: () {
-                  unawaited(
-                    navigateWithTransition<void>(
-                      context,
-                      const AuthView(),
-                      type: TransitionType.fade,
-                      replace: true,
-                    ),
-                  );
+                  context.go(AppRoutes.auth);
                 },
                 child: Text(
                   context.l10n.auth_login.toUpperCase(),

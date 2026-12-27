@@ -57,93 +57,131 @@ class AuthHeader extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 12),
-              SizedBox(
-                height: 44,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF222226),
-                    borderRadius: context.radius.mdBorder,
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.08),
-                    ),
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: AppBreakpoints.maxFormWidth,
                   ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(4),
-                    child: LayoutBuilder(
-                      builder: (context, constraints) {
-                        final tabWidth = constraints.maxWidth / 2;
-                        final isRtl =
-                            Directionality.of(context) == TextDirection.rtl;
+                  child: SizedBox(
+                    height: 52,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: AppColorTokens.darkSurfaceStrong,
+                        borderRadius: context.radius.mdBorder,
+                        border: Border.all(
+                          color: AppColorTokens.white.withValues(alpha: 0.08),
+                        ),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(4),
+                        child: LayoutBuilder(
+                          builder: (context, constraints) {
+                            final tabWidth = constraints.maxWidth / 2;
+                            final isRtl =
+                                Directionality.of(context) == TextDirection.rtl;
+                            final reduceMotion = MediaQuery.disableAnimationsOf(
+                              context,
+                            );
 
-                        return Stack(
-                          children: [
-                            AnimatedPositioned(
-                              duration: context.durations.normal,
-                              curve: Curves.easeOutCubic,
-                              left: isRtl
-                                  ? (isLogin ? tabWidth : 0)
-                                  : (isLogin ? 0 : tabWidth),
-                              width: tabWidth,
-                              top: 0,
-                              bottom: 0,
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  color: context.colors.accent,
-                                  borderRadius: context.radius.smBorder,
-                                ),
-                              ),
-                            ),
-                            Row(
+                            return Stack(
                               children: [
-                                Expanded(
-                                  child: GestureDetector(
-                                    behavior: HitTestBehavior.opaque,
-                                    onTap: () => onTabChanged(isLogin: true),
-                                    child: Center(
-                                      child: AnimatedDefaultTextStyle(
-                                        duration: context.durations.fast,
-                                        style: context.typography.labelLarge
-                                            .copyWith(
-                                              color: isLogin
-                                                  ? Colors.white
-                                                  : const Color(0xFF9E9E9E),
-                                              fontWeight: isLogin
-                                                  ? FontWeight.bold
-                                                  : FontWeight.w500,
-                                              fontSize: 13,
-                                            ),
-                                        child: Text(context.l10n.auth_login),
+                                AnimatedPositioned(
+                                  duration: reduceMotion
+                                      ? Duration.zero
+                                      : context.durations.normal,
+                                  curve: Curves.easeOutCubic,
+                                  left: isRtl
+                                      ? (isLogin ? tabWidth : 0)
+                                      : (isLogin ? 0 : tabWidth),
+                                  width: tabWidth,
+                                  top: 0,
+                                  bottom: 0,
+                                  child: RepaintBoundary(
+                                    child: DecoratedBox(
+                                      decoration: BoxDecoration(
+                                        color: context.colors.accent,
+                                        borderRadius: context.radius.smBorder,
                                       ),
                                     ),
                                   ),
                                 ),
-                                Expanded(
-                                  child: GestureDetector(
-                                    behavior: HitTestBehavior.opaque,
-                                    onTap: () => onTabChanged(isLogin: false),
-                                    child: Center(
-                                      child: AnimatedDefaultTextStyle(
-                                        duration: context.durations.fast,
-                                        style: context.typography.labelLarge
-                                            .copyWith(
-                                              color: !isLogin
-                                                  ? Colors.white
-                                                  : const Color(0xFF9E9E9E),
-                                              fontWeight: !isLogin
-                                                  ? FontWeight.bold
-                                                  : FontWeight.w500,
-                                              fontSize: 13,
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Semantics(
+                                        button: true,
+                                        selected: isLogin,
+                                        child: GestureDetector(
+                                          behavior: HitTestBehavior.opaque,
+                                          onTap: () =>
+                                              onTabChanged(isLogin: true),
+                                          child: Center(
+                                            child: AnimatedDefaultTextStyle(
+                                              duration: reduceMotion
+                                                  ? Duration.zero
+                                                  : context.durations.fast,
+                                              style: context
+                                                  .typography
+                                                  .labelLarge
+                                                  .copyWith(
+                                                    color: isLogin
+                                                        ? AppColorTokens.white
+                                                        : AppColorTokens
+                                                              .darkTextSecondary,
+                                                    fontWeight: isLogin
+                                                        ? FontWeight.bold
+                                                        : FontWeight.w500,
+                                                    fontSize: 13,
+                                                  ),
+                                              child: Text(
+                                                context.l10n.auth_login,
+                                              ),
                                             ),
-                                        child: Text(context.l10n.auth_register),
+                                          ),
+                                        ),
                                       ),
                                     ),
-                                  ),
+                                    Expanded(
+                                      child: Semantics(
+                                        button: true,
+                                        selected: !isLogin,
+                                        child: GestureDetector(
+                                          behavior: HitTestBehavior.opaque,
+                                          onTap: () =>
+                                              onTabChanged(isLogin: false),
+                                          child: Center(
+                                            child: AnimatedDefaultTextStyle(
+                                              duration: reduceMotion
+                                                  ? Duration.zero
+                                                  : context.durations.fast,
+                                              style: context
+                                                  .typography
+                                                  .labelLarge
+                                                  .copyWith(
+                                                    color: !isLogin
+                                                        ? AppColorTokens.white
+                                                        : AppColorTokens
+                                                              .darkTextSecondary,
+                                                    fontWeight: !isLogin
+                                                        ? FontWeight.bold
+                                                        : FontWeight.w500,
+                                                    fontSize: 13,
+                                                  ),
+                                              child: Text(
+                                                context.l10n.auth_register,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ],
-                            ),
-                          ],
-                        );
-                      },
+                            );
+                          },
+                        ),
+                      ),
                     ),
                   ),
                 ),

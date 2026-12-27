@@ -1,14 +1,9 @@
 import 'dart:async';
 
-import 'package:cupertino_ui/cupertino_ui.dart'
-    show GlobalCupertinoLocalizations;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart'
-    show GlobalWidgetsLocalizations;
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
-import 'package:material_ui/material_ui.dart'
-    show GlobalMaterialLocalizations;
 
 import 'app_localizations_ar.dart';
 import 'app_localizations_en.dart';
@@ -81,17 +76,14 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
     delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
+    ...GlobalMaterialLocalizations.delegates,
   ];
 
   /// A list of this localizations delegate's supported locales.
@@ -931,7 +923,7 @@ abstract class AppLocalizations {
   /// Offers and discounts title
   ///
   /// In en, this message translates to:
-  /// **'Discounts & Offers'**
+  /// **'Offers Discount'**
   String get offers_discount_text;
 
   /// All products header
@@ -1959,6 +1951,378 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'applied'**
   String get filters_applied_text;
+
+  /// No description provided for @terms_and_conditions_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms & Conditions'**
+  String get terms_and_conditions_text;
+
+  /// No description provided for @and_separator_text.
+  ///
+  /// In en, this message translates to:
+  /// **' and '**
+  String get and_separator_text;
+
+  /// No description provided for @currently_out_of_stock_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Currently out of stock'**
+  String get currently_out_of_stock_text;
+
+  /// No description provided for @view_all_details_text.
+  ///
+  /// In en, this message translates to:
+  /// **'View All Details'**
+  String get view_all_details_text;
+
+  /// No description provided for @order_confirmation_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Order Confirmation'**
+  String get order_confirmation_text;
+
+  /// No description provided for @copy_order_number_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy Order Number'**
+  String get copy_order_number_text;
+
+  /// No description provided for @copy_code_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy Code'**
+  String get copy_code_text;
+
+  /// No description provided for @create_account_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Account'**
+  String get create_account_text;
+
+  /// No description provided for @track_order_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Track Order'**
+  String get track_order_text;
+
+  /// No description provided for @track_your_order_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Track Your Order'**
+  String get track_your_order_text;
+
+  /// No description provided for @order_step_completed_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get order_step_completed_text;
+
+  /// No description provided for @order_step_current_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Current step'**
+  String get order_step_current_text;
+
+  /// No description provided for @order_step_cancelled_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get order_step_cancelled_text;
+
+  /// No description provided for @order_step_upcoming_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get order_step_upcoming_text;
+
+  /// No description provided for @order_status_pending_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get order_status_pending_text;
+
+  /// No description provided for @order_status_paid_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get order_status_paid_text;
+
+  /// No description provided for @order_status_unpaid_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpaid'**
+  String get order_status_unpaid_text;
+
+  /// No description provided for @order_status_confirmed_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get order_status_confirmed_text;
+
+  /// No description provided for @order_status_processing_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing'**
+  String get order_status_processing_text;
+
+  /// No description provided for @order_status_shipped_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Shipped'**
+  String get order_status_shipped_text;
+
+  /// No description provided for @order_status_delivered_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get order_status_delivered_text;
+
+  /// No description provided for @order_status_completed_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get order_status_completed_text;
+
+  /// No description provided for @order_status_cancelled_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get order_status_cancelled_text;
+
+  /// No description provided for @order_status_failed_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Failed'**
+  String get order_status_failed_text;
+
+  /// No description provided for @order_status_refunded_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunded'**
+  String get order_status_refunded_text;
+
+  /// No description provided for @order_cancelled_banner_text.
+  ///
+  /// In en, this message translates to:
+  /// **'This order has been cancelled'**
+  String get order_cancelled_banner_text;
+
+  /// No description provided for @order_items_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Order Items'**
+  String get order_items_text;
+
+  /// No description provided for @order_number_copied_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Order number copied'**
+  String get order_number_copied_text;
+
+  /// Number of items in an order
+  ///
+  /// In en, this message translates to:
+  /// **'{count} items'**
+  String items_count_label(int count);
+
+  /// No description provided for @payment_status_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Status'**
+  String get payment_status_text;
+
+  /// No description provided for @payment_method_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Method'**
+  String get payment_method_text;
+
+  /// No description provided for @coupon_code_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Coupon Code'**
+  String get coupon_code_text;
+
+  /// No description provided for @tax_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax'**
+  String get tax_text;
+
+  /// No description provided for @failed_to_load_addresses_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load addresses'**
+  String get failed_to_load_addresses_text;
+
+  /// No description provided for @email_optional_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Email (optional)'**
+  String get email_optional_text;
+
+  /// No description provided for @promo_code_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Promo Code'**
+  String get promo_code_text;
+
+  /// No description provided for @enter_coupon_code_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter coupon code'**
+  String get enter_coupon_code_text;
+
+  /// No description provided for @remove_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get remove_text;
+
+  /// No description provided for @coupon_discount_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Coupon Discount'**
+  String get coupon_discount_text;
+
+  /// No description provided for @return_policy_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Return Policy'**
+  String get return_policy_text;
+
+  /// No description provided for @shipping_policy_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Shipping Policy'**
+  String get shipping_policy_text;
+
+  /// No description provided for @consumer_protection_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Consumer Protection'**
+  String get consumer_protection_text;
+
+  /// No description provided for @orders_from_this_device_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Orders from This Device'**
+  String get orders_from_this_device_text;
+
+  /// No description provided for @track_order_any_device_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Track Order from Any Device'**
+  String get track_order_any_device_title;
+
+  /// No description provided for @track_order_any_device_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your order number, plus phone or email for orders placed on another device.'**
+  String get track_order_any_device_subtitle;
+
+  /// No description provided for @enter_order_number_validation_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter the order number'**
+  String get enter_order_number_validation_text;
+
+  /// No description provided for @track_contact_optional_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone or Email (optional on this device)'**
+  String get track_contact_optional_label;
+
+  /// No description provided for @track_contact_required_error.
+  ///
+  /// In en, this message translates to:
+  /// **'To track an order from another device, please enter the phone number or email address used at checkout.'**
+  String get track_contact_required_error;
+
+  /// No description provided for @orders_filter_active_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get orders_filter_active_text;
+
+  /// No description provided for @orders_filter_completed_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get orders_filter_completed_text;
+
+  /// No description provided for @orders_filter_cancelled_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get orders_filter_cancelled_text;
+
+  /// No description provided for @search_orders_hint_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by order number...'**
+  String get search_orders_hint_text;
+
+  /// No description provided for @no_matching_orders_title.
+  ///
+  /// In en, this message translates to:
+  /// **'No Matching Orders'**
+  String get no_matching_orders_title;
+
+  /// No description provided for @no_matching_orders_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a different order number or clear your active filters.'**
+  String get no_matching_orders_desc;
+
+  /// No description provided for @order_step_pending_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Order received and awaiting confirmation'**
+  String get order_step_pending_subtitle;
+
+  /// No description provided for @order_step_paid_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment confirmed successfully'**
+  String get order_step_paid_subtitle;
+
+  /// No description provided for @order_step_processing_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing and packing your order'**
+  String get order_step_processing_subtitle;
+
+  /// No description provided for @order_step_completed_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Order delivered and completed'**
+  String get order_step_completed_subtitle;
+
+  /// No description provided for @order_step_cancelled_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This order has been cancelled'**
+  String get order_step_cancelled_subtitle;
+
+  /// No description provided for @guest_profile_title_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Mousa Store'**
+  String get guest_profile_title_text;
+
+  /// No description provided for @guest_profile_subtitle_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to track orders, save addresses, and sync your favorites.'**
+  String get guest_profile_subtitle_text;
+
+  /// No description provided for @help_and_legal_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Help & Legal'**
+  String get help_and_legal_text;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

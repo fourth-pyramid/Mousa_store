@@ -39,6 +39,7 @@ class ProductInfoSection extends StatelessWidget {
         // ── Product Hero Image Carousel (edge-to-edge) ─────────────
         ProductImageCarousel(
           images: images,
+          activeImageUrl: selectedVariant?.imagePath,
           discountPercentage: discountPercent,
         ),
 
@@ -88,12 +89,7 @@ class ProductInfoSection extends StatelessWidget {
     );
   }
 
-  List<String> _getImages() {
-    final mainImage = selectedVariant?.imagePath ?? product.displayImage;
-    final variantImages = selectedVariant?.imagesPath ?? product.imagesPath;
-
-    return [if (mainImage.isNotEmpty) mainImage, ...variantImages];
-  }
+  List<String> _getImages() => product.allGalleryImages;
 }
 
 // ── Brand Badge ──────────────────────────────────────────────────────────────
@@ -153,7 +149,7 @@ class _RatingChip extends StatelessWidget {
           rating.toStringAsFixed(1),
           style: context.typography.label.copyWith(
             fontWeight: FontWeight.bold,
-            color: const Color(0xFF7A5A00),
+            color: context.colors.textPrimary,
           ),
         ),
         if (reviewsCount > 0) ...[
@@ -161,7 +157,7 @@ class _RatingChip extends StatelessWidget {
           Text(
             '($reviewsCount)',
             style: context.typography.caption.copyWith(
-              color: const Color(0xFF9E7B00),
+              color: context.colors.textSecondary,
             ),
           ),
         ],
@@ -309,7 +305,9 @@ class _SavingsPill extends StatelessWidget {
         ),
         const SizedBox(height: 2),
         Text(
-          'وفرت',
+          Localizations.localeOf(context).languageCode == 'ar'
+              ? 'وفرت'
+              : 'Saved',
           style: context.typography.caption.copyWith(
             color: context.colors.success,
             fontWeight: FontWeight.w500,

@@ -1,4 +1,23 @@
-import 'package:material_ui/material_ui.dart';
+class PriceRange {
+  const PriceRange(this.start, this.end);
+
+  final double start;
+  final double end;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PriceRange &&
+          runtimeType == other.runtimeType &&
+          start == other.start &&
+          end == other.end;
+
+  @override
+  int get hashCode => Object.hash(start, end);
+
+  @override
+  String toString() => 'PriceRange(start: $start, end: $end)';
+}
 
 enum ProductSort {
   mostPopular,
@@ -13,7 +32,7 @@ enum ProductSort {
 class ProductFilter {
   ProductFilter({this.brandId, this.priceRange, this.attributeIds});
   final int? brandId;
-  final RangeValues? priceRange;
+  final PriceRange? priceRange;
   final List<int>? attributeIds;
 
   bool get isEmpty =>

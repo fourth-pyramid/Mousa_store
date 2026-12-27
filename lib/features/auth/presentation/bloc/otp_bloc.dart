@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mousa_store/core/utils/event_transformers.dart';
 import 'package:mousa_store/features/auth/domain/usecases/resend_otp_use_case.dart';
 import 'package:mousa_store/features/auth/domain/usecases/verify_otp_use_case.dart';
 import 'package:mousa_store/features/auth/presentation/bloc/otp_event.dart';
@@ -9,7 +10,7 @@ import 'package:mousa_store/features/auth/presentation/bloc/otp_state.dart';
 export 'package:mousa_store/features/auth/presentation/bloc/otp_event.dart';
 export 'package:mousa_store/features/auth/presentation/bloc/otp_state.dart';
 
-class OtpBloc extends Bloc<OtpEvent, OtpState> {
+final class OtpBloc extends Bloc<OtpEvent, OtpState> {
   OtpBloc({
     required VerifyOtpUseCase verifyOtpUseCase,
     required ResendOtpUseCase resendOtpUseCase,
@@ -20,8 +21,8 @@ class OtpBloc extends Bloc<OtpEvent, OtpState> {
     on<OtpTimerStarted>(_onTimerStarted);
     on<OtpTimerTicked>(_onTimerTicked);
     on<OtpCodeChanged>(_onCodeChanged);
-    on<OtpVerifySubmitted>(_onVerifySubmitted);
-    on<OtpResendSubmitted>(_onResendSubmitted);
+    on<OtpVerifySubmitted>(_onVerifySubmitted, transformer: droppable());
+    on<OtpResendSubmitted>(_onResendSubmitted, transformer: droppable());
   }
 
   final VerifyOtpUseCase _verifyOtpUseCase;
@@ -55,27 +56,32 @@ class OtpBloc extends Bloc<OtpEvent, OtpState> {
     Emitter<OtpState> emit,
   ) async {
     emit(state.copyWith(status: OtpStatus.loading));
-    try {
-      final response = state.flowType == OtpFlowType.signup
-          ? await _verifyOtpUseCase.verifySignupOtp(
-              email: event.email,
-              otp: state.otpCode,
-            )
-          : await _verifyOtpUseCase.verifyForgotPasswordOtp(
-              email: event.email,
-              otp: state.otpCode,
-            );
+    final result = state.flowType == OtpFlowType.signup
+        ? await _verifyOtpUseCase.verifySignupOtp(
+            email: event.email,
+            otp: state.otpCode,
+          )
+        : await _verifyOtpUseCase.verifyForgotPasswordOtp(
+            email: event.email,
+            otp: state.otpCode,
+          );
 
-      emit(
+    if (isClosed) return;
+    result.fold(
+      (failure) => emit(
+        state.copyWith(
+          status: OtpStatus.error,
+          message: failure.errorMessage,
+        ),
+      ),
+      (response) => emit(
         state.copyWith(
           status: response.success ? OtpStatus.success : OtpStatus.error,
           message: response.message,
           resetToken: response.token,
         ),
-      );
-    } on Object catch (e) {
-      emit(state.copyWith(status: OtpStatus.error, message: e.toString()));
-    }
+      ),
+    );
   }
 
   Future<void> _onResendSubmitted(
@@ -85,24 +91,30 @@ class OtpBloc extends Bloc<OtpEvent, OtpState> {
     if (state.remainingSeconds > 0) return;
 
     emit(state.copyWith(status: OtpStatus.loading));
-    try {
-      final response = state.flowType == OtpFlowType.signup
-          ? await _resendOtpUseCase.resendSignupOtp(email: event.email)
-          : await _resendOtpUseCase.resendForgotPasswordOtp(email: event.email);
+    final result = state.flowType == OtpFlowType.signup
+        ? await _resendOtpUseCase.resendSignupOtp(email: event.email)
+        : await _resendOtpUseCase.resendForgotPasswordOtp(email: event.email);
 
-      if (response.success) {
-        add(const OtpTimerStarted());
-      }
-
-      emit(
+    if (isClosed) return;
+    result.fold(
+      (failure) => emit(
         state.copyWith(
-          status: response.success ? OtpStatus.success : OtpStatus.error,
-          message: response.message,
+          status: OtpStatus.error,
+          message: failure.errorMessage,
         ),
-      );
-    } on Object catch (e) {
-      emit(state.copyWith(status: OtpStatus.error, message: e.toString()));
-    }
+      ),
+      (response) {
+        if (response.success) {
+          add(const OtpTimerStarted());
+        }
+        emit(
+          state.copyWith(
+            status: response.success ? OtpStatus.success : OtpStatus.error,
+            message: response.message,
+          ),
+        );
+      },
+    );
   }
 
   @override
